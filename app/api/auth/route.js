@@ -1,26 +1,28 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { query } from '@/lib/db';
-import { createSession, destroySession, currentUser, isAdminNickname, accessState, trialDays } from '@/lib/auth';
+import { createSession, destroySession, currentUser, isAdminNickname, accessState, permissionState } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
 
 async function mePayload() {
   const me = await currentUser();
-  const config = {
-    trialDays: trialDays(),
-    mercadoPagoUrl: process.env.NEXT_PUBLIC_MERCADO_PAGO_URL || '',
-  };
-  if (!me) return { user: null, access: { state: 'visitante', daysLeft: 0 }, config };
+  if (!me) return { user: null, access: { state: 'visitante' }, permissions: permissionState(null) };
   const { rows } = await query('SELECT * FROM users WHERE id = $1', [me.id]);
   const row = rows[0];
-  if (!row) return { user: null, access: { state: 'visitante', daysLeft: 0 }, config };
+  if (!row) return { user: null, access: { state: 'visitante' }, permissions: permissionState(null) };
   return {
     user: { id: row.id, nickname: row.nickname, displayName: row.display_name, isAdmin: row.is_admin },
     access: accessState(row),
-    config,
+    permissions: permissionState(row),
   };
+}
+
+// Registra a entrada para o painel do dono (logs/status de acesso).
+async function logAccess(userId, event) {
+  await query('INSERT INTO access_logs (user_id, event) VALUES ($1, $2)', [userId, event]);
+  await query('UPDATE users SET last_login_at = now(), login_count = login_count + 1 WHERE id = $1', [userId]);
 }
 
 export async function GET() {
@@ -45,6 +47,7 @@ export async function POST(request) {
           'INSERT INTO users (nickname, display_name, password_hash, is_admin) VALUES ($1,$2,$3,$4) RETURNING *',
           [nickname, displayName, hash, isAdminNickname(nickname)],
         );
+        await logAccess(rows[0].id, 'cadastro');
         await createSession(rows[0]);
         return NextResponse.json({ ok: true });
       } catch (e) {
@@ -56,10 +59,13 @@ export async function POST(request) {
       const { rows } = await query('SELECT * FROM users WHERE nickname = $1', [nickname]);
       const user = rows[0];
       if (!user || !(await bcrypt.compare(password, user.password_hash))) return fail('Apelido ou senha incorretos.', 401);
+      let logged = user;
       if (!user.is_admin && isAdminNickname(nickname)) {
         const upd = await query('UPDATE users SET is_admin = TRUE WHERE id = $1 RETURNING *', [user.id]);
-        await createSession(upd.rows[0]);
-      } else await createSession(user);
+        logged = upd.rows[0];
+      }
+      await logAccess(logged.id, 'login');
+      await createSession(logged);
       return NextResponse.json({ ok: true });
     }
     return fail('Ação desconhecida.');

@@ -1,40 +1,124 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import Social from './social';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
-const BADGE_LABEL = { gratis: 'Grátis', teste: 'Teste grátis', 'em-breve': 'Em breve' };
-const SHARE_MESSAGE = 'Conheça o SAM Hub 🙏 Todos os projetos do Marcelo num lugar só: comunidade, mídia, jogos, estudos e negócios — cada um na sua caixinha. Entre grátis para ver: ';
+const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
+const SHARE_MESSAGE = 'Conheça o SAM Hub 🙏 Todos os projetos do Marcelo num lugar só: comunidade, mídia, jogos, estudos e negócios — cada um na sua caixinha, 100% grátis. Entre para ver: ';
 
 async function api(path, options = {}) {
-  const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...options });
+  let res;
+  try {
+    res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...options });
+  } catch {
+    throw new Error('Sem internet agora. Entrar na conta e enviar dados precisa de internet — o que já foi visto continua salvo no celular.');
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Algo deu errado. Tente de novo.');
   return data;
 }
 
+
+function fmtDateTime(v) {
+  if (!v) return 'nunca entrou';
+  return new Date(v).toLocaleString('pt-BR', { timeZone: 'America/Belem', dateStyle: 'short', timeStyle: 'short' });
+}
+function toLocalInput(v) {
+  if (!v) return '';
+  const d = new Date(v);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// Editor de permissões de um membro (só aparece no painel do dono).
+function MemberAdmin({ member, onSave, onRemove }) {
+  const [canSuggest, setCanSuggest] = useState(member.can_suggest);
+  const [canAccessBoxes, setCanAccessBoxes] = useState(member.can_access_boxes);
+  const [canSocial, setCanSocial] = useState(member.can_social !== false);
+  const [accessStart, setAccessStart] = useState(toLocalInput(member.access_start));
+  const [accessEnd, setAccessEnd] = useState(toLocalInput(member.access_end));
+  const [hoursStart, setHoursStart] = useState(member.allowed_hours_start ?? '');
+  const [hoursEnd, setHoursEnd] = useState(member.allowed_hours_end ?? '');
+  const [saved, setSaved] = useState(false);
+  async function save() {
+    await onSave({
+      id: member.id, canSuggest, canAccessBoxes, canSocial,
+      accessStart: accessStart ? new Date(accessStart).toISOString() : null,
+      accessEnd: accessEnd ? new Date(accessEnd).toISOString() : null,
+      hoursStart: hoursStart === '' ? null : Number(hoursStart),
+      hoursEnd: hoursEnd === '' ? null : Number(hoursEnd),
+    });
+    setSaved(true); setTimeout(() => setSaved(false), 2500);
+  }
+  return (
+    <div className="item">
+      <div className="grow">
+        <b>{member.display_name}</b> <span className="pill">@{member.nickname}</span>
+        {member.neverEntered && <span className="pill rejeitada">nunca entrou</span>}
+        <small>
+          Último acesso: {fmtDateTime(member.last_login_at)} · {member.login_count} entrada(s) ·
+          cadastro em {new Date(member.created_at).toLocaleDateString('pt-BR')}
+          {member.permissions && !member.permissions.withinWindow ? ` · ⏰ ${member.permissions.reason}` : ''}
+        </small>
+        <div className="perm-grid">
+          <label className="check"><input type="checkbox" checked={canAccessBoxes} onChange={(e) => setCanAccessBoxes(e.target.checked)} /> Acessar caixinhas</label>
+          <label className="check"><input type="checkbox" checked={canSuggest} onChange={(e) => setCanSuggest(e.target.checked)} /> Sugerir projeto</label>
+          <label className="check"><input type="checkbox" checked={canSocial} onChange={(e) => setCanSocial(e.target.checked)} /> Social (ideias, amigos e conversa)</label>
+          <div><label>Acesso a partir de (opcional)</label>
+            <input type="datetime-local" value={accessStart} onChange={(e) => setAccessStart(e.target.value)} /></div>
+          <div><label>Acesso até (opcional)</label>
+            <input type="datetime-local" value={accessEnd} onChange={(e) => setAccessEnd(e.target.value)} /></div>
+          <div><label>Horário liberado: das (0–23, opcional)</label>
+            <input type="number" min="0" max="23" value={hoursStart} onChange={(e) => setHoursStart(e.target.value)} placeholder="ex.: 8" /></div>
+          <div><label>às (1–24, opcional)</label>
+            <input type="number" min="1" max="24" value={hoursEnd} onChange={(e) => setHoursEnd(e.target.value)} placeholder="ex.: 22" /></div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn small gold" onClick={save}>{saved ? 'Salvo ✓' : 'Salvar permissões'}</button>
+          <button className="btn small ghost" onClick={onRemove}>Remover membro</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const [boxes, setBoxes] = useState([]);
   const [me, setMe] = useState(null);
-  const [access, setAccess] = useState({ state: 'visitante', daysLeft: 0 });
-  const [config, setConfig] = useState({ trialDays: 30, mercadoPagoUrl: '' });
-  const [modal, setModal] = useState(null); // 'login' | 'register' | 'assinatura'
+  const [access, setAccess] = useState({ state: 'visitante' });
+  const [permissions, setPermissions] = useState(null);
+  const [modal, setModal] = useState(null); // 'login' | 'register'
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [members, setMembers] = useState([]);
+  const [admin, setAdmin] = useState(null); // { stats, logs } do painel do dono
   const [editing, setEditing] = useState(null);
 
   const load = useCallback(async () => {
-    const [b, a] = await Promise.all([api('/api/boxes'), api('/api/auth')]);
-    setBoxes(b.boxes); setMe(a.user); setAccess(a.access); setConfig(a.config);
+    // Offline: mostra as caixinhas já vistas (guardadas no celular).
+    // Login e dados novos precisam de internet.
+    let b;
+    try {
+      b = await api('/api/boxes');
+      try { localStorage.setItem('sam-hub-caixinhas', JSON.stringify(b.boxes)); } catch { /* sem problema */ }
+    } catch (err) {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem('sam-hub-caixinhas') || 'null'); } catch { /* sem problema */ }
+      if (!saved) throw err;
+      b = { boxes: saved };
+      setNotice('📴 Sem internet: mostrando as caixinhas já salvas no seu celular. Entrar na conta e dados novos precisam de internet.');
+    }
+    const a = await api('/api/auth').catch(() => ({ user: null, access: { state: 'visitante' }, permissions: null }));
+    setBoxes(b.boxes); setMe(a.user); setAccess(a.access); setPermissions(a.permissions);
     if (a.user) {
       const s = await api('/api/suggestions').catch(() => ({ suggestions: [] }));
       setSuggestions(s.suggestions);
       if (a.user.isAdmin) {
-        const m = await api('/api/members').catch(() => ({ members: [] }));
-        setMembers(m.members);
+        const adm = await api('/api/admin').catch(() => null);
+        if (adm) { setAdmin(adm); setMembers(adm.members); }
       }
-    } else { setSuggestions([]); setMembers([]); }
+    } else { setSuggestions([]); setMembers([]); setAdmin(null); }
   }, []);
 
   useEffect(() => { load().catch((e) => setError(e.message)); }, [load]);
@@ -45,14 +129,14 @@ export default function Home() {
   }
 
   function openBox(box) {
-    if (!box.url || box.badge === 'em-breve') { setNotice(`“${box.title}” está em breve. Crie sua conta grátis e a gente te avisa por aqui quando abrir.`); return; }
+    if (box.badge === 'em-breve') { setNotice(`“${box.title}” está em breve. Crie sua conta grátis e a gente te avisa por aqui quando abrir.`); return; }
     if (!me) { setModal('register'); return; }
-    if (access.state === 'expirado') {
-      // Pagamento é só alicerce por enquanto: sem link do Mercado Pago,
-      // o usuário NÃO vê tela de pagamento (decisão do Marcelo).
-      if (config.mercadoPagoUrl) { setModal('assinatura'); return; }
-      // Sem monetização ligada, o acesso continua liberado.
+    // 100% gratuito: só a permissão definida pelo dono pode limitar o acesso.
+    if (permissions && !permissions.canAccessBoxes) {
+      setNotice(permissions.reason || 'O dono desativou o acesso às caixinhas para a sua conta. Fale com o Marcelo.');
+      return;
     }
+    if (!box.url) { setNotice(`“${box.title}” está em breve.`); return; }
     window.open(box.url, '_blank');
   }
 
@@ -61,7 +145,7 @@ export default function Home() {
     const f = new FormData(e.target);
     try {
       await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: mode, nickname: f.get('nickname'), displayName: f.get('displayName'), password: f.get('password') }) });
-      setModal(null); setNotice(mode === 'register' ? `Conta criada! Você ganhou ${config.trialDays} dias grátis para usar tudo. 🎉` : 'Bem-vindo de volta!');
+      setModal(null); setNotice(mode === 'register' ? 'Conta criada! Tudo aqui é 100% grátis para usar. 🎉' : 'Bem-vindo de volta!');
       await load();
     } catch (err) { setError(err.message); }
   }
@@ -92,6 +176,14 @@ export default function Home() {
     catch (err) { setError(err.message); }
   }
 
+  async function savePermissions(payload) {
+    try {
+      await api('/api/admin', { method: 'PATCH', body: JSON.stringify(payload) });
+      setNotice('Permissões atualizadas. ✅');
+      await load();
+    } catch (err) { setError(err.message); throw err; }
+  }
+
   return (
     <>
       <div className="topbar"><div className="topbar-in">
@@ -101,6 +193,7 @@ export default function Home() {
         <button className="btn whats" onClick={share}>📲 Compartilhar</button>
         {me ? (
           <>
+            {me.isAdmin && <a className="btn gold" href="/painel">👑 Painel do dono</a>}
             <span className="pill">{me.isAdmin ? '👑 ' : ''}@{me.nickname}</span>
             <button className="btn ghost" onClick={async () => { await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'logout' }) }); load(); }}>Sair</button>
           </>
@@ -116,18 +209,17 @@ export default function Home() {
         <header className="hero">
           <div className="elements">🌍 ☀️ ☄️ 🌊 ❤️‍🔥</div>
           <h1>Tudo do Marcelo,<br /><span className="grad">num lugar só.</span></h1>
-          <p>Cada projeto na sua caixinha: comunidade, mídia, jogos, estudos e negócios. Entre grátis para ver — e, para usar, crie sua conta e aproveite {config.trialDays} dias grátis.</p>
+          <p>Cada projeto na sua caixinha: comunidade, mídia, jogos, estudos e negócios. <b>100% grátis</b>: entre para ver e crie sua conta para usar tudo.</p>
           <div className="cta">
             {!me && <button className="btn gold" onClick={() => setModal('register')}>Começar grátis</button>}
             <button className="btn whats" onClick={share}>📲 Compartilhar no WhatsApp</button>
           </div>
           {me && (
             <div className="status">
-              {access.state === 'dono' && <>👑 Você é o <b>dono</b> do SAM Hub: acesso livre para sempre.</>}
-              {access.state === 'teste' && <>🎁 Período grátis ativo: faltam <b>{access.daysLeft} dia(s)</b> para usar tudo sem pagar.</>}
-              {access.state === 'expirado' && (config.mercadoPagoUrl
-                ? <>⏰ Seu período grátis acabou. <button className="switch" onClick={() => setModal('assinatura')}>Ver assinatura</button> para continuar usando.</>
-                : <>🎁 Seu período grátis acabou, mas por enquanto <b>ninguém está cobrando nada</b> por aqui. Aproveite!</>)}
+              {access.state === 'dono' && <>👑 Você é o <b>dono</b> do SAM Hub. Acesse pelo botão “Painel do dono” no topo.</>}
+              {access.state === 'membro' && (permissions?.withinWindow === false
+                ? <>⏰ {permissions.reason}</>
+                : <>🎁 Tudo liberado e <b>100% grátis</b> para você. Aproveite!</>)}
             </div>
           )}
           {notice && <div className="status">{notice}</div>}
@@ -158,7 +250,9 @@ export default function Home() {
         <section className="panel">
           <h2>✨ Sugerir um projeto</h2>
           <p className="sub">Sabe criar? Sugira seu projeto para virar uma caixinha aqui dentro. Ele entra como <b>aguardando aprovação</b> e o dono aprova.</p>
-          {me ? (
+          {me && permissions && !permissions.canSuggest ? (
+            <div className="status" style={{ margin: 0 }}>{permissions.reason || 'O dono desativou as sugestões para a sua conta. Fale com o Marcelo.'}</div>
+          ) : me ? (
             <form onSubmit={suggestSubmit}>
               <div className="row">
                 <div><label>Nome do projeto</label><input name="title" required maxLength="80" placeholder="Ex.: Meu app de receitas" /></div>
@@ -171,27 +265,67 @@ export default function Home() {
           ) : (
             <button className="btn gold" onClick={() => setModal('register')}>Criar conta grátis para sugerir</button>
           )}
-          {suggestions.length > 0 && (
+          {!me?.isAdmin && suggestions.length > 0 && (
             <div style={{ marginTop: 18 }}>
               {suggestions.map((s) => (
                 <div className="item" key={s.id}>
                   <div className="grow"><b>{s.title}</b> <span className={`pill ${s.status}`}>{s.status === 'pendente' ? 'aguardando aprovação' : s.status}</span>
-                    <small>{s.description}{s.author ? ` · por @${s.author}` : ''}{s.url ? ` · ${s.url}` : ''}</small></div>
-                  {me?.isAdmin && s.status === 'pendente' && (
-                    <>
-                      <button className="btn small gold" onClick={() => decide(s.id, 'aprovada')}>Aprovar</button>
-                      <button className="btn small ghost" onClick={() => decide(s.id, 'rejeitada')}>Rejeitar</button>
-                    </>
-                  )}
+                    <small>{s.description}{s.url ? ` · ${s.url}` : ''}</small></div>
                 </div>
               ))}
             </div>
           )}
         </section>
 
+        <Social me={me} permissions={permissions} onNotice={setNotice} onError={setError}
+          onOpenRegister={() => { setError(''); setModal('register'); }} reloadHub={load} />
+
         {me?.isAdmin && (
-          <section className="panel">
-            <h2>👑 Área do dono</h2>
+          <section className="panel" id="painel-dono">
+            <h2>👑 Painel do dono</h2>
+            <p className="sub">Gestão completa do SAM Hub num lugar só — só você, com seu login único, vê este painel. O uso para os membros é <b>100% gratuito</b>; aqui você controla quem entra, o que cada um pode usar e quando.</p>
+
+            {admin?.stats && (
+              <div className="stats">
+                <div className="stat"><b>{admin.stats.members}</b><small>membros</small></div>
+                <div className="stat"><b>{admin.stats.logins_7d}</b><small>entradas (7 dias)</small></div>
+                <div className="stat"><b>{admin.stats.never_entered}</b><small>nunca entraram</small></div>
+                <div className="stat"><b>{admin.stats.boxes}</b><small>caixinhas</small></div>
+                <div className="stat"><b>{admin.stats.pending}</b><small>sugestões pendentes</small></div>
+              </div>
+            )}
+
+            <h2 style={{ marginTop: 30 }}>🕘 Últimos acessos</h2>
+            {admin?.logs?.length ? admin.logs.slice(0, 20).map((l) => (
+              <div className="item" key={l.id}>
+                <div className="grow"><b>{l.display_name}</b> <span className="pill">@{l.nickname}</span>
+                  <small>{l.event === 'cadastro' ? '✨ criou a conta e entrou' : 'entrou'} · {fmtDateTime(l.created_at)}</small></div>
+              </div>
+            )) : <p className="sub">Nenhum acesso registrado ainda.</p>}
+
+            <h2 style={{ marginTop: 30 }}>👥 Membros e permissões ({members.length})</h2>
+            <p className="sub">Ative/desative recursos e defina janelas de data e horário por usuário. Campos vazios = sem limite. Horário de Belém.</p>
+            {members.filter((m) => !m.is_admin).map((m) => (
+              <MemberAdmin key={m.id} member={m} onSave={savePermissions}
+                onRemove={async () => { if (confirm(`Remover @${m.nickname}?`)) { await api('/api/members', { method: 'DELETE', body: JSON.stringify({ id: m.id }) }); load(); } }} />
+            ))}
+            {members.filter((m) => !m.is_admin).length === 0 && <p className="sub">Nenhum membro ainda além de você.</p>}
+
+            <h2 style={{ marginTop: 30 }}>✨ Sugestões de projetos</h2>
+            {suggestions.length ? suggestions.map((sug) => (
+              <div className="item" key={sug.id}>
+                <div className="grow"><b>{sug.title}</b> <span className={`pill ${sug.status}`}>{sug.status === 'pendente' ? 'aguardando aprovação' : sug.status}</span>
+                  <small>{sug.description}{sug.author ? ` · por @${sug.author}` : ''}{sug.url ? ` · ${sug.url}` : ''}</small></div>
+                {sug.status === 'pendente' && (
+                  <>
+                    <button className="btn small gold" onClick={() => decide(sug.id, 'aprovada')}>Aprovar</button>
+                    <button className="btn small ghost" onClick={() => decide(sug.id, 'rejeitada')}>Rejeitar</button>
+                  </>
+                )}
+              </div>
+            )) : <p className="sub">Nenhuma sugestão ainda.</p>}
+
+            <h2 style={{ marginTop: 30 }}>📦 Caixinhas</h2>
             <p className="sub">{editing ? `Editando a caixa “${editing.title}”.` : 'Adicione uma caixa nova. A ordem é pelo número: menor aparece primeiro.'}</p>
             <form onSubmit={boxSubmit} key={editing?.id || 'nova'}>
               <div className="row">
@@ -205,7 +339,7 @@ export default function Home() {
               </div>
               <div className="row">
                 <div><label>Selo</label><select name="badge" defaultValue={editing?.badge || 'gratis'}>
-                  <option value="gratis">Grátis</option><option value="teste">Teste grátis</option><option value="em-breve">Em breve</option></select></div>
+                  <option value="gratis">Grátis</option><option value="em-breve">Em breve</option></select></div>
                 <div><label>Elemento (cor)</label><select name="element" defaultValue={editing?.element || 'coracao'}>
                   <option value="terra">🌍 Terra</option><option value="fogo">☀️ Fogo</option><option value="ar">☄️ Ar</option>
                   <option value="agua">🌊 Água</option><option value="coracao">❤️‍🔥 Coração</option></select></div>
@@ -215,14 +349,6 @@ export default function Home() {
               {editing && <button className="btn ghost" type="button" style={{ marginLeft: 8 }} onClick={() => setEditing(null)}>Cancelar</button>}
             </form>
 
-            <h2 style={{ marginTop: 34 }}>Membros ({members.length})</h2>
-            {members.map((m) => (
-              <div className="item" key={m.id}>
-                <div className="grow"><b>{m.display_name}</b> <span className="pill">@{m.nickname}</span>
-                  <small>{m.is_admin ? 'dono 👑' : m.access.state === 'teste' ? `teste grátis: ${m.access.daysLeft} dia(s)` : 'teste expirado'} · desde {new Date(m.created_at).toLocaleDateString('pt-BR')}</small></div>
-                {!m.is_admin && <button className="btn small ghost" onClick={async () => { if (confirm(`Remover @${m.nickname}?`)) { await api('/api/members', { method: 'DELETE', body: JSON.stringify({ id: m.id }) }); load(); } }}>Remover</button>}
-              </div>
-            ))}
           </section>
         )}
 
@@ -235,28 +361,16 @@ export default function Home() {
       {modal && (
         <div className="modal-bg" onClick={() => setModal(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            {modal === 'assinatura' ? (
-              <>
-                <h2>Continuar usando 💛</h2>
-                <p className="sub">Seu período grátis de {config.trialDays} dias acabou. Assine para continuar usando todos os projetos do SAM Hub.</p>
-                {config.mercadoPagoUrl ? (
-                  <a className="btn gold" style={{ width: '100%', justifyContent: 'center' }} href={config.mercadoPagoUrl} target="_blank" rel="noreferrer">Assinar pelo Mercado Pago</a>
-                ) : (
-                  <div className="ok">A assinatura está chegando em breve. Por enquanto, aproveite para ver as caixinhas — e volte logo! 🙏</div>
-                )}
-                <p className="sub" style={{ marginTop: 16 }}><button className="switch" onClick={() => setModal(null)}>Agora não</button></p>
-              </>
-            ) : (
-              <>
+            <>
                 <h2>{modal === 'register' ? 'Criar conta grátis' : 'Entrar'}</h2>
-                <p className="sub">{modal === 'register' ? `Usuário e senha, sem e-mail. Você ganha ${config.trialDays} dias grátis para usar tudo.` : 'Que bom te ver de novo!'}</p>
+                <p className="sub">{modal === 'register' ? 'Usuário e senha, sem e-mail. Tudo aqui é 100% grátis, sem planos e sem cobrança.' : 'Que bom te ver de novo!'}</p>
                 {error && <div className="error">{error}</div>}
                 <form onSubmit={(e) => authSubmit(e, modal)}>
                   {modal === 'register' && <><label>Seu nome</label><input name="displayName" maxLength="60" placeholder="Como quer ser chamado?" /></>}
                   <label>Apelido (usuário)</label><input name="nickname" required placeholder="ex.: maria.silva" autoCapitalize="none" />
                   <label>Senha</label><input name="password" type="password" required minLength="6" placeholder="Mínimo 6 caracteres" />
                   <button className="btn gold" style={{ width: '100%', justifyContent: 'center' }} type="submit">
-                    {modal === 'register' ? 'Criar conta e começar grátis' : 'Entrar'}
+                    {modal === 'register' ? 'Criar conta grátis' : 'Entrar'}
                   </button>
                 </form>
                 <p className="sub" style={{ marginTop: 16 }}>
@@ -265,7 +379,6 @@ export default function Home() {
                     : <>Ainda não tem conta? <button className="switch" onClick={() => { setError(''); setModal('register'); }}>Criar grátis</button></>}
                 </p>
               </>
-            )}
           </div>
         </div>
       )}

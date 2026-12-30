@@ -23,7 +23,8 @@ export async function GET() {
       (SELECT COUNT(*)::int FROM boxes) AS boxes,
       (SELECT COUNT(*)::int FROM suggestions WHERE status = 'pendente') AS pending,
       (SELECT COUNT(*)::int FROM contributions WHERE status = 'pendente') AS pending_contributions,
-      (SELECT COUNT(*)::int FROM user_projects WHERE home_status = 'pendente') AS pending_projects`);
+      (SELECT COUNT(*)::int FROM user_projects WHERE home_status = 'pendente') AS pending_projects,
+      (SELECT COUNT(*)::int FROM cinema_picks WHERE status = 'pendente') AS pending_cinema`);
     const contributions = await query(
       `SELECT c.id, c.title, c.description, c.url, c.status, c.file_name, c.file_type, c.file_size,
               c.file_url, (c.file_data IS NOT NULL) AS has_file, c.created_at,
@@ -38,7 +39,14 @@ export async function GET() {
        WHERE p.home_status IN ('pendente', 'aprovado')
        ORDER BY (p.home_status = 'pendente') DESC, p.created_at DESC LIMIT 100`,
     );
+    const cinema = await query(
+      `SELECT c.id, c.title, c.description, c.url, c.status, c.created_at,
+              u.nickname AS author, u.display_name AS author_name
+       FROM cinema_picks c LEFT JOIN users u ON u.id = c.author_id
+       ORDER BY (c.status = 'pendente') DESC, c.created_at DESC LIMIT 100`,
+    );
     return NextResponse.json({
+      cinema: cinema.rows,
       projects: projects.rows,
       contributions: contributions.rows.map((c) => ({
         ...c, fileUrl: c.file_url || (c.has_file ? `/api/contributions/file?id=${c.id}` : null),

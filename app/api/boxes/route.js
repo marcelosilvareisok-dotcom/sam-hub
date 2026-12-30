@@ -31,16 +31,24 @@ export async function GET() {
     // Redes do dono para a área "Redes" da home (só as preenchidas).
     const owner = await query('SELECT * FROM users WHERE is_admin = TRUE ORDER BY id ASC LIMIT 1');
     const ownerLinks = linksFromRow(owner.rows[0]);
+    // Projetos de membros aprovados pelo dono para aparecer na home.
+    const member = await query(
+      `SELECT p.id, p.icon, p.title, p.description, p.url, p.created_at,
+              u.nickname AS author, u.display_name AS author_name
+       FROM user_projects p JOIN users u ON u.id = p.author_id
+       WHERE p.home_status = 'aprovado' ORDER BY p.created_at DESC LIMIT 24`,
+    );
+    const memberProjects = member.rows;
     const ownerName = owner.rows[0]?.display_name || '';
     // Membro com caixas desativadas/fora da janela pelo dono não recebe os links.
     const me = await currentUser();
     if (me && !me.isAdmin) {
       const { rows: urows } = await query('SELECT * FROM users WHERE id = $1', [me.id]);
       if (urows[0] && !permissionState(urows[0]).canAccessBoxes) {
-        return NextResponse.json({ boxes: rows.map((b) => ({ ...b, url: '' })), ownerLinks, ownerName });
+        return NextResponse.json({ boxes: rows.map((b) => ({ ...b, url: '' })), ownerLinks, ownerName, memberProjects });
       }
     }
-    return NextResponse.json({ boxes: rows, ownerLinks, ownerName });
+    return NextResponse.json({ boxes: rows, ownerLinks, ownerName, memberProjects });
   } catch (e) { return fail(e.message, 500); }
 }
 

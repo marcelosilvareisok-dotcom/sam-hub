@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { socialUser, LINK_FIELDS, cleanHttpUrl, linksFromRow, cleanPageTheme } from '@/lib/social';
+import { socialUser, LINK_FIELDS, cleanHttpUrl, linksFromRow, cleanPageTheme, sectionsFromRow, cleanPageOrder } from '@/lib/social';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
@@ -32,6 +32,15 @@ export async function GET(request) {
       'SELECT id, title, url FROM user_links WHERE user_id = $1 ORDER BY sort_order ASC, id ASC',
       [id],
     );
+    const projects = await query(
+      'SELECT id, icon, title, description, url, home_status, author_id, created_at FROM user_projects WHERE author_id = $1 ORDER BY created_at DESC',
+      [id],
+    );
+    const contributions = await query(
+      `SELECT id, title, description, url, status, created_at FROM contributions
+       WHERE author_id = $1 AND status = 'aprovada' ORDER BY created_at DESC LIMIT 20`,
+      [id],
+    );
     const u = rows[0];
     return NextResponse.json({
       profile: {
@@ -42,6 +51,8 @@ export async function GET(request) {
         links: linksFromRow(u),
         linkValues: Object.fromEntries(LINK_FIELDS.map((f) => [f.key, u[f.column] || ''])),
         ideas: ideas.rows, friendsCount: friends.rows[0].n,
+        sections: sectionsFromRow(u), welcomeSeen: !!u.welcome_seen,
+        projects: projects.rows, contributions: contributions.rows,
       },
     });
   } catch (e) { return fail(e.message, 500); }
@@ -56,6 +67,22 @@ export async function PATCH(request) {
     const bio = String(d.bio || '').trim().slice(0, 300);
     const sets = ['bio = $1'];
     const params = [bio];
+    if ('welcomeSeen' in d) {
+      params.push(!!d.welcomeSeen);
+      sets.push(`welcome_seen = $${params.length}`);
+    }
+    if (d.sections && typeof d.sections === 'object') {
+      const cols = { projetos: 'show_projects', redes: 'show_networks', links: 'show_links', ideias: 'show_ideas', contribuicoes: 'show_contributions' };
+      for (const [key, col] of Object.entries(cols)) {
+        if (!(key in d.sections)) continue;
+        params.push(d.sections[key] !== false);
+        sets.push(`${col} = $${params.length}`);
+      }
+      if ('order' in d.sections) {
+        params.push(cleanPageOrder(d.sections.order).join(','));
+        sets.push(`page_order = $${params.length}`);
+      }
+    }
     if ('pageTheme' in d) {
       params.push(cleanPageTheme(d.pageTheme));
       sets.push(`page_theme = $${params.length}`);
@@ -73,6 +100,6 @@ export async function PATCH(request) {
     const { rows } = await query(
       `UPDATE users SET ${sets.join(', ')} WHERE id = $${params.length} RETURNING *`, params,
     );
-    return NextResponse.json({ ok: true, bio, links: linksFromRow(rows[0]), pageTheme: cleanPageTheme(rows[0].page_theme) });
+    return NextResponse.json({ ok: true, bio, links: linksFromRow(rows[0]), pageTheme: cleanPageTheme(rows[0].page_theme), sections: sectionsFromRow(rows[0]), welcomeSeen: !!rows[0].welcome_seen });
   } catch (e) { return fail(e.message, 500); }
 }

@@ -10,6 +10,10 @@ cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 águ
 - **100% gratuito**: o uso pelo usuário final é gratuito em **todas** as
   funcionalidades — sem paywall, sem planos pagos, sem cobrança, sem tela de
   pagamento e sem bloqueio por tempo de teste.
+- **Painel de boas-vindas**: na primeira visita (ou ao criar a conta) aparece
+  um cartão curto explicando o HUB em **3 passos**, sem bloquear nada.
+  Fechou em **Entendi**, some e não volta (fica salvo no aparelho e na
+  conta). Dá para reabrir quando quiser no botão **❓ Como funciona** no topo.
 - **Entrar grátis para ver**: qualquer pessoa abre o site e vê todas as caixinhas, sem conta.
 - **Para usar**: cria **usuário e senha** (sem e-mail) e usa tudo, grátis.
 - **O dono** (você) tem um **painel administrativo completo e isolado**
@@ -46,10 +50,24 @@ cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 águ
     A mais votada **hoje** vira o **🏆 Lançamento do dia** em destaque na
     página inicial. Ideias têm **comentários curtos** da comunidade
     (até 280 caracteres; apaga quem comentou ou o dono).
+  - 🎨 **Cada um personaliza sua área**: em **Meu perfil**, além de bio,
+    redes, tema e links, a pessoa escolhe **o que aparece** na página dela
+    (projetos, redes, links, ideias, contribuições — mostrar/esconder) e
+    **o que vem primeiro**.
+  - 📦 **Meus projetos**: cada membro cria os **próprios projetos** (ícone,
+    título, descrição, link; até 20), que aparecem como **caixinhas na
+    página `/u/apelido`** dele. Com o botão **Pedir pra home**, o projeto
+    entra *aguardando aprovação*; aprovado pelo dono no painel, aparece
+    também na área **Projetos da comunidade** da página inicial.
   - 🤲 **Contribua**: membro compartilha **código, vídeo ou texto** explicando
     (título + explicação, e opcionalmente link ou arquivo pequeno — mesmos
     limites da conversa). Entra *aguardando aprovação*; aprovada pelo dono,
     fica **pública com votação** e o nome de quem contribuiu.
+- **Redes sociais bem visíveis + compartilhar orgânico**: área **🌐 Redes
+  sociais** em destaque na home (redes do dono + botões de compartilhar) e
+  um **cantinho discreto de compartilhar** fixo no canto da tela (WhatsApp,
+  Facebook, X e copiar link), na home e na página de cada pessoa — sem
+  poluir a tela, para a rede crescer de forma orgânica no início.
 - Botão **Compartilhar no WhatsApp** com mensagem pronta + link do site, e
   **prévia amigável** (título, descrição e imagem) ao colar o link no
   WhatsApp ou em redes sociais.
@@ -76,7 +94,8 @@ Só você entra, com seu login único. Num lugar só você:
   horário de Belém). Campo vazio = sem limite.
 - **Gerencia tudo**: membros (remover), caixinhas (adicionar/editar/remover
   e ordem), sugestões (aprovar/rejeitar; aprovada vira caixinha) e
-  **contribuições** da comunidade (aprovar/rejeitar/apagar).
+  **contribuições** da comunidade (aprovar/rejeitar/apagar) e **projetos
+  dos membros na home** (aprovar/não aprovar/tirar da home).
 
 ## Caixinhas que já nascem dentro
 
@@ -179,9 +198,10 @@ npm run dev                  # http://localhost:3000
 ```
 
 Estrutura: `app/page.js` (telas + painel + lançamento do dia), `app/u/[nickname]/` (página pública de links), `app/social.js` (ideias, ranking, comentários, amigos,
-perfil e conversa), `app/painel/` (rota isolada do dono),
+perfil personalizável, meus projetos e conversa), `app/share-corner.js`
+(cantinho de compartilhar), `app/painel/` (rota isolada do dono),
 `app/api/` (auth, boxes, suggestions, members, admin, ideas, idea-comments,
-contributions, ranking, links, friends, profile, messages, messages/file, blob-upload), `lib/social.js` (permissão
+contributions, ranking, links, projects, friends, profile, messages, messages/file, blob-upload), `lib/social.js` (permissão
 social + limites de arquivo),
 `app/opengraph-image.js` (imagem da prévia de compartilhamento),
 `lib/db.js` (banco + caixinhas iniciais), `lib/auth.js` (sessão e permissões).

@@ -22,7 +22,8 @@ export async function GET() {
       (SELECT COUNT(*)::int FROM access_logs WHERE created_at >= now() - interval '7 days') AS logins_7d,
       (SELECT COUNT(*)::int FROM boxes) AS boxes,
       (SELECT COUNT(*)::int FROM suggestions WHERE status = 'pendente') AS pending,
-      (SELECT COUNT(*)::int FROM contributions WHERE status = 'pendente') AS pending_contributions`);
+      (SELECT COUNT(*)::int FROM contributions WHERE status = 'pendente') AS pending_contributions,
+      (SELECT COUNT(*)::int FROM user_projects WHERE home_status = 'pendente') AS pending_projects`);
     const contributions = await query(
       `SELECT c.id, c.title, c.description, c.url, c.status, c.file_name, c.file_type, c.file_size,
               c.file_url, (c.file_data IS NOT NULL) AS has_file, c.created_at,
@@ -30,7 +31,15 @@ export async function GET() {
        FROM contributions c JOIN users u ON u.id = c.author_id
        ORDER BY (c.status = 'pendente') DESC, c.created_at DESC LIMIT 100`,
     );
+    const projects = await query(
+      `SELECT p.id, p.icon, p.title, p.description, p.url, p.home_status, p.created_at,
+              u.nickname AS author, u.display_name AS author_name
+       FROM user_projects p JOIN users u ON u.id = p.author_id
+       WHERE p.home_status IN ('pendente', 'aprovado')
+       ORDER BY (p.home_status = 'pendente') DESC, p.created_at DESC LIMIT 100`,
+    );
     return NextResponse.json({
+      projects: projects.rows,
       contributions: contributions.rows.map((c) => ({
         ...c, fileUrl: c.file_url || (c.has_file ? `/api/contributions/file?id=${c.id}` : null),
       })),

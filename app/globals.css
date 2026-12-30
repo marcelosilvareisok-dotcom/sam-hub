@@ -210,3 +210,23 @@ label.check input{width:auto;margin:0;accent-color:var(--gold);transform:scale(1
 .ai-suggestion{margin-top:10px;padding:14px 16px;border:1px solid rgba(232,196,118,.45);border-radius:16px;
   background:linear-gradient(160deg,rgba(232,196,118,.12),rgba(110,195,255,.05))}
 .ai-suggestion .sub{margin:6px 0 10px}
+
+/* Termos de Uso e Privacidade, aceite no cadastro e dica "comece por aqui" */
+.how-hint{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--gold);
+  border:1px solid rgba(232,196,118,.55);border-radius:999px;padding:6px 6px 6px 12px;
+  background:rgba(232,196,118,.10);animation:how-pulse 1.6s ease-in-out infinite}
+.how-hint button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:2px 5px}
+@keyframes how-pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.05);opacity:1}}
+@media(prefers-reduced-motion:reduce){.how-hint{animation:none}}
+.terms-accept{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 16px;font-size:14.5px}
+.terms-accept input{width:auto;margin:0;accent-color:var(--gold);transform:scale(1.25)}
+.terms-accept label{display:inline;margin:0;font-size:14.5px;color:var(--text);font-weight:400}
+.terms-accept a{color:var(--gold);font-weight:600;text-decoration:underline}
+.footer-link{color:var(--muted);text-decoration:underline;font-size:13px}
+.footer-link:hover{color:var(--gold)}
+section.panel.terms{max-width:760px;margin-left:auto;margin-right:auto;text-align:left}
+.terms h3{font-family:Fraunces,serif;font-size:20px;margin:26px 0 6px}
+.terms p,.terms li{color:var(--muted);line-height:1.7;font-size:15.5px}
+.terms p{margin:0 0 10px}
+.terms ul{margin:0 0 12px;padding-left:22px}
+.terms b{color:var(--text)}

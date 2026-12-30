@@ -100,6 +100,7 @@ export default function Home() {
   const [launch, setLaunch] = useState(null); // 🏆 lançamento do dia
   const [memberProjects, setMemberProjects] = useState([]);
   const [welcome, setWelcome] = useState(false); // painel de boas-vindas
+  const [howHint, setHowHint] = useState(false); // indicador "comece por aqui" (1ª visita)
 
   const load = useCallback(async () => {
     // Offline: mostra as caixinhas já vistas (guardadas no celular).
@@ -134,12 +135,23 @@ export default function Home() {
   // Boas-vindas: aparece na primeira visita/cadastro, some e não volta
   // (preferência no aparelho e, logado, também na conta). Não bloqueia nada.
   useEffect(() => {
-    let seen = false;
-    try { seen = localStorage.getItem('hub-boas-vindas') === 'visto'; } catch { /* sem problema */ }
-    if (!seen && !me?.welcomeSeen) setWelcome(true);
+    let seen = false; let hintSeen = false;
+    try {
+      seen = localStorage.getItem('hub-boas-vindas') === 'visto';
+      hintSeen = localStorage.getItem('hub-dica-como-funciona') === 'visto';
+    } catch { /* sem problema */ }
+    if (!seen && !me?.welcomeSeen) { setWelcome(true); if (!hintSeen) setHowHint(true); }
   }, [me?.id, me?.welcomeSeen]);
+  // Indicador discreto apontando pro "❓ Como funciona" na primeira visita:
+  // some ao abrir a explicação, ao fechar as boas-vindas ou no ✕ dele.
+  function dismissHowHint() {
+    setHowHint(false);
+    try { localStorage.setItem('hub-dica-como-funciona', 'visto'); } catch { /* sem problema */ }
+  }
+  function openWelcome() { setWelcome(true); dismissHowHint(); }
   function closeWelcome() {
     setWelcome(false);
+    dismissHowHint();
     try { localStorage.setItem('hub-boas-vindas', 'visto'); } catch { /* sem problema */ }
     if (me) api('/api/profile', { method: 'PATCH', body: JSON.stringify({ welcomeSeen: true }) }).catch(() => {});
   }
@@ -165,7 +177,7 @@ export default function Home() {
     e.preventDefault(); setError('');
     const f = new FormData(e.target);
     try {
-      await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: mode, nickname: f.get('nickname'), displayName: f.get('displayName'), password: f.get('password') }) });
+      await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: mode, nickname: f.get('nickname'), displayName: f.get('displayName'), password: f.get('password'), termsAccepted: f.get('terms') === 'on' }) });
       setModal(null); setNotice(mode === 'register' ? 'Conta criada! Tudo aqui é 100% grátis para usar. 🎉' : 'Bem-vindo de volta!');
       await load();
     } catch (err) { setError(err.message); }
@@ -211,7 +223,12 @@ export default function Home() {
         <div className="brand"><div className="mark">❤️‍🔥</div>
           <div><b>HUB</b><small>criado por Marcelo da Silva Reis</small></div>
         </div>
-        <button className="btn ghost" onClick={() => setWelcome(true)}>❓ Como funciona</button>
+        {howHint && (
+          <span className="how-hint">comece por aqui 👉
+            <button type="button" aria-label="Fechar dica" onClick={dismissHowHint}>✕</button>
+          </span>
+        )}
+        <button className="btn ghost" onClick={openWelcome}>❓ Como funciona</button>
         <button className="btn whats" onClick={share}>📲 Compartilhar</button>
         {me ? (
           <>
@@ -484,6 +501,7 @@ export default function Home() {
         <footer>
           <div className="sig">HUB ❤️‍🔥</div>
           criado por Marcelo da Silva Reis · 🌍 Terra · ☀️ Fogo · ☄️ Ar · 🌊 Água
+          <div><a className="footer-link" href="/termos">Termos de Uso e Privacidade</a></div>
         </footer>
       </main>
 
@@ -500,6 +518,13 @@ export default function Home() {
                   {modal === 'register' && <><label>Seu nome</label><input name="displayName" maxLength="60" placeholder="Como quer ser chamado?" /></>}
                   <label>Apelido (usuário)</label><input name="nickname" required placeholder="ex.: maria.silva" autoCapitalize="none" />
                   <label>Senha</label><input name="password" type="password" required minLength="6" placeholder="Mínimo 6 caracteres" />
+                  {modal === 'register' && (
+                    <div className="terms-accept">
+                      <input id="terms-accept" name="terms" type="checkbox" required />
+                      <label htmlFor="terms-accept">Li e aceito os</label>
+                      <a href="/termos" target="_blank" rel="noreferrer">Termos de Uso e Privacidade</a>
+                    </div>
+                  )}
                   <button className="btn gold" style={{ width: '100%', justifyContent: 'center' }} type="submit">
                     {modal === 'register' ? 'Criar conta grátis' : 'Entrar'}
                   </button>

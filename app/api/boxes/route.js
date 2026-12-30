@@ -1,0 +1,73 @@
+import { NextResponse } from 'next/server';
+import { query } from '@/lib/db';
+import { currentUser } from '@/lib/auth';
+
+export const dynamic = 'force-dynamic';
+const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
+const BADGES = ['gratis', 'teste', 'em-breve'];
+const ELEMENTS = ['terra', 'fogo', 'ar', 'agua', 'coracao'];
+
+function cleanBox(d) {
+  const title = String(d.title || '').trim().slice(0, 80);
+  if (!title) return null;
+  let url = String(d.url || '').trim().slice(0, 500);
+  if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+  return {
+    icon: String(d.icon || '📦').trim().slice(0, 8) || '📦',
+    title,
+    description: String(d.description || '').trim().slice(0, 300),
+    category: String(d.category || 'Geral').trim().slice(0, 40) || 'Geral',
+    url,
+    badge: BADGES.includes(d.badge) ? d.badge : (url ? 'gratis' : 'em-breve'),
+    element: ELEMENTS.includes(d.element) ? d.element : 'coracao',
+    sortOrder: Number.isFinite(+d.sortOrder) ? Math.trunc(+d.sortOrder) : 100,
+  };
+}
+
+export async function GET() {
+  try {
+    const { rows } = await query('SELECT * FROM boxes ORDER BY sort_order ASC, id ASC');
+    return NextResponse.json({ boxes: rows });
+  } catch (e) { return fail(e.message, 500); }
+}
+
+export async function POST(request) {
+  try {
+    const me = await currentUser();
+    if (!me?.isAdmin) return fail('Só o dono pode adicionar caixas.', 403);
+    const b = cleanBox(await request.json().catch(() => ({})));
+    if (!b) return fail('Informe o título da caixa.');
+    const { rows } = await query(
+      'INSERT INTO boxes (icon,title,description,category,url,badge,element,sort_order) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *',
+      [b.icon, b.title, b.description, b.category, b.url, b.badge, b.element, b.sortOrder],
+    );
+    return NextResponse.json({ box: rows[0] });
+  } catch (e) { return fail(e.message, 500); }
+}
+
+export async function PATCH(request) {
+  try {
+    const me = await currentUser();
+    if (!me?.isAdmin) return fail('Só o dono pode editar caixas.', 403);
+    const d = await request.json().catch(() => ({}));
+    const b = cleanBox(d);
+    if (!d.id || !b) return fail('Informe a caixa e o título.');
+    const { rows } = await query(
+      'UPDATE boxes SET icon=$1,title=$2,description=$3,category=$4,url=$5,badge=$6,element=$7,sort_order=$8 WHERE id=$9 RETURNING *',
+      [b.icon, b.title, b.description, b.category, b.url, b.badge, b.element, b.sortOrder, d.id],
+    );
+    if (!rows[0]) return fail('Caixa não encontrada.', 404);
+    return NextResponse.json({ box: rows[0] });
+  } catch (e) { return fail(e.message, 500); }
+}
+
+export async function DELETE(request) {
+  try {
+    const me = await currentUser();
+    if (!me?.isAdmin) return fail('Só o dono pode remover caixas.', 403);
+    const d = await request.json().catch(() => ({}));
+    if (!d.id) return fail('Informe a caixa.');
+    await query('DELETE FROM boxes WHERE id = $1', [d.id]);
+    return NextResponse.json({ ok: true });
+  } catch (e) { return fail(e.message, 500); }
+}

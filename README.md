@@ -33,6 +33,19 @@ cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 águ
     YouTube e site/outro. Aparecem como botões no perfil público dela; os
     links do dono aparecem também na área **Redes** da página inicial.
     Só endereços `http://`/`https://` são aceitos (conferido no servidor).
+  - 🔗 **Página de links de cada pessoa** (`/u/apelido`): página pública
+    própria com inicial do nome, bio, **botões grandes** das redes e de
+    **links livres com título** que a pessoa adiciona (até 20), **tema**
+    nas cores dos elementos (❤️‍🔥 coração, 🌊 água, 🌍 terra, ☀️ fogo) e
+    botão **Compartilhar no WhatsApp** com o endereço da página. O dono
+    também tem a dele (botão **🔗 Minha página** no topo). Edita tudo em
+    **Meu perfil** (bio, redes, tema e links).
+  - 🏆 **Ranking do dia/semana**: ideias e contribuições ordenadas pelos
+    votos recebidos **hoje**, **nesta semana** ou no **total**, com selo de
+    posição (**1º, 2º, 3º** em destaque) e contador de votos em evidência.
+    A mais votada **hoje** vira o **🏆 Lançamento do dia** em destaque na
+    página inicial. Ideias têm **comentários curtos** da comunidade
+    (até 280 caracteres; apaga quem comentou ou o dono).
   - 🤲 **Contribua**: membro compartilha **código, vídeo ou texto** explicando
     (título + explicação, e opcionalmente link ou arquivo pequeno — mesmos
     limites da conversa). Entra *aguardando aprovação*; aprovada pelo dono,
@@ -165,10 +178,10 @@ cp .env.example .env.local   # DATABASE_URL, AUTH_SECRET, ADMIN_NICKNAME
 npm run dev                  # http://localhost:3000
 ```
 
-Estrutura: `app/page.js` (telas + painel), `app/social.js` (ideias, amigos,
+Estrutura: `app/page.js` (telas + painel + lançamento do dia), `app/u/[nickname]/` (página pública de links), `app/social.js` (ideias, ranking, comentários, amigos,
 perfil e conversa), `app/painel/` (rota isolada do dono),
-`app/api/` (auth, boxes, suggestions, members, admin, ideas, friends,
-profile, messages, messages/file, blob-upload), `lib/social.js` (permissão
+`app/api/` (auth, boxes, suggestions, members, admin, ideas, idea-comments,
+contributions, ranking, links, friends, profile, messages, messages/file, blob-upload), `lib/social.js` (permissão
 social + limites de arquivo),
 `app/opengraph-image.js` (imagem da prévia de compartilhamento),
 `lib/db.js` (banco + caixinhas iniciais), `lib/auth.js` (sessão e permissões).

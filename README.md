@@ -68,6 +68,14 @@ cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 águ
   um **cantinho discreto de compartilhar** fixo no canto da tela (WhatsApp,
   Facebook, X e copiar link), na home e na página de cada pessoa — sem
   poluir a tela, para a rede crescer de forma orgânica no início.
+- ✨ **Melhorar com IA** (grátis, opcional): nos formulários de **ideia** e
+  **contribuição**, o botão **“✨ Melhorar minha ideia com IA”** pede uma
+  versão mais clara do título e da descrição. A sugestão aparece na tela e
+  a pessoa escolhe **“Usar essa versão”** ou **“Manter o meu texto”** — a IA
+  nunca substitui sem ela confirmar. Limite de usos por pessoa por dia
+  (padrão **10**, configurável), registrado no banco. Sem a chave
+  configurada, o botão só avisa **“IA em breve”** e nada quebra.
+  Como ligar: veja **Etapa 4.1** abaixo.
 - Botão **Compartilhar no WhatsApp** com mensagem pronta + link do site, e
   **prévia amigável** (título, descrição e imagem) ao colar o link no
   WhatsApp ou em redes sociais.
@@ -112,6 +120,7 @@ aparece como **em breve**, sem link inventado. Você edita tudo na Área do dono
 | **Vercel** | Onde o site fica hospedado | Grátis (plano Hobby) |
 | **Neon (Postgres)** | Banco: usuários, caixinhas, sugestões, ideias/votos, amigos, mensagens, logs e permissões | Grátis |
 | **Vercel Blob** (opcional) | Arquivos de até 5 MB nas conversas e contribuições; sem ele, até 2 MB no banco | Grátis |
+| **IA Gemini/Groq** (opcional) | Botão “Melhorar com IA” nas ideias e contribuições; chave só no servidor | Grátis na cota inicial |
 
 Senha nunca em texto puro (hash bcrypt), sessão protegida de 30 dias, e as
 regras (só dono entra no painel, permissões de cada membro) são conferidas no servidor.
@@ -165,6 +174,44 @@ no banco).
 > `NEXT_PUBLIC_MERCADO_PAGO_URL` já existirem na Vercel de uma versão
 > anterior, pode apagar — elas não têm mais efeito nenhum.
 
+## Etapa 4.1 — Ligar a IA gratuita (opcional, 5 minutos)
+
+O botão **“✨ Melhorar minha ideia com IA”** usa a **cota grátis** de uma
+empresa de IA. Você não paga nada para começar; **pagar só um dia, se o HUB
+crescer muito** e a cota grátis não der conta — e aí você decide com calma.
+Escolha **uma** das duas opções:
+
+**Opção A — Google Gemini (recomendada):**
+1. Entre em [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+   com sua conta Google.
+2. Toque em **Create API key** (criar chave) e copie a chave gerada.
+3. Na Vercel: projeto → **Settings** → **Environment Variables** → adicione
+   `GEMINI_API_KEY` com a chave colada (Production e Preview).
+4. **Deployments** → ⋯ → **Redeploy** para a chave valer.
+
+**Opção B — Groq:**
+1. Entre em [console.groq.com/keys](https://console.groq.com/keys), crie a
+   conta grátis e toque em **Create API Key**.
+2. Copie a chave e adicione na Vercel como `GROQ_API_KEY` (mesmo caminho
+   acima) e faça **Redeploy**.
+
+Variáveis opcionais da IA:
+
+| Nome | O que faz | Padrão |
+|---|---|---|
+| `GEMINI_MODEL` | Modelo do Gemini | `gemini-2.5-flash-lite` |
+| `GROQ_MODEL` | Modelo da Groq | `llama-3.1-8b-instant` |
+| `AI_DAILY_LIMIT` | Usos de IA por pessoa por dia | `10` |
+
+Se as duas chaves existirem, o HUB usa o **Gemini** primeiro.
+
+**Limites da cota grátis:** as empresas dão uma quantidade de respostas
+grátis por minuto/dia (muda com o tempo; confira na página da chave). O
+limite por pessoa por dia (`AI_DAILY_LIMIT`) protege essa cota: quando ela
+acaba, o site avisa com uma mensagem simples e a pessoa publica a ideia do
+jeito dela mesmo. **A chave fica só no servidor** — nunca aparece no
+navegador de quem visita, e você não deve colá-la em chat, grupo ou print.
+
 ## Etapa 5 — Publicar
 
 **Deploy** (ou **Deployments** → ⋯ → **Redeploy**). Em 1–2 minutos sai o
@@ -188,6 +235,11 @@ Guarde sua senha de dono no cofre seguro.
 **Como adiciono um projeto novo?** Painel do dono → Caixinhas → preencher. Ou
 aprove uma sugestão de membro, que vira caixa sozinha.
 **Mudei o código no GitHub, e agora?** A Vercel publica a nova versão sozinha.
+**A IA custa alguma coisa?** Para começar, nada: usa a cota grátis do
+Gemini ou da Groq (Etapa 4.1), com limite de usos por pessoa por dia.
+Pagar só se um dia o HUB crescer muito — decisão sua, com calma.
+**E se eu não ligar a IA?** Nada quebra: o botão avisa “IA em breve” e as
+ideias são publicadas do jeito que a pessoa escreveu.
 
 ## Para quem for mexer no código
 
@@ -201,8 +253,8 @@ Estrutura: `app/page.js` (telas + painel + lançamento do dia), `app/u/[nickname
 perfil personalizável, meus projetos e conversa), `app/share-corner.js`
 (cantinho de compartilhar), `app/painel/` (rota isolada do dono),
 `app/api/` (auth, boxes, suggestions, members, admin, ideas, idea-comments,
-contributions, ranking, links, projects, friends, profile, messages, messages/file, blob-upload), `lib/social.js` (permissão
-social + limites de arquivo),
+contributions, ranking, links, projects, friends, profile, messages, messages/file, blob-upload, ai), `lib/social.js` (permissão
+social + limites de arquivo), `lib/ai.js` (IA Gemini/Groq, chave só no servidor),
 `app/opengraph-image.js` (imagem da prévia de compartilhamento),
 `lib/db.js` (banco + caixinhas iniciais), `lib/auth.js` (sessão e permissões).
 PWA/offline: `public/manifest.webmanifest` + `public/icons/` (ícones),

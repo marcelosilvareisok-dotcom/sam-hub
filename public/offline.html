@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SAM Hub — sem internet</title>
+<meta name="theme-color" content="#0b0e17" />
+<link rel="icon" href="/icons/icon-192.png" />
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#f4f1ea;text-align:center;
+    background:
+      radial-gradient(800px 460px at 15% -10%, rgba(110,195,255,.16), transparent 60%),
+      radial-gradient(700px 440px at 90% 0%, rgba(255,122,158,.13), transparent 60%),
+      linear-gradient(180deg,#0b0e17,#11172a 55%,#0b0e17)}
+  .card{max-width:440px;border:1px solid rgba(255,255,255,.10);border-radius:26px;
+    padding:38px 30px;background:rgba(255,255,255,.045)}
+  img{width:84px;height:84px;border-radius:22px}
+  .elements{font-size:18px;letter-spacing:10px;margin:18px 0 6px}
+  h1{font-family:Georgia,serif;font-size:30px;margin:6px 0 10px}
+  p{color:#a7adc2;line-height:1.65;font-size:15.5px;margin:0 0 14px}
+  b{color:#e8c476}
+  button{border:none;cursor:pointer;font:600 15px system-ui,sans-serif;color:#241a05;
+    background:linear-gradient(135deg,#f3d894,#e8c476);padding:12px 22px;border-radius:999px;
+    box-shadow:0 8px 24px rgba(232,196,118,.25)}
+  small{display:block;margin-top:20px;color:#a7adc2}
+</style>
+</head>
+<body>
+  <div class="card">
+    <img src="/icons/icon-192.png" alt="SAM Hub" />
+    <div class="elements">🌍 ☀️ ☄️ 🌊 ❤️‍🔥</div>
+    <h1>Você está sem internet</h1>
+    <p>Esta parte ainda não foi guardada no seu celular. O que você <b>já abriu antes</b>
+       continua salvo e abre mesmo offline — é só voltar para a página inicial.</p>
+    <p>Para <b>entrar na conta</b> e ver <b>dados novos</b>, precisa de internet.</p>
+    <button onclick="location.href='/'">Voltar ao SAM Hub</button>
+    <small>SAM Hub ❤️‍🔥 criado por Marcelo da Silva Reis</small>
+  </div>
+  <script>
+    addEventListener('online', () => location.reload());
+  </script>
+</body>
+</html>

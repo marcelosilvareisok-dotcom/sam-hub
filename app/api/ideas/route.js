@@ -1,29 +1,34 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { currentUser } from '@/lib/auth';
-import { socialUser } from '@/lib/social';
+import { socialUser, rankingPeriod } from '@/lib/social';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
 
-// Lista pública, ordenada por votos (a mais votada primeiro, em destaque).
-export async function GET() {
+// Lista pública em ranking: ?period=hoje|semana|tudo (padrão: semana).
+// Ordena pelos votos recebidos no período; votes = total, votes_period = no período.
+export async function GET(request) {
   try {
     const me = await currentUser();
+    const { period, cond } = rankingPeriod(new URL(request.url).searchParams.get('period'));
     const { rows } = await query(
       `SELECT i.id, i.title, i.description, i.box_id, i.created_at,
               u.id AS author_id, u.nickname AS author, u.display_name AS author_name,
               COUNT(v.user_id)::int AS votes,
+              COUNT(v.user_id) FILTER (WHERE ${cond})::int AS votes_period,
+              (SELECT COUNT(*)::int FROM idea_comments c WHERE c.idea_id = i.id) AS comments_count,
               BOOL_OR(v.user_id = $1) AS my_vote
        FROM ideas i
        JOIN users u ON u.id = i.author_id
        LEFT JOIN idea_votes v ON v.idea_id = i.id
        GROUP BY i.id, u.id
-       ORDER BY votes DESC, i.created_at ASC`,
+       ORDER BY votes_period DESC, votes DESC, i.created_at ASC`,
       [me?.id || 0],
     );
     return NextResponse.json({
-      ideas: rows.map((r) => ({ ...r, my_vote: !!r.my_vote })),
+      period,
+      ideas: rows.map((r, idx) => ({ ...r, my_vote: !!r.my_vote, rank: idx + 1 })),
     });
   } catch (e) { return fail(e.message, 500); }
 }

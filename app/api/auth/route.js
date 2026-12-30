@@ -13,7 +13,7 @@ async function mePayload() {
   const row = rows[0];
   if (!row) return { user: null, access: { state: 'visitante' }, permissions: permissionState(null) };
   return {
-    user: { id: row.id, nickname: row.nickname, displayName: row.display_name, isAdmin: row.is_admin },
+    user: { id: row.id, nickname: row.nickname, displayName: row.display_name, isAdmin: row.is_admin, welcomeSeen: !!row.welcome_seen },
     access: accessState(row),
     permissions: permissionState(row),
   };

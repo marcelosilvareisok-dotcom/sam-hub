@@ -28,6 +28,15 @@ cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 águ
   - 📎 **Arquivos na conversa**: foto, áudio, PDF, ZIP ou texto de até
     **5 MB** com o Vercel Blob criado no projeto (Etapa 3); sem Blob,
     até **2 MB** guardado no banco. Tipo e tamanho são conferidos no servidor.
+  - 🌐 **Redes de cada pessoa**: no perfil, cada membro coloca (se quiser)
+    os links das **próprias redes** — WhatsApp, Instagram, Facebook, TikTok,
+    YouTube e site/outro. Aparecem como botões no perfil público dela; os
+    links do dono aparecem também na área **Redes** da página inicial.
+    Só endereços `http://`/`https://` são aceitos (conferido no servidor).
+  - 🤲 **Contribua**: membro compartilha **código, vídeo ou texto** explicando
+    (título + explicação, e opcionalmente link ou arquivo pequeno — mesmos
+    limites da conversa). Entra *aguardando aprovação*; aprovada pelo dono,
+    fica **pública com votação** e o nome de quem contribuiu.
 - Botão **Compartilhar no WhatsApp** com mensagem pronta + link do site, e
   **prévia amigável** (título, descrição e imagem) ao colar o link no
   WhatsApp ou em redes sociais.
@@ -49,11 +58,12 @@ Só você entra, com seu login único. Num lugar só você:
 - **Vê quem entrou**: últimos acessos (cadastro/login com data e hora),
   último acesso e número de entradas de cada membro, e quem **nunca entrou**.
 - **Controla permissões por usuário**: ativar/desativar **acessar caixinhas**,
-  **sugerir projeto** e **social** (ideias, amigos e conversa; vem ligado), e definir **janelas de acesso** — a partir de/até
+  **sugerir projeto** e **social** (ideias, amigos, conversa, redes do perfil e Contribua; vem ligado), e definir **janelas de acesso** — a partir de/até
   uma data e hora, e/ou horário liberado do dia (ex.: das 8h às 22h,
   horário de Belém). Campo vazio = sem limite.
 - **Gerencia tudo**: membros (remover), caixinhas (adicionar/editar/remover
-  e ordem) e sugestões (aprovar/rejeitar; aprovada vira caixinha).
+  e ordem), sugestões (aprovar/rejeitar; aprovada vira caixinha) e
+  **contribuições** da comunidade (aprovar/rejeitar/apagar).
 
 ## Caixinhas que já nascem dentro
 
@@ -69,7 +79,7 @@ aparece como **em breve**, sem link inventado. Você edita tudo na Área do dono
 | **Next.js** | O site em si (telas + servidor) | Grátis |
 | **Vercel** | Onde o site fica hospedado | Grátis (plano Hobby) |
 | **Neon (Postgres)** | Banco: usuários, caixinhas, sugestões, ideias/votos, amigos, mensagens, logs e permissões | Grátis |
-| **Vercel Blob** (opcional) | Arquivos de até 5 MB nas conversas; sem ele, até 2 MB no banco | Grátis |
+| **Vercel Blob** (opcional) | Arquivos de até 5 MB nas conversas e contribuições; sem ele, até 2 MB no banco | Grátis |
 
 Senha nunca em texto puro (hash bcrypt), sessão protegida de 30 dias, e as
 regras (só dono entra no painel, permissões de cada membro) são conferidas no servidor.

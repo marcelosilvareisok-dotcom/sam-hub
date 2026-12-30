@@ -72,6 +72,16 @@ cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 águ
     página `/u/apelido`** dele. Com o botão **Pedir pra home**, o projeto
     entra *aguardando aprovação*; aprovado pelo dono no painel, aparece
     também na área **Projetos da comunidade** da página inicial.
+  - 🎬 **Diversão — Cinema**: indicações da comunidade de **onde assistir
+    legalmente** (filme ou canal), começando pelo canal do YouTube
+    **FilmPlus Action** (filmes completos grátis no YouTube), indicação do
+    dono. Membro indica com título, descrição curta e link — **só de
+    plataformas conhecidas/legais** (YouTube, Pluto TV, Tubi, Mercado Play,
+    Netflix, Prime Video, Globoplay, Disney+, Max, Apple TV; outro domínio é
+    recusado no servidor com mensagem clara). Entra *aguardando aprovação*;
+    aprovada pelo dono no painel, fica pública **com votação** e o nome de
+    quem indicou. Aviso na seção: **o HUB não hospeda filmes** — assiste-se
+    na plataforma oficial do link. Tem caixinha própria na home.
   - 🤲 **Contribua**: membro compartilha **código, vídeo ou texto** explicando
     (título + explicação, e opcionalmente link ou arquivo pequeno — mesmos
     limites da conversa). Entra *aguardando aprovação*; aprovada pelo dono,
@@ -115,14 +125,16 @@ Só você entra, com seu login único. Num lugar só você:
   horário de Belém). Campo vazio = sem limite.
 - **Gerencia tudo**: membros (remover), caixinhas (adicionar/editar/remover
   e ordem), sugestões (aprovar/rejeitar; aprovada vira caixinha) e
-  **contribuições** da comunidade (aprovar/rejeitar/apagar) e **projetos
+  **contribuições** da comunidade (aprovar/rejeitar/apagar), **indicações
+  de cinema** (aprovar/rejeitar/apagar) e **projetos
   dos membros na home** (aprovar/não aprovar/tirar da home).
 
 ## Caixinhas que já nascem dentro
 
 Comunidade do Grupo (link no ar), SAM — Sua Área de Mídia, Jogos SAM,
 Concurso (em breve), SAM Vídeos & Histórias (em breve), Negócio próprio
-(online) (em breve) e Quebra-cabeça (em breve). Projeto sem link confirmado
+(online) (em breve), Quebra-cabeça (em breve) e Diversão — Cinema
+(leva à seção 🎬 da home). Projeto sem link confirmado
 aparece como **em breve**, sem link inventado. Você edita tudo na Área do dono.
 
 ## Como funciona por dentro (resumo)

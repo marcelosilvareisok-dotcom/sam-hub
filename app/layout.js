@@ -3,7 +3,7 @@ import Pwa from './pwa';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sam-hub.vercel.app';
 const TITLE = 'SAM Hub — criado por Marcelo da Silva Reis';
-const DESCRIPTION = 'Todos os projetos do Marcelo num lugar só: comunidade, mídia, jogos, estudos e negócios. 100% grátis — entre para ver e crie sua conta para usar.';
+const DESCRIPTION = 'Tudo num só lugar, pra todo mundo: comunidade, ideias, amigos e projetos que resolvem problemas reais. 100% grátis — entre para ver e crie sua conta para usar.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),

@@ -4,7 +4,7 @@ import Social from './social';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
-const SHARE_MESSAGE = 'Conheça o SAM Hub 🙏 Todos os projetos do Marcelo num lugar só: comunidade, mídia, jogos, estudos e negócios — cada um na sua caixinha, 100% grátis. Entre para ver: ';
+const SHARE_MESSAGE = 'Conheça o SAM Hub 🙏 Tudo num só lugar, pra todo mundo: comunidade, ideias, amigos e projetos que resolvem problemas reais — 100% grátis. Entra pra ver: ';
 
 async function api(path, options = {}) {
   let res;

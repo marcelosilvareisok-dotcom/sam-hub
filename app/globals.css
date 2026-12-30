@@ -120,3 +120,6 @@ label.check input{width:auto;margin:0;accent-color:var(--gold);transform:scale(1
 .chat-img{max-width:100%;border-radius:12px;margin-top:6px;display:block}
 .chat-audio{width:230px;max-width:100%;margin-top:6px;display:block}
 .chat-file{color:var(--gold);font-weight:600}
+
+.link-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.link-row .btn{text-decoration:none}

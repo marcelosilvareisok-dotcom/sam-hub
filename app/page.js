@@ -63,7 +63,7 @@ function MemberAdmin({ member, onSave, onRemove }) {
         <div className="perm-grid">
           <label className="check"><input type="checkbox" checked={canAccessBoxes} onChange={(e) => setCanAccessBoxes(e.target.checked)} /> Acessar caixinhas</label>
           <label className="check"><input type="checkbox" checked={canSuggest} onChange={(e) => setCanSuggest(e.target.checked)} /> Sugerir projeto</label>
-          <label className="check"><input type="checkbox" checked={canSocial} onChange={(e) => setCanSocial(e.target.checked)} /> Social (ideias, amigos e conversa)</label>
+          <label className="check"><input type="checkbox" checked={canSocial} onChange={(e) => setCanSocial(e.target.checked)} /> Social (ideias, amigos, conversa e Contribua)</label>
           <div><label>Acesso a partir de (opcional)</label>
             <input type="datetime-local" value={accessStart} onChange={(e) => setAccessStart(e.target.value)} /></div>
           <div><label>Acesso até (opcional)</label>
@@ -84,6 +84,8 @@ function MemberAdmin({ member, onSave, onRemove }) {
 
 export default function Home() {
   const [boxes, setBoxes] = useState([]);
+  const [ownerLinks, setOwnerLinks] = useState([]);
+  const [ownerName, setOwnerName] = useState('');
   const [me, setMe] = useState(null);
   const [access, setAccess] = useState({ state: 'visitante' });
   const [permissions, setPermissions] = useState(null);
@@ -110,7 +112,7 @@ export default function Home() {
       setNotice('📴 Sem internet: mostrando as caixinhas já salvas no seu celular. Entrar na conta e dados novos precisam de internet.');
     }
     const a = await api('/api/auth').catch(() => ({ user: null, access: { state: 'visitante' }, permissions: null }));
-    setBoxes(b.boxes); setMe(a.user); setAccess(a.access); setPermissions(a.permissions);
+    setBoxes(b.boxes); setOwnerLinks(b.ownerLinks || []); setOwnerName(b.ownerName || ''); setMe(a.user); setAccess(a.access); setPermissions(a.permissions);
     if (a.user) {
       const s = await api('/api/suggestions').catch(() => ({ suggestions: [] }));
       setSuggestions(s.suggestions);
@@ -247,6 +249,18 @@ export default function Home() {
           ))}
         </div>
 
+        {ownerLinks.length > 0 && (
+          <section className="panel" id="redes">
+            <h2>🌐 Redes{ownerName ? ` de ${ownerName}` : ''}</h2>
+            <p className="sub">Siga e fale com a gente nas redes — e cada membro pode colocar as <b>próprias redes</b> no perfil, para todo mundo crescer junto.</p>
+            <div className="link-row">
+              {ownerLinks.map((l) => (
+                <a key={l.key} className="btn ghost" href={l.url} target="_blank" rel="noreferrer">{l.icon} {l.label}</a>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section className="panel">
           <h2>✨ Sugerir um projeto</h2>
           <p className="sub">Sabe criar? Sugira seu projeto para virar uma caixinha aqui dentro. Ele entra como <b>aguardando aprovação</b> e o dono aprova.</p>
@@ -292,6 +306,7 @@ export default function Home() {
                 <div className="stat"><b>{admin.stats.never_entered}</b><small>nunca entraram</small></div>
                 <div className="stat"><b>{admin.stats.boxes}</b><small>caixinhas</small></div>
                 <div className="stat"><b>{admin.stats.pending}</b><small>sugestões pendentes</small></div>
+                <div className="stat"><b>{admin.stats.pending_contributions ?? 0}</b><small>contribuições pendentes</small></div>
               </div>
             )}
 
@@ -324,6 +339,24 @@ export default function Home() {
                 )}
               </div>
             )) : <p className="sub">Nenhuma sugestão ainda.</p>}
+
+            <h2 style={{ marginTop: 30 }}>🤲 Contribuições da comunidade</h2>
+            <p className="sub">Código, vídeo e texto que os membros compartilharam. Aprovada, fica pública na área Contribua, com votação.</p>
+            {admin?.contributions?.length ? admin.contributions.map((c) => (
+              <div className="item" key={c.id}>
+                <div className="grow"><b>{c.title}</b> <span className={`pill ${c.status}`}>{c.status === 'pendente' ? 'aguardando aprovação' : c.status}</span>
+                  <small>{c.description} · por @{c.author}{c.url ? ` · ${c.url}` : ''}</small>
+                  {c.fileUrl && <small><a className="chat-file" href={c.fileUrl} target="_blank" rel="noreferrer">📎 {c.file_name}</a></small>}
+                </div>
+                {c.status === 'pendente' && (
+                  <>
+                    <button className="btn small gold" onClick={async () => { try { await api('/api/contributions', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'approve' }) }); setNotice('Contribuição aprovada e pública! 🤲'); load(); } catch (err) { setError(err.message); } }}>Aprovar</button>
+                    <button className="btn small ghost" onClick={async () => { try { await api('/api/contributions', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'reject' }) }); load(); } catch (err) { setError(err.message); } }}>Rejeitar</button>
+                  </>
+                )}
+                <button className="btn small ghost" onClick={async () => { if (confirm(`Apagar a contribuição “${c.title}”?`)) { await api('/api/contributions', { method: 'DELETE', body: JSON.stringify({ id: c.id }) }); load(); } }}>Apagar</button>
+              </div>
+            )) : <p className="sub">Nenhuma contribuição ainda.</p>}
 
             <h2 style={{ marginTop: 30 }}>📦 Caixinhas</h2>
             <p className="sub">{editing ? `Editando a caixa “${editing.title}”.` : 'Adicione uma caixa nova. A ordem é pelo número: menor aparece primeiro.'}</p>

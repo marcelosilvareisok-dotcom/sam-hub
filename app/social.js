@@ -21,6 +21,35 @@ async function api(path, options = {}) {
 function fmtTime(v) {
   return new Date(v).toLocaleString('pt-BR', { timeZone: 'America/Belem', dateStyle: 'short', timeStyle: 'short' });
 }
+const LINK_FIELDS_UI = [
+  ['whatsapp', '💬 WhatsApp', 'https://wa.me/55...'],
+  ['instagram', '📸 Instagram', 'https://instagram.com/seuusuario'],
+  ['facebook', '👍 Facebook', 'https://facebook.com/suapagina'],
+  ['tiktok', '🎵 TikTok', 'https://tiktok.com/@seuusuario'],
+  ['youtube', '▶️ YouTube', 'https://youtube.com/@seucanal'],
+  ['site', '🌐 Site / outro', 'https://...'],
+];
+
+// Anexa o arquivo ao FormData: tenta Blob (até 5 MB), senão servidor (até 2 MB).
+async function attachFile(form, file) {
+  if (file.size > 5 * 1024 * 1024) throw new Error('O arquivo pode ter no máximo 5 MB.');
+  try {
+    const { upload } = await import('@vercel/blob/client');
+    const blob = await upload(file.name, file, {
+      access: 'public', handleUploadUrl: '/api/blob-upload', contentType: file.type,
+    });
+    form.set('fileUrl', blob.url);
+    form.set('fileName', file.name);
+    form.set('fileType', file.type);
+    form.set('fileSize', String(file.size));
+  } catch {
+    if (file.size > 2 * 1024 * 1024) {
+      throw new Error('Arquivo acima de 2 MB precisa do Vercel Blob criado no projeto (veja o README).');
+    }
+    form.set('file', file);
+  }
+}
+
 function fmtSize(n) {
   if (!n) return '';
   return n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
@@ -28,6 +57,8 @@ function fmtSize(n) {
 
 export default function Social({ me, permissions, onNotice, onError, onOpenRegister, reloadHub }) {
   const [ideas, setIdeas] = useState([]);
+  const [contributions, setContributions] = useState([]);
+  const [contribSending, setContribSending] = useState(false);
   const [social, setSocial] = useState(null); // { members, friends, pendingReceived, pendingSent, unreadTotal }
   const [profile, setProfile] = useState(null);
   const [chatWith, setChatWith] = useState(null);
@@ -47,7 +78,11 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
     if (d) setSocial(d);
   }, [canSocial]);
 
-  useEffect(() => { loadIdeas(); }, [loadIdeas, me?.id]);
+  const loadContributions = useCallback(async () => {
+    const d = await api('/api/contributions').catch(() => ({ contributions: [] }));
+    setContributions(d.contributions);
+  }, []);
+  useEffect(() => { loadIdeas(); loadContributions(); }, [loadIdeas, loadContributions, me?.id]);
   useEffect(() => { loadSocial(); }, [loadSocial]);
 
   // Polling leve: não lidas a cada 15s; conversa aberta a cada 5s.
@@ -109,30 +144,7 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
       const form = new FormData();
       form.set('receiverId', String(chatWith.id));
       form.set('body', chatText.trim());
-      if (file) {
-        if (file.size > 5 * 1024 * 1024) throw new Error('O arquivo pode ter no máximo 5 MB.');
-        // Tenta direto ao Vercel Blob (até 5 MB); sem Blob, pelo servidor (até 2 MB).
-        let sentToBlob = false;
-        try {
-          const { upload } = await import('@vercel/blob/client');
-          const blob = await upload(file.name, file, {
-            access: 'public',
-            handleUploadUrl: '/api/blob-upload',
-            contentType: file.type,
-          });
-          form.set('fileUrl', blob.url);
-          form.set('fileName', file.name);
-          form.set('fileType', file.type);
-          form.set('fileSize', String(file.size));
-          sentToBlob = true;
-        } catch { sentToBlob = false; }
-        if (!sentToBlob) {
-          if (file.size > 2 * 1024 * 1024) {
-            throw new Error('Arquivo acima de 2 MB precisa do Vercel Blob criado no projeto (veja o README).');
-          }
-          form.set('file', file);
-        }
-      }
+      if (file) await attachFile(form, file);
       const d = await api('/api/messages', { method: 'POST', body: form });
       setMessages((m) => [...m, d.message]);
       setChatText('');
@@ -140,6 +152,26 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
       loadSocial();
     } catch (err) { onError(err.message); }
     setSending(false);
+  }
+
+  async function contributionSubmit(e) {
+    e.preventDefault();
+    if (contribSending) return;
+    const f = new FormData(e.target);
+    const file = e.target.elements.file?.files?.[0];
+    setContribSending(true);
+    try {
+      const form = new FormData();
+      form.set('title', f.get('title') || '');
+      form.set('description', f.get('description') || '');
+      form.set('url', f.get('url') || '');
+      if (file) await attachFile(form, file);
+      await api('/api/contributions', { method: 'POST', body: form });
+      e.target.reset();
+      onNotice('Contribuição enviada! Ela aparece para todos depois da aprovação do dono. 🙏');
+      await loadContributions();
+    } catch (err) { onError(err.message); }
+    setContribSending(false);
   }
 
   const topVotes = ideas[0]?.votes || 0;
@@ -195,6 +227,69 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                   if (!confirm(`Apagar a ideia “${idea.title}”?`)) return;
                   await api('/api/ideas', { method: 'DELETE', body: JSON.stringify({ id: idea.id }) });
                   await loadIdeas();
+                })}>Apagar</button>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel" id="contribua">
+        <h2>🤲 Contribua</h2>
+        <p className="sub">Compartilhe seu <b>código, vídeo ou texto</b> explicando: todo mundo aprende, você ganha visibilidade e o Hub cresce junto. As aprovadas ficam públicas aqui, com votação.</p>
+        {me && !canSocial ? (
+          <div className="status" style={{ margin: 0 }}>{permissions?.reason || 'O dono desativou a parte social para a sua conta. Fale com o Marcelo.'}</div>
+        ) : me ? (
+          <form onSubmit={contributionSubmit}>
+            <label>Título da contribuição</label>
+            <input name="title" required maxLength="100" placeholder="Ex.: Como fiz meu primeiro site grátis" />
+            <label>Explicação</label>
+            <textarea name="description" required rows="3" maxLength="1000" placeholder="Explique o que é, para que serve e como usar…" />
+            <label>Link do vídeo/código (opcional)</label>
+            <input name="url" placeholder="https://..." />
+            <label>Ou arquivo: foto, áudio, PDF, ZIP ou texto (até 5 MB; sem Blob, até 2 MB)</label>
+            <input name="file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,audio/*,application/pdf,.zip,text/plain" />
+            <button className="btn gold" type="submit" disabled={contribSending}>{contribSending ? 'Enviando…' : 'Enviar contribuição'}</button>
+          </form>
+        ) : (
+          <button className="btn gold" onClick={onOpenRegister}>Criar conta grátis para contribuir</button>
+        )}
+        <div style={{ marginTop: 10 }}>
+          {contributions.length === 0 && <p className="sub">Nenhuma contribuição aprovada ainda. Seja o primeiro! ✨</p>}
+          {contributions.map((c) => (
+            <div className="item idea" key={c.id}>
+              <button
+                className={`btn vote ${c.my_vote ? 'gold' : 'ghost'}`}
+                disabled={!canSocial || c.status !== 'aprovada'}
+                title={c.status !== 'aprovada' ? 'Aguardando aprovação' : canSocial ? (c.my_vote ? 'Tirar meu voto' : 'Votar nessa contribuição') : 'Entre para votar'}
+                onClick={() => guard(async () => {
+                  await api('/api/contributions', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'vote' }) });
+                  await loadContributions();
+                })}
+              >
+                ❤️ {c.votes}
+              </button>
+              <div className="grow">
+                <b>{c.title}</b>
+                {c.status === 'pendente' && <span className="pill pendente">aguardando aprovação</span>}
+                {c.status === 'rejeitada' && <span className="pill rejeitada">não aprovada</span>}
+                <small>{c.description} · por @{c.author}</small>
+                <div className="link-row">
+                  {c.url && <a className="btn small ghost" href={c.url} target="_blank" rel="noreferrer">🔗 Abrir link</a>}
+                  {c.fileUrl && c.fileType?.startsWith('image/') && (
+                    <a href={c.fileUrl} target="_blank" rel="noreferrer"><img src={c.fileUrl} alt={c.fileName || 'foto'} className="chat-img" style={{ maxWidth: 260 }} /></a>
+                  )}
+                  {c.fileUrl && c.fileType?.startsWith('audio/') && <audio controls src={c.fileUrl} className="chat-audio" />}
+                  {c.fileUrl && !c.fileType?.startsWith('image/') && !c.fileType?.startsWith('audio/') && (
+                    <a className="btn small ghost" href={c.fileUrl} target="_blank" rel="noreferrer">📎 {c.fileName} {fmtSize(c.fileSize)}</a>
+                  )}
+                </div>
+              </div>
+              {(me?.isAdmin || me?.id === c.author_id) && (
+                <button className="btn small ghost" onClick={() => guard(async () => {
+                  if (!confirm(`Apagar a contribuição “${c.title}”?`)) return;
+                  await api('/api/contributions', { method: 'DELETE', body: JSON.stringify({ id: c.id }) });
+                  await loadContributions(); reloadHub?.();
                 })}>Apagar</button>
               )}
             </div>
@@ -263,20 +358,35 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
             <p className="sub">@{profile.nickname}{profile.is_admin ? ' · 👑 dono' : ''} · {profile.friendsCount} amigo(s) ·
               no Hub desde {new Date(profile.created_at).toLocaleDateString('pt-BR')}</p>
             {profile.bio && <p className="sub">{profile.bio}</p>}
+            {profile.links?.length > 0 && (
+              <div className="link-row">
+                {profile.links.map((l) => (
+                  <a key={l.key} className="btn small ghost" href={l.url} target="_blank" rel="noreferrer">{l.icon} {l.label}</a>
+                ))}
+              </div>
+            )}
             {profile.id === me?.id && (
               <form onSubmit={(e) => {
                 e.preventDefault();
-                const bio = new FormData(e.target).get('bio');
+                const fd = new FormData(e.target);
+                const bio = fd.get('bio');
+                const links = Object.fromEntries(LINK_FIELDS_UI.map(([k]) => [k, fd.get(`link_${k}`) || '']));
                 guard(async () => {
-                  await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ bio }) });
-                  onNotice('Bio salva! ✅');
-                  setProfile({ ...profile, bio });
-                  loadSocial();
+                  const d = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ bio, links }) });
+                  onNotice('Perfil salvo! ✅');
+                  setProfile({ ...profile, bio, links: d.links, linkValues: links });
+                  loadSocial(); reloadHub?.();
                 });
               }}>
                 <label>Sua bio</label>
                 <textarea name="bio" rows="2" maxLength="300" defaultValue={profile.bio || ''} placeholder="Conta um pouquinho de você…" />
-                <button className="btn gold" type="submit">Salvar bio</button>
+                <h3 className="social-h">Minhas redes (opcional)</h3>
+                <p className="sub">Cole os links das suas redes: eles aparecem como botões no seu perfil, para as pessoas te encontrarem e a rede crescer junto.</p>
+                {LINK_FIELDS_UI.map(([k, label, ph]) => (
+                  <div key={k}><label>{label}</label>
+                    <input name={`link_${k}`} defaultValue={profile.linkValues?.[k] || ''} placeholder={ph} /></div>
+                ))}
+                <button className="btn gold" type="submit">Salvar perfil</button>
               </form>
             )}
             <h3 className="social-h">Ideias de {profile.display_name} ({profile.ideas.length})</h3>

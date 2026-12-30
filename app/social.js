@@ -449,10 +449,24 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                 const bio = fd.get('bio');
                 const links = Object.fromEntries(LINK_FIELDS_UI.map(([k]) => [k, fd.get(`link_${k}`) || '']));
                 const pageTheme = fd.get('pageTheme');
+                const orderPresets = {
+                  projetos: ['projetos', 'redes', 'links', 'ideias', 'contribuicoes'],
+                  redes: ['redes', 'links', 'projetos', 'ideias', 'contribuicoes'],
+                  links: ['links', 'redes', 'projetos', 'ideias', 'contribuicoes'],
+                  ideias: ['ideias', 'contribuicoes', 'projetos', 'redes', 'links'],
+                };
+                const sections = {
+                  projetos: fd.get('show_projetos') === 'on',
+                  redes: fd.get('show_redes') === 'on',
+                  links: fd.get('show_links') === 'on',
+                  ideias: fd.get('show_ideias') === 'on',
+                  contribuicoes: fd.get('show_contribuicoes') === 'on',
+                  order: orderPresets[fd.get('orderPreset')] || orderPresets.projetos,
+                };
                 guard(async () => {
-                  const d = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ bio, links, pageTheme }) });
+                  const d = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ bio, links, pageTheme, sections }) });
                   onNotice('Perfil salvo! ✅');
-                  setProfile({ ...profile, bio, links: d.links, linkValues: links, pageTheme: d.pageTheme });
+                  setProfile({ ...profile, bio, links: d.links, linkValues: links, pageTheme: d.pageTheme, sections: d.sections });
                   loadSocial(); reloadHub?.();
                 });
               }}>
@@ -470,6 +484,20 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                   <option value="agua">🌊 Água</option>
                   <option value="terra">🌍 Terra</option>
                   <option value="fogo">☀️ Fogo</option>
+                </select>
+                <h3 className="social-h">🎨 Minha área, do meu jeito</h3>
+                <p className="sub">Escolha o que aparece na sua página (/u/{profile.nickname}) e o que vem primeiro.</p>
+                {[['projetos', '📦 Meus projetos'], ['redes', '🌐 Minhas redes'], ['links', '🔗 Meus links'], ['ideias', '💡 Minhas ideias'], ['contribuicoes', '🤲 Minhas contribuições']].map(([k, label]) => (
+                  <label className="check" key={k}>
+                    <input type="checkbox" name={`show_${k}`} defaultChecked={profile.sections?.[k] !== false} /> Mostrar {label}
+                  </label>
+                ))}
+                <label>O que aparece primeiro</label>
+                <select name="orderPreset" defaultValue={profile.sections?.order?.[0] || 'projetos'}>
+                  <option value="projetos">📦 Meus projetos primeiro</option>
+                  <option value="redes">🌐 Minhas redes primeiro</option>
+                  <option value="links">🔗 Meus links primeiro</option>
+                  <option value="ideias">💡 Minhas ideias primeiro</option>
                 </select>
                 <button className="btn gold" type="submit">Salvar perfil</button>
               </form>
@@ -503,6 +531,66 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                   </div>
                   <button className="btn gold" type="submit">Adicionar link</button>
                 </form>
+              </>
+            )}
+            {profile.id === me?.id && (
+              <>
+                <h3 className="social-h">📦 Meus projetos</h3>
+                <p className="sub">Crie seus projetos: eles aparecem como caixinhas na sua página. Se quiser, peça para aparecer também na <b>home</b> (o dono aprova).</p>
+                {(profile.projects || []).map((proj) => (
+                  <div className="item" key={proj.id}>
+                    <div className="grow"><b>{proj.icon} {proj.title}</b>
+                      {proj.home_status === 'aprovado' && <span className="pill aprovada">na home ✓</span>}
+                      {proj.home_status === 'pendente' && <span className="pill pendente">aguardando dono p/ home</span>}
+                      {proj.home_status === 'rejeitado' && <span className="pill rejeitada">não foi pra home</span>}
+                      <small>{proj.description}{proj.url ? ` · ${proj.url}` : ''}</small></div>
+                    {proj.home_status !== 'aprovado' && proj.home_status !== 'pendente' && (
+                      <button className="btn small gold" onClick={() => guard(async () => {
+                        const d = await api('/api/projects', { method: 'PATCH', body: JSON.stringify({ id: proj.id, action: 'request-home' }) });
+                        onNotice('Pedido enviado! O dono aprova para aparecer na home. 🙏');
+                        setProfile({ ...profile, projects: profile.projects.map((x) => (x.id === proj.id ? { ...x, home_status: d.project.home_status } : x)) });
+                      })}>Pedir pra home</button>
+                    )}
+                    <button className="btn small ghost" onClick={() => guard(async () => {
+                      if (!confirm(`Apagar o projeto “${proj.title}”?`)) return;
+                      await api('/api/projects', { method: 'DELETE', body: JSON.stringify({ id: proj.id }) });
+                      setProfile({ ...profile, projects: profile.projects.filter((x) => x.id !== proj.id) });
+                      reloadHub?.();
+                    })}>Apagar</button>
+                  </div>
+                ))}
+                <form onSubmit={(e) => {
+                  e.preventDefault();
+                  const fd = new FormData(e.target);
+                  guard(async () => {
+                    const d = await api('/api/projects', { method: 'POST', body: JSON.stringify({ icon: fd.get('icon'), title: fd.get('title'), description: fd.get('description'), url: fd.get('url') }) });
+                    e.target.reset();
+                    onNotice('Projeto criado na sua página! 📦');
+                    setProfile({ ...profile, projects: [d.project, ...(profile.projects || [])] });
+                  });
+                }}>
+                  <div className="row">
+                    <div><label>Ícone (emoji)</label><input name="icon" defaultValue="📦" maxLength="8" /></div>
+                    <div><label>Título do projeto</label><input name="title" required maxLength="80" placeholder="Ex.: Minha lojinha" /></div>
+                  </div>
+                  <label>Descrição curta</label>
+                  <input name="description" maxLength="300" placeholder="O que ele faz, em uma frase?" />
+                  <label>Link (opcional)</label>
+                  <input name="url" placeholder="https://..." />
+                  <button className="btn gold" type="submit">Criar projeto</button>
+                </form>
+              </>
+            )}
+            {profile.id !== me?.id && profile.projects?.length > 0 && (
+              <>
+                <h3 className="social-h">📦 Projetos de {profile.display_name} ({profile.projects.length})</h3>
+                {profile.projects.map((proj) => (
+                  <div className="item" key={proj.id}>
+                    <div className="grow"><b>{proj.icon} {proj.title}</b>
+                      <small>{proj.description}</small></div>
+                    {proj.url && <a className="btn small gold" href={proj.url} target="_blank" rel="noreferrer">Abrir →</a>}
+                  </div>
+                ))}
               </>
             )}
             <h3 className="social-h">Ideias de {profile.display_name} ({profile.ideas.length})</h3>

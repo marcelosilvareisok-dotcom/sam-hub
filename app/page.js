@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import Social from './social';
+import ShareCorner from './share-corner';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
@@ -97,6 +98,8 @@ export default function Home() {
   const [admin, setAdmin] = useState(null); // { stats, logs } do painel do dono
   const [editing, setEditing] = useState(null);
   const [launch, setLaunch] = useState(null); // 🏆 lançamento do dia
+  const [memberProjects, setMemberProjects] = useState([]);
+  const [welcome, setWelcome] = useState(false); // painel de boas-vindas
 
   const load = useCallback(async () => {
     // Offline: mostra as caixinhas já vistas (guardadas no celular).
@@ -115,7 +118,7 @@ export default function Home() {
     const a = await api('/api/auth').catch(() => ({ user: null, access: { state: 'visitante' }, permissions: null }));
     const r = await api('/api/ranking').catch(() => ({ launch: null }));
     setLaunch(r.launch);
-    setBoxes(b.boxes); setOwnerLinks(b.ownerLinks || []); setOwnerName(b.ownerName || ''); setMe(a.user); setAccess(a.access); setPermissions(a.permissions);
+    setBoxes(b.boxes); setOwnerLinks(b.ownerLinks || []); setOwnerName(b.ownerName || ''); setMemberProjects(b.memberProjects || []); setMe(a.user); setAccess(a.access); setPermissions(a.permissions);
     if (a.user) {
       const s = await api('/api/suggestions').catch(() => ({ suggestions: [] }));
       setSuggestions(s.suggestions);
@@ -127,6 +130,19 @@ export default function Home() {
   }, []);
 
   useEffect(() => { load().catch((e) => setError(e.message)); }, [load]);
+
+  // Boas-vindas: aparece na primeira visita/cadastro, some e não volta
+  // (preferência no aparelho e, logado, também na conta). Não bloqueia nada.
+  useEffect(() => {
+    let seen = false;
+    try { seen = localStorage.getItem('hub-boas-vindas') === 'visto'; } catch { /* sem problema */ }
+    if (!seen && !me?.welcomeSeen) setWelcome(true);
+  }, [me?.id, me?.welcomeSeen]);
+  function closeWelcome() {
+    setWelcome(false);
+    try { localStorage.setItem('hub-boas-vindas', 'visto'); } catch { /* sem problema */ }
+    if (me) api('/api/profile', { method: 'PATCH', body: JSON.stringify({ welcomeSeen: true }) }).catch(() => {});
+  }
 
   function share() {
     const url = 'https://wa.me/?text=' + encodeURIComponent(SHARE_MESSAGE + window.location.origin);
@@ -195,6 +211,7 @@ export default function Home() {
         <div className="brand"><div className="mark">❤️‍🔥</div>
           <div><b>HUB</b><small>criado por Marcelo da Silva Reis</small></div>
         </div>
+        <button className="btn ghost" onClick={() => setWelcome(true)}>❓ Como funciona</button>
         <button className="btn whats" onClick={share}>📲 Compartilhar</button>
         {me ? (
           <>
@@ -232,6 +249,23 @@ export default function Home() {
           {error && !modal && <div className="status" style={{ color: '#ffb4b4' }}>{error}</div>}
         </header>
 
+        {welcome && (
+          <section className="welcome" aria-label="Boas-vindas ao HUB">
+            <button className="welcome-close" aria-label="Fechar" onClick={closeWelcome}>✕</button>
+            <h2>👋 Bem-vindo ao HUB!</h2>
+            <p className="sub">Tudo num só lugar, pra todo mundo — 100% grátis. Em 3 passos:</p>
+            <ol className="welcome-steps">
+              <li><b>Explore as caixinhas</b> — cada projeto mora na sua, sem nada se perder.</li>
+              <li><b>Crie sua conta grátis</b> — deixe ideias, vote, faça amigos e converse.</li>
+              <li><b>Monte sua área</b> — suas redes, seus links e seus projetos na sua página, do seu jeito. E compartilhe pra rede crescer. 📲</li>
+            </ol>
+            <div className="link-row">
+              {!me && <button className="btn gold" onClick={() => { closeWelcome(); setModal('register'); }}>Criar conta grátis</button>}
+              <button className="btn ghost" onClick={closeWelcome}>Entendi ✓</button>
+            </div>
+          </section>
+        )}
+
         {launch && (
           <section className="launch">
             <div className="launch-tag">🏆 Lançamento do dia</div>
@@ -266,17 +300,43 @@ export default function Home() {
           ))}
         </div>
 
-        {ownerLinks.length > 0 && (
-          <section className="panel" id="redes">
-            <h2>🌐 Redes{ownerName ? ` de ${ownerName}` : ''}</h2>
-            <p className="sub">Siga e fale com a gente nas redes — e cada membro pode colocar as <b>próprias redes</b> no perfil, para todo mundo crescer junto.</p>
-            <div className="link-row">
-              {ownerLinks.map((l) => (
-                <a key={l.key} className="btn ghost" href={l.url} target="_blank" rel="noreferrer">{l.icon} {l.label}</a>
+        {memberProjects.length > 0 && (
+          <section className="panel" id="projetos-comunidade">
+            <h2>📦 Projetos da comunidade</h2>
+            <p className="sub">Projetos criados pelos membros, aprovados pelo dono para aparecer aqui. Crie os seus em <b>Meu perfil → Meus projetos</b>.</p>
+            <div className="grid" style={{ marginTop: 8 }}>
+              {memberProjects.map((proj) => (
+                <article className="box" key={proj.id}>
+                  <div className="icon">{proj.icon}</div>
+                  <h3>{proj.title}</h3>
+                  <p>{proj.description}</p>
+                  <div className="foot"><span className="cat">por <a href={`/u/${proj.author}`}>@{proj.author}</a></span>
+                    <span className="badge gratis">Grátis</span></div>
+                  {proj.url
+                    ? <a className="btn open" href={proj.url} target="_blank" rel="noreferrer">Abrir projeto →</a>
+                    : <a className="btn open" href={`/u/${proj.author}`}>Ver na página de @{proj.author}</a>}
+                </article>
               ))}
             </div>
           </section>
         )}
+
+        <section className="panel redes-destaque" id="redes">
+          <h2>🌐 Redes sociais</h2>
+          <p className="sub">Siga, fale com a gente e <b>compartilhe o HUB nas suas redes</b> — é assim que a comunidade cresce, de forma orgânica. Cada membro coloca as <b>próprias redes</b> no perfil.</p>
+          {ownerLinks.length > 0 && (
+            <div className="link-row">
+              {ownerLinks.map((l) => (
+                <a key={l.key} className="btn gold" href={l.url} target="_blank" rel="noreferrer">{l.icon} {l.label}{ownerName ? ` de ${ownerName}` : ''}</a>
+              ))}
+            </div>
+          )}
+          <div className="link-row">
+            <button className="btn whats" onClick={share}>📲 Compartilhar no WhatsApp</button>
+            <button className="btn ghost" onClick={() => window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.origin), '_blank')}>👍 Compartilhar no Facebook</button>
+            <button className="btn ghost" onClick={() => window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(SHARE_MESSAGE) + '&url=' + encodeURIComponent(window.location.origin), '_blank')}>𝕏 Compartilhar no X</button>
+          </div>
+        </section>
 
         <section className="panel">
           <h2>✨ Sugerir um projeto</h2>
@@ -324,6 +384,7 @@ export default function Home() {
                 <div className="stat"><b>{admin.stats.boxes}</b><small>caixinhas</small></div>
                 <div className="stat"><b>{admin.stats.pending}</b><small>sugestões pendentes</small></div>
                 <div className="stat"><b>{admin.stats.pending_contributions ?? 0}</b><small>contribuições pendentes</small></div>
+                <div className="stat"><b>{admin.stats.pending_projects ?? 0}</b><small>projetos p/ home</small></div>
               </div>
             )}
 
@@ -375,6 +436,24 @@ export default function Home() {
               </div>
             )) : <p className="sub">Nenhuma contribuição ainda.</p>}
 
+            <h2 style={{ marginTop: 30 }}>📦 Projetos dos membros na home</h2>
+            <p className="sub">Projeto de membro aparece na página dele sempre. Aqui você aprova (ou não) ele aparecer também na página inicial.</p>
+            {admin?.projects?.length ? admin.projects.map((proj) => (
+              <div className="item" key={proj.id}>
+                <div className="grow"><b>{proj.icon} {proj.title}</b> <span className={`pill ${proj.home_status === 'aprovado' ? 'aprovada' : 'pendente'}`}>{proj.home_status === 'aprovado' ? 'na home ✓' : 'aguardando aprovação'}</span>
+                  <small>{proj.description} · por @{proj.author}{proj.url ? ` · ${proj.url}` : ''}</small></div>
+                {proj.home_status === 'pendente' && (
+                  <>
+                    <button className="btn small gold" onClick={async () => { try { await api('/api/projects', { method: 'PATCH', body: JSON.stringify({ id: proj.id, action: 'approve-home' }) }); setNotice('Projeto aprovado na home! 📦'); load(); } catch (err) { setError(err.message); } }}>Aprovar na home</button>
+                    <button className="btn small ghost" onClick={async () => { try { await api('/api/projects', { method: 'PATCH', body: JSON.stringify({ id: proj.id, action: 'reject-home' }) }); load(); } catch (err) { setError(err.message); } }}>Não aprovar</button>
+                  </>
+                )}
+                {proj.home_status === 'aprovado' && (
+                  <button className="btn small ghost" onClick={async () => { try { await api('/api/projects', { method: 'PATCH', body: JSON.stringify({ id: proj.id, action: 'reject-home' }) }); load(); } catch (err) { setError(err.message); } }}>Tirar da home</button>
+                )}
+              </div>
+            )) : <p className="sub">Nenhum projeto de membro aguardando ou na home ainda.</p>}
+
             <h2 style={{ marginTop: 30 }}>📦 Caixinhas</h2>
             <p className="sub">{editing ? `Editando a caixa “${editing.title}”.` : 'Adicione uma caixa nova. A ordem é pelo número: menor aparece primeiro.'}</p>
             <form onSubmit={boxSubmit} key={editing?.id || 'nova'}>
@@ -407,6 +486,8 @@ export default function Home() {
           criado por Marcelo da Silva Reis · 🌍 Terra · ☀️ Fogo · ☄️ Ar · 🌊 Água
         </footer>
       </main>
+
+      <ShareCorner />
 
       {modal && (
         <div className="modal-bg" onClick={() => setModal(null)}>

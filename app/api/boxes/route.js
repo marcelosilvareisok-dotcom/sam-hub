@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { currentUser, permissionState } from '@/lib/auth';
+import { linksFromRow } from '@/lib/social';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
@@ -27,15 +28,19 @@ function cleanBox(d) {
 export async function GET() {
   try {
     const { rows } = await query('SELECT * FROM boxes ORDER BY sort_order ASC, id ASC');
+    // Redes do dono para a área "Redes" da home (só as preenchidas).
+    const owner = await query('SELECT * FROM users WHERE is_admin = TRUE ORDER BY id ASC LIMIT 1');
+    const ownerLinks = linksFromRow(owner.rows[0]);
+    const ownerName = owner.rows[0]?.display_name || '';
     // Membro com caixas desativadas/fora da janela pelo dono não recebe os links.
     const me = await currentUser();
     if (me && !me.isAdmin) {
       const { rows: urows } = await query('SELECT * FROM users WHERE id = $1', [me.id]);
       if (urows[0] && !permissionState(urows[0]).canAccessBoxes) {
-        return NextResponse.json({ boxes: rows.map((b) => ({ ...b, url: '' })) });
+        return NextResponse.json({ boxes: rows.map((b) => ({ ...b, url: '' })), ownerLinks, ownerName });
       }
     }
-    return NextResponse.json({ boxes: rows });
+    return NextResponse.json({ boxes: rows, ownerLinks, ownerName });
   } catch (e) { return fail(e.message, 500); }
 }
 

@@ -1,4 +1,4 @@
-# SAM Hub — criado por Marcelo da Silva Reis
+# HUB — criado por Marcelo da Silva Reis
 
 O **site mestre** dos projetos do Marcelo: cada projeto entra como uma
 **caixinha** (quadrado) com ícone, título, descrição e selo. Nenhum projeto

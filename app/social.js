@@ -61,10 +61,78 @@ function fmtSize(n) {
   return n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
 }
 
+// Botão "Melhorar com IA": pede uma sugestão ao servidor e mostra para a
+// pessoa aceitar ou manter o texto dela — nunca substitui sem confirmar.
+// Sem chave configurada no servidor, avisa "IA em breve" e nada quebra.
+function AiImprove({ kind, label, title, description, onAccept }) {
+  const [busy, setBusy] = useState(false);
+  const [suggestion, setSuggestion] = useState(null);
+  const [message, setMessage] = useState('');
+
+  async function ask() {
+    if (busy) return;
+    setMessage('');
+    setSuggestion(null);
+    if (!title.trim() && !description.trim()) {
+      setMessage('Escreva primeiro do seu jeito, mesmo curtinho, que a IA ajuda a melhorar. ✍️');
+      return;
+    }
+    setBusy(true);
+    try {
+      const status = await api('/api/ai').catch(() => ({ available: true }));
+      if (!status.available) {
+        setMessage('IA em breve ✨ O dono ainda não ligou a IA gratuita. Pode publicar do seu jeito!');
+        return;
+      }
+      const d = await api('/api/ai', {
+        method: 'POST',
+        body: JSON.stringify({ kind, title, description }),
+      });
+      setSuggestion(d.suggestion);
+      setMessage(d.remaining != null ? `Sugestão pronta! Restam ${d.remaining} uso(s) de IA hoje.` : 'Sugestão pronta!');
+    } catch (e) {
+      setMessage(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="ai-improve">
+      <button type="button" className="btn small ghost" onClick={ask} disabled={busy}>
+        {busy ? '✨ A IA está melhorando…' : label}
+      </button>
+      {message && <p className="sub ai-message">{message}</p>}
+      {suggestion && (
+        <div className="ai-suggestion">
+          <b>✨ Sugestão da IA</b>
+          {suggestion.title && <div><b>{suggestion.title}</b></div>}
+          {suggestion.description && <p className="sub">{suggestion.description}</p>}
+          <div className="link-row">
+            <button type="button" className="btn small gold" onClick={() => {
+              onAccept(suggestion);
+              setSuggestion(null);
+              setMessage('Pronto! Confira o texto e ajuste do seu jeito antes de publicar. 🙏');
+            }}>Usar essa versão</button>
+            <button type="button" className="btn small ghost" onClick={() => {
+              setSuggestion(null);
+              setMessage('Tudo bem! Fica o seu texto original.');
+            }}>Manter o meu texto</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Social({ me, permissions, onNotice, onError, onOpenRegister, reloadHub }) {
   const [ideas, setIdeas] = useState([]);
   const [contributions, setContributions] = useState([]);
   const [contribSending, setContribSending] = useState(false);
+  const [ideaTitle, setIdeaTitle] = useState('');
+  const [ideaDescription, setIdeaDescription] = useState('');
+  const [contribTitle, setContribTitle] = useState('');
+  const [contribDescription, setContribDescription] = useState('');
   const [period, setPeriod] = useState('semana');
   const [openComments, setOpenComments] = useState(null); // id da ideia aberta
   const [comments, setComments] = useState({}); // ideaId -> lista
@@ -119,10 +187,10 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
 
   async function ideaSubmit(e) {
     e.preventDefault();
-    const f = new FormData(e.target);
     await guard(async () => {
-      await api('/api/ideas', { method: 'POST', body: JSON.stringify({ title: f.get('title'), description: f.get('description') }) });
-      e.target.reset();
+      await api('/api/ideas', { method: 'POST', body: JSON.stringify({ title: ideaTitle, description: ideaDescription }) });
+      setIdeaTitle('');
+      setIdeaDescription('');
       onNotice('Ideia publicada! A comunidade já pode votar. 💡');
       await loadIdeas();
     });
@@ -197,6 +265,8 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
       if (file) await attachFile(form, file);
       await api('/api/contributions', { method: 'POST', body: form });
       e.target.reset();
+      setContribTitle('');
+      setContribDescription('');
       onNotice('Contribuição enviada! Ela aparece para todos depois da aprovação do dono. 🙏');
       await loadContributions();
     } catch (err) { onError(err.message); }
@@ -220,9 +290,16 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
         ) : me ? (
           <form onSubmit={ideaSubmit}>
             <div className="row">
-              <div><label>Título da ideia</label><input name="title" required maxLength="100" placeholder="Ex.: Caixinha de receitas da família" /></div>
-              <div><label>Descrição (opcional)</label><input name="description" maxLength="500" placeholder="Conta em uma frase como seria" /></div>
+              <div><label>Título da ideia</label><input name="title" required maxLength="100" placeholder="Ex.: Caixinha de receitas da família" value={ideaTitle} onChange={(e) => setIdeaTitle(e.target.value)} /></div>
+              <div><label>Descrição (opcional)</label><input name="description" maxLength="500" placeholder="Conta em uma frase como seria" value={ideaDescription} onChange={(e) => setIdeaDescription(e.target.value)} /></div>
             </div>
+            <AiImprove
+              kind="ideia"
+              label="✨ Melhorar minha ideia com IA"
+              title={ideaTitle}
+              description={ideaDescription}
+              onAccept={(s) => { if (s.title) setIdeaTitle(s.title); if (s.description) setIdeaDescription(s.description); }}
+            />
             <button className="btn gold" type="submit">Publicar ideia</button>
           </form>
         ) : (
@@ -312,9 +389,16 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
         ) : me ? (
           <form onSubmit={contributionSubmit}>
             <label>Título da contribuição</label>
-            <input name="title" required maxLength="100" placeholder="Ex.: Como fiz meu primeiro site grátis" />
+            <input name="title" required maxLength="100" placeholder="Ex.: Como fiz meu primeiro site grátis" value={contribTitle} onChange={(e) => setContribTitle(e.target.value)} />
             <label>Explicação</label>
-            <textarea name="description" required rows="3" maxLength="1000" placeholder="Explique o que é, para que serve e como usar…" />
+            <textarea name="description" required rows="3" maxLength="1000" placeholder="Explique o que é, para que serve e como usar…" value={contribDescription} onChange={(e) => setContribDescription(e.target.value)} />
+            <AiImprove
+              kind="contribuicao"
+              label="✨ Melhorar minha contribuição com IA"
+              title={contribTitle}
+              description={contribDescription}
+              onAccept={(s) => { if (s.title) setContribTitle(s.title); if (s.description) setContribDescription(s.description); }}
+            />
             <label>Link do vídeo/código (opcional)</label>
             <input name="url" placeholder="https://..." />
             <label>Ou arquivo: foto, áudio, PDF, ZIP ou texto (até 5 MB; sem Blob, até 2 MB)</label>

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { currentUser, accessState } from '@/lib/auth';
+import { currentUser, permissionState } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
@@ -22,8 +22,9 @@ export async function POST(request) {
     const me = await currentUser();
     if (!me) return fail('Crie sua conta grátis para sugerir um projeto.', 401);
     const { rows: urows } = await query('SELECT * FROM users WHERE id = $1', [me.id]);
-    // Sem link de pagamento configurado, ninguém é bloqueado por cobrança.
-    if (accessState(urows[0]).state === 'expirado' && process.env.NEXT_PUBLIC_MERCADO_PAGO_URL) return fail('Seu período grátis acabou.', 403);
+    // 100% gratuito: só as permissões definidas pelo dono podem limitar.
+    const perm = permissionState(urows[0]);
+    if (!perm.canSuggest) return fail(perm.reason || 'O dono desativou as sugestões para a sua conta.', 403);
     const d = await request.json().catch(() => ({}));
     const title = String(d.title || '').trim().slice(0, 80);
     if (!title) return fail('Informe o nome do projeto.');

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { socialUser, LINK_FIELDS, cleanHttpUrl, linksFromRow } from '@/lib/social';
+import { socialUser, LINK_FIELDS, cleanHttpUrl, linksFromRow, cleanPageTheme } from '@/lib/social';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
@@ -28,11 +28,17 @@ export async function GET(request) {
        WHERE status = 'aceita' AND (requester_id = $1 OR addressee_id = $1)`,
       [id],
     );
+    const custom = await query(
+      'SELECT id, title, url FROM user_links WHERE user_id = $1 ORDER BY sort_order ASC, id ASC',
+      [id],
+    );
     const u = rows[0];
     return NextResponse.json({
       profile: {
         id: u.id, nickname: u.nickname, display_name: u.display_name, bio: u.bio,
         is_admin: u.is_admin, created_at: u.created_at,
+        pageTheme: cleanPageTheme(u.page_theme),
+        customLinks: custom.rows,
         links: linksFromRow(u),
         linkValues: Object.fromEntries(LINK_FIELDS.map((f) => [f.key, u[f.column] || ''])),
         ideas: ideas.rows, friendsCount: friends.rows[0].n,
@@ -50,6 +56,10 @@ export async function PATCH(request) {
     const bio = String(d.bio || '').trim().slice(0, 300);
     const sets = ['bio = $1'];
     const params = [bio];
+    if ('pageTheme' in d) {
+      params.push(cleanPageTheme(d.pageTheme));
+      sets.push(`page_theme = $${params.length}`);
+    }
     if (d.links && typeof d.links === 'object') {
       for (const f of LINK_FIELDS) {
         if (!(f.key in d.links)) continue;
@@ -63,6 +73,6 @@ export async function PATCH(request) {
     const { rows } = await query(
       `UPDATE users SET ${sets.join(', ')} WHERE id = $${params.length} RETURNING *`, params,
     );
-    return NextResponse.json({ ok: true, bio, links: linksFromRow(rows[0]) });
+    return NextResponse.json({ ok: true, bio, links: linksFromRow(rows[0]), pageTheme: cleanPageTheme(rows[0].page_theme) });
   } catch (e) { return fail(e.message, 500); }
 }

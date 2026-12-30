@@ -1,4 +1,4 @@
-/* SAM Hub — service worker (PWA + offline)
+/* HUB — service worker (PWA + offline)
    Guarda a casca do site e as caixinhas já vistas, para abrir e navegar
    no que já carregou mesmo sem internet.
    NÃO guarda dados privados (login, painel, membros, sugestões):

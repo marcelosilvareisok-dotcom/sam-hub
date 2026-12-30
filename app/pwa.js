@@ -77,7 +77,7 @@ export default function Pwa() {
         <div className="install-card">
           <img src="/icons/icon-192.png" alt="" width="46" height="46" />
           <div className="grow">
-            <b>Instalar o SAM Hub no celular</b>
+            <b>Instalar o HUB no celular</b>
             <small>Fica como aplicativo na tela inicial e abre mesmo sem internet, com o que já foi visto.</small>
             {showHelp && (
               <small className="install-help">

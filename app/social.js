@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// Rede social do SAM Hub: ideias com votação, amigos, perfil e conversa 1 a 1
+// Rede social do HUB: ideias com votação, amigos, perfil e conversa 1 a 1
 // com foto/áudio/arquivo. 100% grátis; o dono pode desligar por usuário.
 
 async function api(path, options = {}) {
@@ -328,7 +328,7 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
             </div>
           )) : <p className="sub">Nenhum amigo ainda. Adicione alguém da lista abaixo. 👇</p>}
 
-          <h3 className="social-h">Pessoas no SAM Hub</h3>
+          <h3 className="social-h">Pessoas no HUB</h3>
           {social?.members?.length ? social.members.map((m) => (
             <div className="item" key={m.id}>
               <div className="grow"><b>{m.display_name}</b> <span className="pill">@{m.nickname}</span>

@@ -2,7 +2,7 @@ import './globals.css';
 import Pwa from './pwa';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sam-hub.vercel.app';
-const TITLE = 'SAM Hub — criado por Marcelo da Silva Reis';
+const TITLE = 'HUB — criado por Marcelo da Silva Reis';
 const DESCRIPTION = 'Tudo num só lugar, pra todo mundo: comunidade, ideias, amigos e projetos que resolvem problemas reais. 100% grátis — entre para ver e crie sua conta para usar.';
 
 export const metadata = {
@@ -14,7 +14,7 @@ export const metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: SITE_URL,
-    siteName: 'SAM Hub',
+    siteName: 'HUB',
     locale: 'pt_BR',
     type: 'website',
   },
@@ -25,8 +25,8 @@ export const metadata = {
   },
   // PWA: instalar no celular como aplicativo (tela cheia, ícone próprio).
   manifest: '/manifest.webmanifest',
-  applicationName: 'SAM Hub',
-  appleWebApp: { capable: true, title: 'SAM Hub', statusBarStyle: 'black-translucent' },
+  applicationName: 'HUB',
+  appleWebApp: { capable: true, title: 'HUB', statusBarStyle: 'black-translucent' },
   icons: {
     icon: [
       { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },

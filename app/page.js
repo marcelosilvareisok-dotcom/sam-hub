@@ -4,7 +4,7 @@ import Social from './social';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
-const SHARE_MESSAGE = 'Conheça o SAM Hub 🙏 Tudo num só lugar, pra todo mundo: comunidade, ideias, amigos e projetos que resolvem problemas reais — 100% grátis. Entra pra ver: ';
+const SHARE_MESSAGE = 'Conheça o HUB 🙏 Tudo num só lugar, pra todo mundo: comunidade, ideias, amigos e projetos que resolvem problemas reais — 100% grátis. Entra pra ver: ';
 
 async function api(path, options = {}) {
   let res;
@@ -190,7 +190,7 @@ export default function Home() {
     <>
       <div className="topbar"><div className="topbar-in">
         <div className="brand"><div className="mark">❤️‍🔥</div>
-          <div><b>SAM Hub</b><small>criado por Marcelo da Silva Reis</small></div>
+          <div><b>HUB</b><small>criado por Marcelo da Silva Reis</small></div>
         </div>
         <button className="btn whats" onClick={share}>📲 Compartilhar</button>
         {me ? (
@@ -218,7 +218,7 @@ export default function Home() {
           </div>
           {me && (
             <div className="status">
-              {access.state === 'dono' && <>👑 Você é o <b>dono</b> do SAM Hub. Acesse pelo botão “Painel do dono” no topo.</>}
+              {access.state === 'dono' && <>👑 Você é o <b>dono</b> do HUB. Acesse pelo botão “Painel do dono” no topo.</>}
               {access.state === 'membro' && (permissions?.withinWindow === false
                 ? <>⏰ {permissions.reason}</>
                 : <>🎁 Tudo liberado e <b>100% grátis</b> para você. Aproveite!</>)}
@@ -297,7 +297,7 @@ export default function Home() {
         {me?.isAdmin && (
           <section className="panel" id="painel-dono">
             <h2>👑 Painel do dono</h2>
-            <p className="sub">Gestão completa do SAM Hub num lugar só — só você, com seu login único, vê este painel. O uso para os membros é <b>100% gratuito</b>; aqui você controla quem entra, o que cada um pode usar e quando.</p>
+            <p className="sub">Gestão completa do HUB num lugar só — só você, com seu login único, vê este painel. O uso para os membros é <b>100% gratuito</b>; aqui você controla quem entra, o que cada um pode usar e quando.</p>
 
             {admin?.stats && (
               <div className="stats">
@@ -386,7 +386,7 @@ export default function Home() {
         )}
 
         <footer>
-          <div className="sig">SAM Hub ❤️‍🔥</div>
+          <div className="sig">HUB ❤️‍🔥</div>
           criado por Marcelo da Silva Reis · 🌍 Terra · ☀️ Fogo · ☄️ Ar · 🌊 Água
         </footer>
       </main>

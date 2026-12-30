@@ -21,8 +21,19 @@ export async function GET() {
       (SELECT COUNT(*)::int FROM users WHERE last_login_at IS NULL) AS never_entered,
       (SELECT COUNT(*)::int FROM access_logs WHERE created_at >= now() - interval '7 days') AS logins_7d,
       (SELECT COUNT(*)::int FROM boxes) AS boxes,
-      (SELECT COUNT(*)::int FROM suggestions WHERE status = 'pendente') AS pending`);
+      (SELECT COUNT(*)::int FROM suggestions WHERE status = 'pendente') AS pending,
+      (SELECT COUNT(*)::int FROM contributions WHERE status = 'pendente') AS pending_contributions`);
+    const contributions = await query(
+      `SELECT c.id, c.title, c.description, c.url, c.status, c.file_name, c.file_type, c.file_size,
+              c.file_url, (c.file_data IS NOT NULL) AS has_file, c.created_at,
+              u.nickname AS author, u.display_name AS author_name
+       FROM contributions c JOIN users u ON u.id = c.author_id
+       ORDER BY (c.status = 'pendente') DESC, c.created_at DESC LIMIT 100`,
+    );
     return NextResponse.json({
+      contributions: contributions.rows.map((c) => ({
+        ...c, fileUrl: c.file_url || (c.has_file ? `/api/contributions/file?id=${c.id}` : null),
+      })),
       stats: counts.rows[0],
       members: members.rows.map((r) => ({ ...r, permissions: permissionState(r), neverEntered: !r.last_login_at })),
       logs: logs.rows,

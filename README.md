@@ -15,7 +15,20 @@ cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 águ
   Fechou em **Entendi**, some e não volta (fica salvo no aparelho e na
   conta). Dá para reabrir quando quiser no botão **❓ Como funciona** no topo.
 - **Entrar grátis para ver**: qualquer pessoa abre o site e vê todas as caixinhas, sem conta.
+  Na primeira visita, um indicador discreto **“comece por aqui 👉”** aponta para o
+  botão **❓ Como funciona** no topo; ele some ao abrir a explicação, fechar as
+  boas-vindas ou tocar no ✕ dele — sem atrapalhar a experiência.
 - **Para usar**: cria **usuário e senha** (sem e-mail) e usa tudo, grátis.
+- 📜 **Termos de Uso e Privacidade** (`/termos`, link discreto no rodapé): texto
+  curto e simples em pt-BR — o que é o HUB, 100% grátis, responsabilidade pelo
+  que publica, respeito/ética na comunidade (sem spam, ofensa ou conteúdo
+  ilegal), o dono pode remover conteúdo/conta que quebrar as regras, quais
+  dados ficam guardados e para quê, senha com criptografia (hash), IA com
+  limite diário grátis e compartilhamento só por escolha da pessoa. No
+  cadastro, a caixinha **“Li e aceito os Termos de Uso e Privacidade”** é
+  obrigatória (conferido também no servidor) e o **aceite fica registrado na
+  conta** (data + versão dos termos, em `lib/terms.js`). É um documento simples
+  de projeto em evolução — não substitui advogado.
 - **O dono** (você) tem um **painel administrativo completo e isolado**
   (botão **👑 Painel do dono** ou endereço `/painel`), com acesso exclusivo
   pelo seu login único (`ADMIN_NICKNAME`).

@@ -18,7 +18,7 @@ export default function OpengraphImage() {
         <div style={{ fontSize: 44, letterSpacing: 14, marginBottom: 26 }}>🌍 ☀️ ☄️ 🌊 ❤️‍🔥</div>
         <div style={{ fontSize: 110, fontWeight: 700, lineHeight: 1.05 }}>SAM Hub</div>
         <div style={{ fontSize: 40, color: '#e8c476', marginTop: 18 }}>
-          Tudo do Marcelo, num lugar só — 100% grátis
+          Tudo num só lugar, pra todo mundo — 100% grátis
         </div>
         <div style={{ fontSize: 30, color: '#a7adc2', marginTop: 22 }}>
           Comunidade · Mídia · Jogos · Estudos · Negócios

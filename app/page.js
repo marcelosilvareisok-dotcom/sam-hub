@@ -208,7 +208,7 @@ export default function Home() {
       <main className="wrap">
         <header className="hero">
           <div className="elements">🌍 ☀️ ☄️ 🌊 ❤️‍🔥</div>
-          <h1>Tudo do Marcelo,<br /><span className="grad">num lugar só.</span></h1>
+          <h1>Tudo num só lugar,<br /><span className="grad">pra todo mundo.</span></h1>
           <p>Cada projeto na sua caixinha: comunidade, mídia, jogos, estudos e negócios. <b>100% grátis</b>: entre para ver e crie sua conta para usar tudo.</p>
           <div className="cta">
             {!me && <button className="btn gold" onClick={() => setModal('register')}>Começar grátis</button>}

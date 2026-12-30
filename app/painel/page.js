@@ -3,7 +3,7 @@ import Home from '../page';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: 'Painel do dono — SAM Hub',
+  title: 'Painel do dono — HUB',
   robots: { index: false, follow: false },
 };
 
@@ -16,8 +16,8 @@ export default async function PainelPage() {
         <header className="hero">
           <div className="elements">👑</div>
           <h1>Painel do dono</h1>
-          <p>Esta área é exclusiva do dono do SAM Hub. Faça login com a conta do dono na página inicial para acessar.</p>
-          <div className="cta"><a className="btn gold" href="/">Voltar ao SAM Hub</a></div>
+          <p>Esta área é exclusiva do dono do HUB. Faça login com a conta do dono na página inicial para acessar.</p>
+          <div className="cta"><a className="btn gold" href="/">Voltar ao HUB</a></div>
         </header>
       </main>
     );

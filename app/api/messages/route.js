@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { socialUser, areFriends, ALLOWED_FILE_TYPES, MAX_FILE_BLOB, MAX_FILE_DB } from '@/lib/social';
+import { socialUser, areFriends, readUploadedFile } from '@/lib/social';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
@@ -64,35 +64,9 @@ export async function POST(request) {
       return fail('Vocês precisam ser amigos para conversar. Envie um pedido de amizade primeiro.', 403);
     }
 
-    let fileName = null, fileType = null, fileSize = null, fileData = null, fileUrl = null;
-    const blobUrl = String(form.get('fileUrl') || '');
-    const file = form.get('file');
-    if (blobUrl) {
-      let parsed;
-      try { parsed = new URL(blobUrl); } catch { return fail('Endereço do arquivo inválido.'); }
-      if (!parsed.hostname.endsWith('.blob.vercel-storage.com')) {
-        return fail('Endereço do arquivo inválido.');
-      }
-      fileUrl = blobUrl;
-      fileName = String(form.get('fileName') || 'arquivo').slice(0, 200);
-      fileType = String(form.get('fileType') || '');
-      fileSize = Number(form.get('fileSize')) || null;
-      if (!ALLOWED_FILE_TYPES.includes(fileType)) {
-        return fail('Tipo de arquivo não permitido. Envie foto, áudio, PDF, ZIP ou texto.');
-      }
-      if (fileSize && fileSize > MAX_FILE_BLOB) return fail('O arquivo pode ter no máximo 5 MB.');
-    } else if (file && typeof file === 'object' && file.size > 0) {
-      if (!ALLOWED_FILE_TYPES.includes(file.type)) {
-        return fail('Tipo de arquivo não permitido. Envie foto, áudio, PDF, ZIP ou texto.');
-      }
-      if (file.size > MAX_FILE_DB) {
-        return fail('Sem o Vercel Blob, o arquivo pode ter no máximo 2 MB. Com o Blob criado no projeto, vai até 5 MB (veja o README).');
-      }
-      fileName = String(file.name || 'arquivo').slice(0, 200);
-      fileType = file.type;
-      fileSize = file.size;
-      fileData = Buffer.from(await file.arrayBuffer());
-    }
+    const uploaded = await readUploadedFile(form);
+    if (uploaded.error) return fail(uploaded.error);
+    const { fileName, fileType, fileSize, fileData, fileUrl } = uploaded;
     if (!body && !fileName) return fail('Escreva uma mensagem ou anexe um arquivo.');
 
     const { rows } = await query(

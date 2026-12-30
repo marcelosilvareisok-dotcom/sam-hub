@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { currentUser } from '@/lib/auth';
-import { socialUser, cleanHttpUrl, readUploadedFile } from '@/lib/social';
+import { socialUser, cleanHttpUrl, readUploadedFile, rankingPeriod } from '@/lib/social';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
@@ -10,7 +10,8 @@ function shape(c) {
   return {
     id: c.id, title: c.title, description: c.description, url: c.url, status: c.status,
     author_id: c.author_id, author: c.author, author_name: c.author_name,
-    votes: c.votes, my_vote: !!c.my_vote, created_at: c.created_at,
+    votes: c.votes, votes_period: c.votes_period ?? c.votes, rank: c.rank ?? null,
+    my_vote: !!c.my_vote, created_at: c.created_at,
     fileName: c.file_name, fileType: c.file_type, fileSize: c.file_size,
     fileUrl: c.file_url || (c.has_file ? `/api/contributions/file?id=${c.id}` : null),
   };
@@ -18,25 +19,29 @@ function shape(c) {
 
 // Lista pública das aprovadas (ordenada por votos). Quem enviou também vê as
 // próprias (pendente/rejeitada) para acompanhar; o dono vê todas no painel.
-export async function GET() {
+export async function GET(request) {
   try {
     const me = await currentUser();
+    const { period, cond } = rankingPeriod(new URL(request.url).searchParams.get('period'));
     const { rows } = await query(
       `SELECT c.id, c.title, c.description, c.url, c.status, c.author_id, c.created_at,
               c.file_name, c.file_type, c.file_size, c.file_url,
               (c.file_data IS NOT NULL) AS has_file,
               u.nickname AS author, u.display_name AS author_name,
               COUNT(v.user_id)::int AS votes,
+              COUNT(v.user_id) FILTER (WHERE ${cond})::int AS votes_period,
               BOOL_OR(v.user_id = $1) AS my_vote
        FROM contributions c
        JOIN users u ON u.id = c.author_id
        LEFT JOIN contribution_votes v ON v.contribution_id = c.id
        WHERE c.status = 'aprovada' OR c.author_id = $1
        GROUP BY c.id, u.id
-       ORDER BY (c.status = 'aprovada') DESC, votes DESC, c.created_at ASC`,
+       ORDER BY (c.status = 'aprovada') DESC, votes_period DESC, votes DESC, c.created_at ASC`,
       [me?.id || 0],
     );
-    return NextResponse.json({ contributions: rows.map(shape) });
+    let rank = 0;
+    const contributions = rows.map((r) => shape({ ...r, rank: r.status === 'aprovada' ? ++rank : null }));
+    return NextResponse.json({ period, contributions });
   } catch (e) { return fail(e.message, 500); }
 }
 

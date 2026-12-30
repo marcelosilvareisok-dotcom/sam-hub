@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { currentUser } from '@/lib/auth';
+import { currentUser, permissionState } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
-const BADGES = ['gratis', 'teste', 'em-breve'];
+const BADGES = ['gratis', 'em-breve']; // 100% gratuito: sem selo de teste/pago
 const ELEMENTS = ['terra', 'fogo', 'ar', 'agua', 'coracao'];
 
 function cleanBox(d) {
@@ -27,6 +27,14 @@ function cleanBox(d) {
 export async function GET() {
   try {
     const { rows } = await query('SELECT * FROM boxes ORDER BY sort_order ASC, id ASC');
+    // Membro com caixas desativadas/fora da janela pelo dono não recebe os links.
+    const me = await currentUser();
+    if (me && !me.isAdmin) {
+      const { rows: urows } = await query('SELECT * FROM users WHERE id = $1', [me.id]);
+      if (urows[0] && !permissionState(urows[0]).canAccessBoxes) {
+        return NextResponse.json({ boxes: rows.map((b) => ({ ...b, url: '' })) });
+      }
+    }
     return NextResponse.json({ boxes: rows });
   } catch (e) { return fail(e.message, 500); }
 }

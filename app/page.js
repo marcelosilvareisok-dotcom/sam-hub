@@ -402,6 +402,7 @@ export default function Home() {
                 <div className="stat"><b>{admin.stats.pending}</b><small>sugestões pendentes</small></div>
                 <div className="stat"><b>{admin.stats.pending_contributions ?? 0}</b><small>contribuições pendentes</small></div>
                 <div className="stat"><b>{admin.stats.pending_projects ?? 0}</b><small>projetos p/ home</small></div>
+                <div className="stat"><b>{admin.stats.pending_cinema ?? 0}</b><small>cinema pendente</small></div>
               </div>
             )}
 
@@ -452,6 +453,22 @@ export default function Home() {
                 <button className="btn small ghost" onClick={async () => { if (confirm(`Apagar a contribuição “${c.title}”?`)) { await api('/api/contributions', { method: 'DELETE', body: JSON.stringify({ id: c.id }) }); load(); } }}>Apagar</button>
               </div>
             )) : <p className="sub">Nenhuma contribuição ainda.</p>}
+
+            <h2 style={{ marginTop: 30 }}>🎬 Indicações de cinema</h2>
+            <p className="sub">Filmes e canais legais indicados pelos membros. Aprovada, fica pública na área Diversão — Cinema, com votação. O HUB não hospeda filmes.</p>
+            {admin?.cinema?.length ? admin.cinema.map((c) => (
+              <div className="item" key={c.id}>
+                <div className="grow"><b>{c.title}</b> <span className={`pill ${c.status}`}>{c.status === 'pendente' ? 'aguardando aprovação' : c.status}</span>
+                  <small>{c.description} · {c.author ? `por @${c.author}` : 'indicação do dono'} · {c.url}</small></div>
+                {c.status === 'pendente' && (
+                  <>
+                    <button className="btn small gold" onClick={async () => { try { await api('/api/cinema', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'approve' }) }); setNotice('Indicação de cinema aprovada e pública! 🎬'); load(); } catch (err) { setError(err.message); } }}>Aprovar</button>
+                    <button className="btn small ghost" onClick={async () => { try { await api('/api/cinema', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'reject' }) }); load(); } catch (err) { setError(err.message); } }}>Rejeitar</button>
+                  </>
+                )}
+                <button className="btn small ghost" onClick={async () => { if (confirm(`Apagar a indicação “${c.title}”?`)) { await api('/api/cinema', { method: 'DELETE', body: JSON.stringify({ id: c.id }) }); load(); } }}>Apagar</button>
+              </div>
+            )) : <p className="sub">Nenhuma indicação de cinema ainda.</p>}
 
             <h2 style={{ marginTop: 30 }}>📦 Projetos dos membros na home</h2>
             <p className="sub">Projeto de membro aparece na página dele sempre. Aqui você aprova (ou não) ele aparecer também na página inicial.</p>

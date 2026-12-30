@@ -128,6 +128,7 @@ function AiImprove({ kind, label, title, description, onAccept }) {
 export default function Social({ me, permissions, onNotice, onError, onOpenRegister, reloadHub }) {
   const [ideas, setIdeas] = useState([]);
   const [contributions, setContributions] = useState([]);
+  const [cinema, setCinema] = useState([]);
   const [contribSending, setContribSending] = useState(false);
   const [ideaTitle, setIdeaTitle] = useState('');
   const [ideaDescription, setIdeaDescription] = useState('');
@@ -159,7 +160,11 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
     const d = await api(`/api/contributions?period=${per}`).catch(() => ({ contributions: [] }));
     setContributions(d.contributions);
   }, [period]);
-  useEffect(() => { loadIdeas(); loadContributions(); }, [loadIdeas, loadContributions, me?.id]);
+  const loadCinema = useCallback(async () => {
+    const d = await api('/api/cinema').catch(() => ({ picks: [] }));
+    setCinema(d.picks);
+  }, []);
+  useEffect(() => { loadIdeas(); loadContributions(); loadCinema(); }, [loadIdeas, loadContributions, loadCinema, me?.id]);
   useEffect(() => { loadSocial(); }, [loadSocial]);
 
   // Polling leve: não lidas a cada 15s; conversa aberta a cada 5s.
@@ -273,6 +278,22 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
     setContribSending(false);
   }
 
+
+  async function cinemaSubmit(e) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    await guard(async () => {
+      const d = await api('/api/cinema', {
+        method: 'POST',
+        body: JSON.stringify({ title: f.get('title'), description: f.get('description'), url: f.get('url') }),
+      });
+      e.target.reset();
+      onNotice(d.status === 'aprovada'
+        ? 'Indicação publicada! 🎬'
+        : 'Indicação enviada! Ela aparece para todos depois da aprovação do dono. 🎬');
+      await loadCinema();
+    });
+  }
 
   return (
     <>
@@ -446,6 +467,61 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                   if (!confirm(`Apagar a contribuição “${c.title}”?`)) return;
                   await api('/api/contributions', { method: 'DELETE', body: JSON.stringify({ id: c.id }) });
                   await loadContributions(); reloadHub?.();
+                })}>Apagar</button>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel" id="cinema">
+        <h2>🎬 Diversão — Cinema</h2>
+        <p className="sub">Indicações da comunidade de <b>onde assistir legalmente</b> — filmes e canais grátis ou nas plataformas oficiais. Vote nas suas favoritas! 🍿</p>
+        <p className="sub">⚠️ Aqui só entram indicações de onde assistir legalmente; <b>o HUB não hospeda filmes</b> — você assiste na plataforma oficial do link.</p>
+        {me && !canSocial ? (
+          <div className="status" style={{ margin: 0 }}>{permissions?.reason || 'O dono desativou a parte social para a sua conta. Fale com o Marcelo.'}</div>
+        ) : me ? (
+          <form onSubmit={cinemaSubmit}>
+            <div className="row">
+              <div><label>Nome do filme ou canal</label><input name="title" required maxLength="100" placeholder="Ex.: Canal de filmes de ação" /></div>
+              <div><label>Descrição curta</label><input name="description" maxLength="300" placeholder="Ex.: filmes completos grátis no YouTube" /></div>
+            </div>
+            <label>Link de onde assistir (YouTube, Pluto TV, Tubi, Mercado Play, Netflix, Prime Video, Globoplay, Disney+, Max ou Apple TV)</label>
+            <input name="url" required placeholder="https://youtube.com/@..." />
+            <button className="btn gold" type="submit">Indicar para a comunidade</button>
+          </form>
+        ) : (
+          <button className="btn gold" onClick={onOpenRegister}>Criar conta grátis para indicar um filme</button>
+        )}
+        <div style={{ marginTop: 10 }}>
+          {cinema.length === 0 && <p className="sub">Nenhuma indicação ainda. Seja o primeiro! 🎬</p>}
+          {cinema.map((c) => (
+            <div className="item idea" key={c.id}>
+              <button
+                className={`btn vote ${c.my_vote ? 'gold' : 'ghost'}`}
+                disabled={!canSocial || c.status !== 'aprovada'}
+                title={c.status !== 'aprovada' ? 'Aguardando aprovação' : canSocial ? (c.my_vote ? 'Tirar meu voto' : 'Votar nessa indicação') : 'Entre para votar'}
+                onClick={() => guard(async () => {
+                  await api('/api/cinema', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'vote' }) });
+                  await loadCinema();
+                })}
+              >
+                <span>❤️</span><b>{c.votes}</b><small>votos</small>
+              </button>
+              <div className="grow">
+                <b>{c.title}</b>
+                {c.status === 'pendente' && <span className="pill pendente">aguardando aprovação</span>}
+                {c.status === 'rejeitada' && <span className="pill rejeitada">não aprovada</span>}
+                <small>{c.description}{c.description ? ' · ' : ''}{c.author ? `indicado por @${c.author}` : 'indicação do dono 👑'}</small>
+                <div className="link-row">
+                  <a className="btn small gold" href={c.url} target="_blank" rel="noreferrer">▶️ Assistir</a>
+                </div>
+              </div>
+              {(me?.isAdmin || me?.id === c.author_id) && (
+                <button className="btn small ghost" onClick={() => guard(async () => {
+                  if (!confirm(`Apagar a indicação “${c.title}”?`)) return;
+                  await api('/api/cinema', { method: 'DELETE', body: JSON.stringify({ id: c.id }) });
+                  await loadCinema(); reloadHub?.();
                 })}>Apagar</button>
               )}
             </div>

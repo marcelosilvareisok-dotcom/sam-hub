@@ -1,1 +1,1 @@
-{"dependencies":{"bcryptjs":"^3.0.2","jose":"^6.0.11","next":"^15.3.4","pg":"^8.16.3","react":"^19.1.0","react-dom":"^19.1.0"},"name":"sam-hub","private":true,"scripts":{"build":"next build","dev":"next dev","start":"next start"},"version":"1.0.0"}
+{"dependencies":{"@vercel/blob":"^3.0.1","bcryptjs":"^3.0.2","jose":"^6.0.11","next":"^15.3.4","pg":"^8.16.3","react":"^19.1.0","react-dom":"^19.1.0"},"name":"sam-hub","private":true,"scripts":{"build":"next build","dev":"next dev","start":"next start"},"version":"1.0.0"}

@@ -50,6 +50,12 @@ async function attachFile(form, file) {
   }
 }
 
+const PERIODS = [['hoje', '🏆 Hoje'], ['semana', '📅 Semana'], ['tudo', '∞ Tudo']];
+const PERIOD_LABEL = { hoje: 'votos hoje', semana: 'votos na semana', tudo: 'votos' };
+function RankSeal({ rank }) {
+  if (!rank) return null;
+  return <div className={`rank-seal ${rank <= 3 ? `r${rank}` : ''}`} title={`${rank}º lugar`}>{rank}º</div>;
+}
 function fmtSize(n) {
   if (!n) return '';
   return n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
@@ -59,6 +65,9 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
   const [ideas, setIdeas] = useState([]);
   const [contributions, setContributions] = useState([]);
   const [contribSending, setContribSending] = useState(false);
+  const [period, setPeriod] = useState('semana');
+  const [openComments, setOpenComments] = useState(null); // id da ideia aberta
+  const [comments, setComments] = useState({}); // ideaId -> lista
   const [social, setSocial] = useState(null); // { members, friends, pendingReceived, pendingSent, unreadTotal }
   const [profile, setProfile] = useState(null);
   const [chatWith, setChatWith] = useState(null);
@@ -68,20 +77,20 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
   const chatEndRef = useRef(null);
   const canSocial = !!me && permissions?.canSocial !== false;
 
-  const loadIdeas = useCallback(async () => {
-    const d = await api('/api/ideas').catch(() => ({ ideas: [] }));
+  const loadIdeas = useCallback(async (per = period) => {
+    const d = await api(`/api/ideas?period=${per}`).catch(() => ({ ideas: [] }));
     setIdeas(d.ideas);
-  }, []);
+  }, [period]);
   const loadSocial = useCallback(async () => {
     if (!canSocial) { setSocial(null); return; }
     const d = await api('/api/friends').catch(() => null);
     if (d) setSocial(d);
   }, [canSocial]);
 
-  const loadContributions = useCallback(async () => {
-    const d = await api('/api/contributions').catch(() => ({ contributions: [] }));
+  const loadContributions = useCallback(async (per = period) => {
+    const d = await api(`/api/contributions?period=${per}`).catch(() => ({ contributions: [] }));
     setContributions(d.contributions);
-  }, []);
+  }, [period]);
   useEffect(() => { loadIdeas(); loadContributions(); }, [loadIdeas, loadContributions, me?.id]);
   useEffect(() => { loadSocial(); }, [loadSocial]);
 
@@ -133,6 +142,26 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
     });
   }
 
+  async function toggleComments(ideaId) {
+    if (openComments === ideaId) { setOpenComments(null); return; }
+    setOpenComments(ideaId);
+    await guard(async () => {
+      const d = await api(`/api/idea-comments?ideaId=${ideaId}`);
+      setComments((c) => ({ ...c, [ideaId]: d.comments }));
+    });
+  }
+
+  async function commentSubmit(e, ideaId) {
+    e.preventDefault();
+    const body = new FormData(e.target).get('body');
+    await guard(async () => {
+      const d = await api('/api/idea-comments', { method: 'POST', body: JSON.stringify({ ideaId, body }) });
+      e.target.reset();
+      setComments((c) => ({ ...c, [ideaId]: [...(c[ideaId] || []), d.comment] }));
+      setIdeas((list) => list.map((i) => (i.id === ideaId ? { ...i, comments_count: (i.comments_count || 0) + 1 } : i)));
+    });
+  }
+
   async function sendMessage(e) {
     e.preventDefault();
     if (!chatWith || sending) return;
@@ -174,13 +203,18 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
     setContribSending(false);
   }
 
-  const topVotes = ideas[0]?.votes || 0;
 
   return (
     <>
       <section className="panel" id="ideias">
         <h2>💡 Ideias da comunidade</h2>
-        <p className="sub">Cada um deixa uma ideia e a comunidade vota. A <b>mais votada</b> fica em destaque — e pode virar a próxima caixinha do Hub.</p>
+        <p className="sub">Cada um deixa uma ideia e a comunidade vota. Ranking por votos recebidos — a <b>mais votada</b> fica em destaque e pode virar a próxima caixinha do Hub.</p>
+        <div className="rank-tabs">
+          {PERIODS.map(([key, label]) => (
+            <button key={key} className={`btn small ${period === key ? 'gold' : 'ghost'}`}
+              onClick={() => { setPeriod(key); loadIdeas(key); loadContributions(key); }}>{label}</button>
+          ))}
+        </div>
         {me && !canSocial ? (
           <div className="status" style={{ margin: 0 }}>{permissions?.reason || 'O dono desativou a parte social para a sua conta. Fale com o Marcelo.'}</div>
         ) : me ? (
@@ -197,7 +231,8 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
         <div style={{ marginTop: 10 }}>
           {ideas.length === 0 && <p className="sub">Nenhuma ideia ainda. Seja o primeiro! ✨</p>}
           {ideas.map((idea, i) => (
-            <div className={`item idea ${i === 0 && topVotes > 0 ? 'top' : ''}`} key={idea.id}>
+            <div className={`item idea ${i === 0 && idea.votes_period > 0 ? 'top' : ''}`} key={idea.id}>
+              <RankSeal rank={idea.rank} />
               <button
                 className={`btn vote ${idea.my_vote ? 'gold' : 'ghost'}`}
                 disabled={!canSocial}
@@ -207,11 +242,11 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                   await loadIdeas();
                 })}
               >
-                ❤️ {idea.votes}
+                <span>❤️</span><b>{idea.votes_period}</b><small>{PERIOD_LABEL[period]}</small>
               </button>
               <div className="grow">
                 <b>{idea.title}</b>
-                {i === 0 && topVotes > 0 && <span className="pill pendente">🏆 mais votada</span>}
+                {i === 0 && idea.votes_period > 0 && <span className="pill pendente">🏆 mais votada</span>}
                 {idea.box_id && <span className="pill aprovada">virou caixinha 📦</span>}
                 <small>{idea.description}{idea.description ? ' · ' : ''}por @{idea.author}</small>
               </div>
@@ -229,6 +264,35 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                   await loadIdeas();
                 })}>Apagar</button>
               )}
+              <button className="btn small ghost" onClick={() => toggleComments(idea.id)}>
+                💬 {idea.comments_count || 0} comentário(s)
+              </button>
+              {openComments === idea.id && (
+                <div className="comments">
+                  {(comments[idea.id] || []).map((c) => (
+                    <div className="comment" key={c.id}>
+                      <div className="grow"><b>{c.author_name}</b> <span className="pill">@{c.author}</span>
+                        <div>{c.body}</div><small>{fmtTime(c.created_at)}</small></div>
+                      {(me?.isAdmin || me?.id === c.author_id) && (
+                        <button className="btn small ghost" onClick={() => guard(async () => {
+                          await api('/api/idea-comments', { method: 'DELETE', body: JSON.stringify({ id: c.id }) });
+                          setComments((all) => ({ ...all, [idea.id]: (all[idea.id] || []).filter((x) => x.id !== c.id) }));
+                          setIdeas((list) => list.map((i) => (i.id === idea.id ? { ...i, comments_count: Math.max(0, (i.comments_count || 1) - 1) } : i)));
+                        })}>Apagar</button>
+                      )}
+                    </div>
+                  ))}
+                  {(comments[idea.id] || []).length === 0 && <p className="sub">Nenhum comentário ainda. Seja o primeiro! 💬</p>}
+                  {canSocial ? (
+                    <form className="comment-form" onSubmit={(e) => commentSubmit(e, idea.id)}>
+                      <input name="body" required maxLength="280" placeholder="Comentário curto…" />
+                      <button className="btn small gold" type="submit">Comentar</button>
+                    </form>
+                  ) : (
+                    <p className="sub">{me ? 'Parte social desativada para a sua conta.' : 'Entre para comentar.'}</p>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -236,7 +300,13 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
 
       <section className="panel" id="contribua">
         <h2>🤲 Contribua</h2>
-        <p className="sub">Compartilhe seu <b>código, vídeo ou texto</b> explicando: todo mundo aprende, você ganha visibilidade e o Hub cresce junto. As aprovadas ficam públicas aqui, com votação.</p>
+        <p className="sub">Compartilhe seu <b>código, vídeo ou texto</b> explicando: todo mundo aprende, você ganha visibilidade e o Hub cresce junto. As aprovadas ficam públicas aqui, em ranking por votos.</p>
+        <div className="rank-tabs">
+          {PERIODS.map(([key, label]) => (
+            <button key={key} className={`btn small ${period === key ? 'gold' : 'ghost'}`}
+              onClick={() => { setPeriod(key); loadIdeas(key); loadContributions(key); }}>{label}</button>
+          ))}
+        </div>
         {me && !canSocial ? (
           <div className="status" style={{ margin: 0 }}>{permissions?.reason || 'O dono desativou a parte social para a sua conta. Fale com o Marcelo.'}</div>
         ) : me ? (
@@ -257,7 +327,8 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
         <div style={{ marginTop: 10 }}>
           {contributions.length === 0 && <p className="sub">Nenhuma contribuição aprovada ainda. Seja o primeiro! ✨</p>}
           {contributions.map((c) => (
-            <div className="item idea" key={c.id}>
+            <div className={`item idea ${c.rank === 1 && c.votes_period > 0 ? 'top' : ''}`} key={c.id}>
+              <RankSeal rank={c.rank} />
               <button
                 className={`btn vote ${c.my_vote ? 'gold' : 'ghost'}`}
                 disabled={!canSocial || c.status !== 'aprovada'}
@@ -267,10 +338,11 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                   await loadContributions();
                 })}
               >
-                ❤️ {c.votes}
+                <span>❤️</span><b>{c.votes_period}</b><small>{PERIOD_LABEL[period]}</small>
               </button>
               <div className="grow">
                 <b>{c.title}</b>
+                {c.rank === 1 && c.votes_period > 0 && <span className="pill pendente">🏆 mais votada</span>}
                 {c.status === 'pendente' && <span className="pill pendente">aguardando aprovação</span>}
                 {c.status === 'rejeitada' && <span className="pill rejeitada">não aprovada</span>}
                 <small>{c.description} · por @{c.author}</small>
@@ -324,6 +396,7 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                 {m.bio && <small>{m.bio}</small>}</div>
               <button className="btn small gold" onClick={() => setChatWith(m)}>💬 Conversar</button>
               <button className="btn small ghost" onClick={() => openProfile(m.id)}>Perfil</button>
+              <a className="btn small ghost" href={`/u/${m.nickname}`}>🔗 Página</a>
               <button className="btn small ghost" onClick={() => friendAction('remove', m.id)}>Desfazer</button>
             </div>
           )) : <p className="sub">Nenhum amigo ainda. Adicione alguém da lista abaixo. 👇</p>}
@@ -335,6 +408,7 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                 {m.is_admin && <span className="pill pendente">👑 dono</span>}
                 {m.bio && <small>{m.bio}</small>}</div>
               <button className="btn small ghost" onClick={() => openProfile(m.id)}>Perfil</button>
+              <a className="btn small ghost" href={`/u/${m.nickname}`}>🔗 Página</a>
               {m.relation === 'nenhuma' && (
                 <button className="btn small gold" onClick={() => friendAction('request', m.id)}>➕ Adicionar</button>
               )}
@@ -358,6 +432,9 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
             <p className="sub">@{profile.nickname}{profile.is_admin ? ' · 👑 dono' : ''} · {profile.friendsCount} amigo(s) ·
               no Hub desde {new Date(profile.created_at).toLocaleDateString('pt-BR')}</p>
             {profile.bio && <p className="sub">{profile.bio}</p>}
+            <div className="link-row">
+              <a className="btn small gold" href={`/u/${profile.nickname}`}>🔗 Página de links de @{profile.nickname}</a>
+            </div>
             {profile.links?.length > 0 && (
               <div className="link-row">
                 {profile.links.map((l) => (
@@ -371,10 +448,11 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                 const fd = new FormData(e.target);
                 const bio = fd.get('bio');
                 const links = Object.fromEntries(LINK_FIELDS_UI.map(([k]) => [k, fd.get(`link_${k}`) || '']));
+                const pageTheme = fd.get('pageTheme');
                 guard(async () => {
-                  const d = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ bio, links }) });
+                  const d = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ bio, links, pageTheme }) });
                   onNotice('Perfil salvo! ✅');
-                  setProfile({ ...profile, bio, links: d.links, linkValues: links });
+                  setProfile({ ...profile, bio, links: d.links, linkValues: links, pageTheme: d.pageTheme });
                   loadSocial(); reloadHub?.();
                 });
               }}>
@@ -386,8 +464,46 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                   <div key={k}><label>{label}</label>
                     <input name={`link_${k}`} defaultValue={profile.linkValues?.[k] || ''} placeholder={ph} /></div>
                 ))}
+                <label>Tema da minha página de links</label>
+                <select name="pageTheme" defaultValue={profile.pageTheme || 'coracao'}>
+                  <option value="coracao">❤️‍🔥 Coração</option>
+                  <option value="agua">🌊 Água</option>
+                  <option value="terra">🌍 Terra</option>
+                  <option value="fogo">☀️ Fogo</option>
+                </select>
                 <button className="btn gold" type="submit">Salvar perfil</button>
               </form>
+            )}
+            {profile.id === me?.id && (
+              <>
+                <h3 className="social-h">🔗 Links da minha página (/u/{profile.nickname})</h3>
+                <p className="sub">Botões grandes com título, do seu jeito — além das redes acima. Compartilhe sua página no WhatsApp e cresça junto.</p>
+                {(profile.customLinks || []).map((l) => (
+                  <div className="item" key={l.id}>
+                    <div className="grow"><b>{l.title}</b><small>{l.url}</small></div>
+                    <button className="btn small ghost" onClick={() => guard(async () => {
+                      await api('/api/links', { method: 'DELETE', body: JSON.stringify({ id: l.id }) });
+                      setProfile({ ...profile, customLinks: profile.customLinks.filter((x) => x.id !== l.id) });
+                    })}>Apagar</button>
+                  </div>
+                ))}
+                <form onSubmit={(e) => {
+                  e.preventDefault();
+                  const fd = new FormData(e.target);
+                  guard(async () => {
+                    const d = await api('/api/links', { method: 'POST', body: JSON.stringify({ title: fd.get('title'), url: fd.get('url') }) });
+                    e.target.reset();
+                    onNotice('Link adicionado à sua página! 🔗');
+                    setProfile({ ...profile, customLinks: [...(profile.customLinks || []), d.link] });
+                  });
+                }}>
+                  <div className="row">
+                    <div><label>Título do botão</label><input name="title" required maxLength="60" placeholder="Ex.: Meu canal" /></div>
+                    <div><label>Endereço</label><input name="url" required placeholder="https://..." /></div>
+                  </div>
+                  <button className="btn gold" type="submit">Adicionar link</button>
+                </form>
+              </>
             )}
             <h3 className="social-h">Ideias de {profile.display_name} ({profile.ideas.length})</h3>
             {profile.ideas.length ? profile.ideas.map((i) => (

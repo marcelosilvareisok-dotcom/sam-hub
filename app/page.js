@@ -96,6 +96,7 @@ export default function Home() {
   const [members, setMembers] = useState([]);
   const [admin, setAdmin] = useState(null); // { stats, logs } do painel do dono
   const [editing, setEditing] = useState(null);
+  const [launch, setLaunch] = useState(null); // 🏆 lançamento do dia
 
   const load = useCallback(async () => {
     // Offline: mostra as caixinhas já vistas (guardadas no celular).
@@ -112,6 +113,8 @@ export default function Home() {
       setNotice('📴 Sem internet: mostrando as caixinhas já salvas no seu celular. Entrar na conta e dados novos precisam de internet.');
     }
     const a = await api('/api/auth').catch(() => ({ user: null, access: { state: 'visitante' }, permissions: null }));
+    const r = await api('/api/ranking').catch(() => ({ launch: null }));
+    setLaunch(r.launch);
     setBoxes(b.boxes); setOwnerLinks(b.ownerLinks || []); setOwnerName(b.ownerName || ''); setMe(a.user); setAccess(a.access); setPermissions(a.permissions);
     if (a.user) {
       const s = await api('/api/suggestions').catch(() => ({ suggestions: [] }));
@@ -196,6 +199,7 @@ export default function Home() {
         {me ? (
           <>
             {me.isAdmin && <a className="btn gold" href="/painel">👑 Painel do dono</a>}
+            <a className="btn ghost" href={`/u/${me.nickname}`}>🔗 Minha página</a>
             <span className="pill">{me.isAdmin ? '👑 ' : ''}@{me.nickname}</span>
             <button className="btn ghost" onClick={async () => { await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'logout' }) }); load(); }}>Sair</button>
           </>
@@ -227,6 +231,19 @@ export default function Home() {
           {notice && <div className="status">{notice}</div>}
           {error && !modal && <div className="status" style={{ color: '#ffb4b4' }}>{error}</div>}
         </header>
+
+        {launch && (
+          <section className="launch">
+            <div className="launch-tag">🏆 Lançamento do dia</div>
+            <h2>{launch.title}</h2>
+            {launch.description && <p>{launch.description}</p>}
+            <div className="launch-meta">
+              <span className="pill pendente">❤️ {launch.votes_today} voto(s) hoje</span>
+              <span className="pill">{launch.kind === 'ideia' ? '💡 ideia' : '🤲 contribuição'} de @{launch.author}</span>
+              <a className="btn small gold" href={launch.kind === 'ideia' ? '#ideias' : '#contribua'}>Ver e votar</a>
+            </div>
+          </section>
+        )}
 
         <div className="grid">
           {boxes.map((box, i) => (

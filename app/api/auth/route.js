@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { query } from '@/lib/db';
 import { createSession, destroySession, currentUser, isAdminNickname, accessState, permissionState } from '@/lib/auth';
+import { TERMS_VERSION } from '@/lib/terms';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
@@ -13,7 +14,7 @@ async function mePayload() {
   const row = rows[0];
   if (!row) return { user: null, access: { state: 'visitante' }, permissions: permissionState(null) };
   return {
-    user: { id: row.id, nickname: row.nickname, displayName: row.display_name, isAdmin: row.is_admin, welcomeSeen: !!row.welcome_seen },
+    user: { id: row.id, nickname: row.nickname, displayName: row.display_name, isAdmin: row.is_admin, welcomeSeen: !!row.welcome_seen, termsAcceptedAt: row.terms_accepted_at || null, termsVersion: row.terms_version || '' },
     access: accessState(row),
     permissions: permissionState(row),
   };
@@ -40,12 +41,14 @@ export async function POST(request) {
     if (password.length < 6) return fail('A senha precisa ter pelo menos 6 caracteres.');
 
     if (data.action === 'register') {
+      const accepted = data.termsAccepted === true || data.termsAccepted === 'on' || data.termsAccepted === 'true';
+      if (!accepted) return fail('Para criar a conta, marque que leu e aceita os Termos de Uso e Privacidade.');
       const displayName = String(data.displayName || '').trim().slice(0, 60) || nickname;
       const hash = await bcrypt.hash(password, 10);
       try {
         const { rows } = await query(
-          'INSERT INTO users (nickname, display_name, password_hash, is_admin) VALUES ($1,$2,$3,$4) RETURNING *',
-          [nickname, displayName, hash, isAdminNickname(nickname)],
+          'INSERT INTO users (nickname, display_name, password_hash, is_admin, terms_accepted_at, terms_version) VALUES ($1,$2,$3,$4,now(),$5) RETURNING *',
+          [nickname, displayName, hash, isAdminNickname(nickname), TERMS_VERSION],
         );
         await logAccess(rows[0].id, 'cadastro');
         await createSession(rows[0]);

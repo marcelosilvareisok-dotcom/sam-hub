@@ -49,7 +49,7 @@ export async function generateMetadata({ params }) {
     if (!data) return { title: 'HUB' };
     const title = `${data.user.display_name} (@${data.user.nickname}) — HUB`;
     const description = data.user.bio
-      || 'Tudo num só lugar, pra todo mundo — 100% grátis.';
+      || 'Tudo num só lugar, pra todo mundo.';
     return {
       title, description,
       openGraph: { title, description, siteName: 'HUB', locale: 'pt_BR', type: 'profile' },
@@ -74,14 +74,14 @@ export default async function LinkPage({ params }) {
   const blocks = {
     projetos: sections.projetos && projects.length > 0 && (
       <div className="link-page-section" key="projetos">
-        <h2>📦 Projetos de {firstName}</h2>
+        <h2>Projetos de {firstName}</h2>
         <div className="link-page-projects">
           {projects.map((proj) => (
             <article className="link-page-project" key={proj.id}>
               <div className="icon">{proj.icon}</div>
               <h3>{proj.title}</h3>
               {proj.description && <p>{proj.description}</p>}
-              {proj.home_status === 'aprovado' && <span className="pill aprovada">na home do HUB ✓</span>}
+              {proj.home_status === 'aprovado' && <span className="pill aprovada">na página inicial do HUB</span>}
               {proj.url && (
                 <a className="btn open" href={proj.url} target="_blank" rel="noreferrer">Abrir projeto →</a>
               )}
@@ -92,7 +92,7 @@ export default async function LinkPage({ params }) {
     ),
     redes: sections.redes && networks.length > 0 && (
       <div className="link-page-section" key="redes">
-        <h2>🌐 Redes de {firstName}</h2>
+        <h2>Redes de {firstName}</h2>
         <div className="link-page-links" style={{ marginTop: 12 }}>
           {networks.map((l) => (
             <a key={l.key} className="link-page-btn" href={l.url} target="_blank" rel="noreferrer">
@@ -104,7 +104,7 @@ export default async function LinkPage({ params }) {
     ),
     links: sections.links && customLinks.length > 0 && (
       <div className="link-page-section" key="links">
-        <h2>🔗 Links</h2>
+        <h2>Links</h2>
         <div className="link-page-links" style={{ marginTop: 12 }}>
           {customLinks.map((l) => (
             <a key={l.id} className="link-page-btn" href={l.url} target="_blank" rel="noreferrer">
@@ -116,10 +116,10 @@ export default async function LinkPage({ params }) {
     ),
     ideias: sections.ideias && ideas.length > 0 && (
       <div className="link-page-section" key="ideias">
-        <h2>💡 Ideias de {firstName}</h2>
+        <h2>Ideias de {firstName}</h2>
         {ideas.map((i) => (
           <div className="item" key={i.id}>
-            <div className="grow"><b>{i.title}</b> <span className="pill">❤️ {i.votes}</span>
+            <div className="grow"><b>{i.title}</b> <span className="pill">{i.votes} voto(s)</span>
               {i.description && <small>{i.description}</small>}</div>
           </div>
         ))}
@@ -127,7 +127,7 @@ export default async function LinkPage({ params }) {
     ),
     contribuicoes: sections.contribuicoes && contributions.length > 0 && (
       <div className="link-page-section" key="contribuicoes">
-        <h2>🤲 Contribuições de {firstName}</h2>
+        <h2>Contribuições de {firstName}</h2>
         {contributions.map((c) => (
           <div className="item" key={c.id}>
             <div className="grow"><b>{c.title}</b>
@@ -145,19 +145,19 @@ export default async function LinkPage({ params }) {
       <div className="link-page-card">
         <div className="link-page-avatar" aria-hidden="true">{initial}</div>
         <h1>{user.display_name}</h1>
-        <p className="link-page-nick">@{user.nickname}{user.is_admin ? ' · 👑 dono do HUB' : ''}</p>
+        <p className="link-page-nick">@{user.nickname}{user.is_admin ? ' · dono do HUB' : ''}</p>
         {user.bio && <p className="link-page-bio">{user.bio}</p>}
 
         {visible.length > 0 ? visible : (
           <p className="sub" style={{ textAlign: 'center', marginTop: 22 }}>
-            Ainda montando esta área. Volte em breve! ✨
+            Ainda montando esta área. Volta daqui a uns dias.
           </p>
         )}
 
         <ShareButton displayName={user.display_name} nickname={user.nickname} />
         <a className="link-page-home" href="/">← Conhecer o HUB: tudo num só lugar, pra todo mundo</a>
       </div>
-      <ShareCorner text={`Conheça a página de ${user.display_name} (@${user.nickname}) no HUB 🙏 Tudo num só lugar, pra todo mundo — 100% grátis: `} />
+      <ShareCorner text={`Olha a página de ${user.display_name} (@${user.nickname}) no HUB, tudo num lugar só: `} />
     </main>
   );
 }

@@ -68,9 +68,14 @@ export async function PATCH(request) {
     const s = await socialUser();
     if (s.error) return fail(s.error, s.status);
     const d = await request.json().catch(() => ({}));
-    const bio = String(d.bio || '').trim().slice(0, 300);
-    const sets = ['bio = $1'];
-    const params = [bio];
+    // Só mexe no que veio no pedido (marcar boas-vindas vistas, por
+    // exemplo, não pode apagar a bio de ninguém).
+    const sets = [];
+    const params = [];
+    if ('bio' in d) {
+      params.push(String(d.bio || '').trim().slice(0, 300));
+      sets.push(`bio = $${params.length}`);
+    }
     if ('email' in d) {
       const cleaned = cleanEmail(d.email);
       if (cleaned.error) return fail(cleaned.error);
@@ -112,16 +117,20 @@ export async function PATCH(request) {
         sets.push(`${f.column} = $${params.length}`);
       }
     }
-    params.push(s.me.id);
     let rows;
-    try {
-      ({ rows } = await query(
-        `UPDATE users SET ${sets.join(', ')} WHERE id = $${params.length} RETURNING *`, params,
-      ));
-    } catch (e) {
-      if (e.code === '23505') return fail('Esse e-mail já está em outra conta. Use outro e-mail ou deixe vazio.');
-      throw e;
+    if (!sets.length) {
+      ({ rows } = await query('SELECT * FROM users WHERE id = $1', [s.me.id]));
+    } else {
+      params.push(s.me.id);
+      try {
+        ({ rows } = await query(
+          `UPDATE users SET ${sets.join(', ')} WHERE id = $${params.length} RETURNING *`, params,
+        ));
+      } catch (e) {
+        if (e.code === '23505') return fail('Esse e-mail já está em outra conta. Use outro e-mail ou deixe vazio.');
+        throw e;
+      }
     }
-    return NextResponse.json({ ok: true, bio, email: rows[0].email || '', phone: rows[0].phone || '', links: linksFromRow(rows[0]), pageTheme: cleanPageTheme(rows[0].page_theme), sections: sectionsFromRow(rows[0]), welcomeSeen: !!rows[0].welcome_seen });
+    return NextResponse.json({ ok: true, bio: rows[0].bio || '', email: rows[0].email || '', phone: rows[0].phone || '', links: linksFromRow(rows[0]), pageTheme: cleanPageTheme(rows[0].page_theme), sections: sectionsFromRow(rows[0]), welcomeSeen: !!rows[0].welcome_seen });
   } catch (e) { return fail(e.message, 500); }
 }

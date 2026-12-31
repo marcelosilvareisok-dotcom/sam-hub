@@ -6,10 +6,10 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 const ELEMENTS = [
-  { label: 'Terra', color: '#7bc47f' },
-  { label: 'Fogo', color: '#ffb347' },
-  { label: 'Ar', color: '#c9b8ff' },
-  { label: 'Água', color: '#6ec3ff' },
+  { label: 'Terra', symbol: '🍃', color: '#7bc47f' },
+  { label: 'Fogo', symbol: '🔥', color: '#ffb347' },
+  { label: 'Ar', symbol: '🌬️', color: '#c9b8ff' },
+  { label: 'Água', symbol: '💧', color: '#6ec3ff' },
 ];
 
 // Prévia ao compartilhar o link (WhatsApp/redes): coração em chamas no
@@ -28,10 +28,10 @@ export default function OpengraphImage() {
             {ELEMENTS.slice(0, 2).map((el) => (
               <div key={el.label} style={{
                 width: 92, height: 92, borderRadius: 999, display: 'flex',
-                alignItems: 'center', justifyContent: 'center', fontSize: 22,
+                alignItems: 'center', justifyContent: 'center', fontSize: 46,
                 color: el.color, border: `3px solid ${el.color}`,
                 background: 'rgba(255,255,255,0.06)',
-              }}>{el.label}</div>
+              }}>{el.symbol}</div>
             ))}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -42,10 +42,10 @@ export default function OpengraphImage() {
             {ELEMENTS.slice(2).map((el) => (
               <div key={el.label} style={{
                 width: 92, height: 92, borderRadius: 999, display: 'flex',
-                alignItems: 'center', justifyContent: 'center', fontSize: 22,
+                alignItems: 'center', justifyContent: 'center', fontSize: 46,
                 color: el.color, border: `3px solid ${el.color}`,
                 background: 'rgba(255,255,255,0.06)',
-              }}>{el.label}</div>
+              }}>{el.symbol}</div>
             ))}
           </div>
         </div>

@@ -7,6 +7,14 @@ import PasswordInput from './password-input';
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
 const SHARE_MESSAGE = 'Conheça o HUB 🙏 Tudo num só lugar, pra todo mundo: comunidade, ideias, amigos e projetos que resolvem problemas reais — 100% grátis. Entra pra ver: ';
+const NAV_ITEMS = [
+  ['caixinhas', '📦 Caixinhas'],
+  ['ideias', '💡 Ideias'],
+  ['cinema', '🎬 Cinema'],
+  ['contribua', '🤲 Contribua'],
+  ['amigos', '👥 Amigos'],
+  ['minha-pagina', '🔗 Minha página'],
+];
 
 async function api(path, options = {}) {
   let res;
@@ -118,6 +126,8 @@ export default function Home() {
   const [memberProjects, setMemberProjects] = useState([]);
   const [welcome, setWelcome] = useState(false); // painel de boas-vindas
   const [howHint, setHowHint] = useState(false); // indicador "comece por aqui" (1ª visita)
+  const [showSuggest, setShowSuggest] = useState(false); // formulário recolhido
+  const [activeSection, setActiveSection] = useState('caixinhas');
 
   const load = useCallback(async () => {
     // Offline: mostra as caixinhas já vistas (guardadas no celular).
@@ -148,6 +158,19 @@ export default function Home() {
   }, []);
 
   useEffect(() => { load().catch((e) => setError(e.message)); }, [load]);
+
+  // Menu principal: destaca a seção que está na tela, sem tirar o foco de ninguém.
+  useEffect(() => {
+    const sections = NAV_ITEMS.map(([id]) => document.getElementById(id)).filter(Boolean);
+    if (!sections.length || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting)
+        .sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top))[0];
+      if (visible) setActiveSection(visible.target.id);
+    }, { rootMargin: '-30% 0px -58% 0px' });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [me?.id]);
 
   // Boas-vindas: aparece na primeira visita/cadastro, some e não volta
   // (preferência no aparelho e, logado, também na conta). Não bloqueia nada.
@@ -222,7 +245,7 @@ export default function Home() {
     const f = new FormData(e.target);
     try {
       await api('/api/suggestions', { method: 'POST', body: JSON.stringify({ title: f.get('title'), description: f.get('description'), url: f.get('url'), category: f.get('category') }) });
-      e.target.reset(); setNotice('Sugestão enviada! Ela entra como caixa depois da aprovação do dono. 🙏');
+      e.target.reset(); setShowSuggest(false); setNotice('Sugestão enviada! Ela entra como caixa depois da aprovação do dono. 🙏');
       await load();
     } catch (err) { setError(err.message); }
   }
@@ -253,31 +276,40 @@ export default function Home() {
 
   return (
     <>
-      <div className="topbar"><div className="topbar-in">
-        <div className="brand"><div className="mark">❤️‍🔥</div>
-          <div><b>HUB</b><small>criado por Marcelo da Silva Reis</small></div>
+      <div className="topbar">
+        <div className="topbar-in">
+          <div className="brand"><div className="mark">❤️‍🔥</div>
+            <div><b>HUB</b><small>criado por Marcelo da Silva Reis</small></div>
+          </div>
+          {howHint && (
+            <span className="how-hint">comece por aqui 👉
+              <button type="button" aria-label="Fechar dica" onClick={dismissHowHint}>✕</button>
+            </span>
+          )}
+          <button className="btn ghost" onClick={openWelcome} aria-label="Como funciona">❓ <span className="hide-mobile">Como funciona</span></button>
+          <button className="btn whats topbar-share" onClick={share}>📲 <span className="hide-mobile">Compartilhar</span></button>
+          {me ? (
+            <>
+              {me.isAdmin && <a className="btn gold" href="/painel">👑 <span className="hide-mobile">Painel do dono</span></a>}
+              <span className="pill topbar-nick">{me.isAdmin ? '👑 ' : ''}@{me.nickname}</span>
+              <button className="btn ghost" onClick={async () => { await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'logout' }) }); load(); }}>Sair</button>
+            </>
+          ) : (
+            <>
+              <button className="btn ghost" onClick={() => { setError(''); setModal('login'); }}>Entrar</button>
+              <button className="btn gold" onClick={() => { setError(''); setModal('register'); }}>Criar conta <span className="hide-mobile">grátis</span></button>
+            </>
+          )}
         </div>
-        {howHint && (
-          <span className="how-hint">comece por aqui 👉
-            <button type="button" aria-label="Fechar dica" onClick={dismissHowHint}>✕</button>
-          </span>
-        )}
-        <button className="btn ghost" onClick={openWelcome}>❓ Como funciona</button>
-        <button className="btn whats" onClick={share}>📲 Compartilhar</button>
-        {me ? (
-          <>
-            {me.isAdmin && <a className="btn gold" href="/painel">👑 Painel do dono</a>}
-            <a className="btn ghost" href={`/u/${me.nickname}`}>🔗 Minha página</a>
-            <span className="pill">{me.isAdmin ? '👑 ' : ''}@{me.nickname}</span>
-            <button className="btn ghost" onClick={async () => { await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'logout' }) }); load(); }}>Sair</button>
-          </>
-        ) : (
-          <>
-            <button className="btn ghost" onClick={() => { setError(''); setModal('login'); }}>Entrar</button>
-            <button className="btn gold" onClick={() => { setError(''); setModal('register'); }}>Criar conta grátis</button>
-          </>
-        )}
-      </div></div>
+        <nav className="main-nav" aria-label="Navegação principal do HUB">
+          <div className="main-nav-in">
+            {NAV_ITEMS.map(([id, label]) => (
+              <a key={id} href={`#${id}`} className={activeSection === id ? 'active' : ''}
+                aria-current={activeSection === id ? 'true' : undefined}>{label}</a>
+            ))}
+          </div>
+        </nav>
+      </div>
 
       <main className="wrap">
         <header className="hero">
@@ -317,19 +349,17 @@ export default function Home() {
           </section>
         )}
 
-        {launch && (
-          <section className="launch">
-            <div className="launch-tag">🏆 Lançamento do dia</div>
-            <h2>{launch.title}</h2>
-            {launch.description && <p>{launch.description}</p>}
-            <div className="launch-meta">
-              <span className="pill pendente">❤️ {launch.votes_today} voto(s) hoje</span>
-              <span className="pill">{launch.kind === 'ideia' ? '💡 ideia' : '🤲 contribuição'} de @{launch.author}</span>
-              <a className="btn small gold" href={launch.kind === 'ideia' ? '#ideias' : '#contribua'}>Ver e votar</a>
+        <section className="home-section" id="caixinhas" aria-labelledby="caixinhas-title">
+          <div className="section-head">
+            <div>
+              <h2 id="caixinhas-title">📦 Caixinhas</h2>
+              <p className="sub">Comece por aqui: cada projeto mora na sua caixinha. Toque em um para abrir — tudo <b>100% grátis</b>.</p>
             </div>
-          </section>
-        )}
-
+            <button className="btn gold section-action" type="button" aria-expanded={showSuggest} aria-controls="sugerir-projeto"
+              onClick={() => { if (!me) { setError(''); setModal('register'); } else setShowSuggest((v) => !v); }}>
+              {showSuggest ? 'Fechar formulário' : '✨ Sugerir projeto'}
+            </button>
+          </div>
         <div className="grid">
           {boxes.map((box, i) => (
             <article className="box" key={box.id} style={{ '--accent': ELEMENT_COLOR[box.element] || 'var(--gold)', animationDelay: `${i * 70}ms` }}>
@@ -352,8 +382,8 @@ export default function Home() {
         </div>
 
         {memberProjects.length > 0 && (
-          <section className="panel" id="projetos-comunidade">
-            <h2>📦 Projetos da comunidade</h2>
+          <div className="subsection" id="projetos-comunidade">
+            <h3>📦 Projetos da comunidade</h3>
             <p className="sub">Projetos criados pelos membros, aprovados pelo dono para aparecer aqui. Crie os seus em <b>Meu perfil → Meus projetos</b>.</p>
             <div className="grid" style={{ marginTop: 8 }}>
               {memberProjects.map((proj) => (
@@ -369,28 +399,12 @@ export default function Home() {
                 </article>
               ))}
             </div>
-          </section>
+          </div>
         )}
 
-        <section className="panel redes-destaque" id="redes">
-          <h2>🌐 Redes sociais</h2>
-          <p className="sub">Siga, fale com a gente e <b>compartilhe o HUB nas suas redes</b> — é assim que a comunidade cresce, de forma orgânica. Cada membro coloca as <b>próprias redes</b> no perfil.</p>
-          {ownerLinks.length > 0 && (
-            <div className="link-row">
-              {ownerLinks.map((l) => (
-                <a key={l.key} className="btn gold" href={l.url} target="_blank" rel="noreferrer">{l.icon} {l.label}{ownerName ? ` de ${ownerName}` : ''}</a>
-              ))}
-            </div>
-          )}
-          <div className="link-row">
-            <button className="btn whats" onClick={share}>📲 Compartilhar no WhatsApp</button>
-            <button className="btn ghost" onClick={() => window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.origin), '_blank')}>👍 Compartilhar no Facebook</button>
-            <button className="btn ghost" onClick={() => window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(SHARE_MESSAGE) + '&url=' + encodeURIComponent(window.location.origin), '_blank')}>𝕏 Compartilhar no X</button>
-          </div>
-        </section>
-
-        <section className="panel">
-          <h2>✨ Sugerir um projeto</h2>
+        {showSuggest && (
+          <div className="collapsible-form" id="sugerir-projeto">
+          <h3>✨ Sugerir um projeto</h3>
           <p className="sub">Sabe criar? Sugira seu projeto para virar uma caixinha aqui dentro. Ele entra como <b>aguardando aprovação</b> e o dono aprova.</p>
           {me && permissions && !permissions.canSuggest ? (
             <div className="status" style={{ margin: 0 }}>{permissions.reason || 'O dono desativou as sugestões para a sua conta. Fale com o Marcelo.'}</div>
@@ -417,15 +431,59 @@ export default function Home() {
               ))}
             </div>
           )}
+        </div>
+        )}
+
         </section>
+
+        {launch && (
+          <section className="launch" id="lancamento-do-dia" aria-label="Lançamento do dia">
+            <div className="launch-tag">🏆 Lançamento do dia</div>
+            <p className="launch-intro">O destaque de hoje da comunidade. Veja, vote e ajude a escolher o que cresce.</p>
+            <h2>{launch.title}</h2>
+            {launch.description && <p>{launch.description}</p>}
+            <div className="launch-meta">
+              <span className="pill pendente">❤️ {launch.votes_today} voto(s) hoje</span>
+              <span className="pill">{launch.kind === 'ideia' ? '💡 ideia' : '🤲 contribuição'} de @{launch.author}</span>
+              <a className="btn small gold" href={launch.kind === 'ideia' ? '#ideias' : '#contribua'}>Ver e votar</a>
+            </div>
+          </section>
+        )}
 
         <Social me={me} permissions={permissions} onNotice={setNotice} onError={setError}
           onOpenRegister={() => { setError(''); setModal('register'); }} reloadHub={load} />
 
+        <section className="panel redes-destaque" id="redes" aria-labelledby="redes-title">
+          <div className="section-head">
+            <div>
+              <h2 id="redes-title">🌐 Redes sociais</h2>
+              <p className="sub">Siga, fale com a gente e <b>compartilhe o HUB</b> para a comunidade crescer. Cada membro coloca as próprias redes no perfil.</p>
+            </div>
+            <button className="btn whats section-action" type="button" onClick={share}>📲 Compartilhar</button>
+          </div>
+          {ownerLinks.length > 0 && (
+            <div className="link-row">
+              {ownerLinks.map((l) => (
+                <a key={l.key} className="btn gold" href={l.url} target="_blank" rel="noreferrer">{l.icon} {l.label}{ownerName ? ` de ${ownerName}` : ''}</a>
+              ))}
+            </div>
+          )}
+          <div className="link-row">
+            <button className="btn whats" onClick={share}>📲 Compartilhar no WhatsApp</button>
+            <button className="btn ghost" onClick={() => window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.origin), '_blank')}>👍 Compartilhar no Facebook</button>
+            <button className="btn ghost" onClick={() => window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(SHARE_MESSAGE) + '&url=' + encodeURIComponent(window.location.origin), '_blank')}>𝕏 Compartilhar no X</button>
+          </div>
+        </section>
+
         {me?.isAdmin && (
-          <section className="panel" id="painel-dono">
-            <h2>👑 Painel do dono</h2>
-            <p className="sub">Gestão completa do HUB num lugar só — só você, com seu login único, vê este painel. O uso para os membros é <b>100% gratuito</b>; aqui você controla quem entra, o que cada um pode usar e quando.</p>
+          <section className="panel" id="painel-dono" aria-labelledby="painel-dono-title">
+            <div className="section-head">
+              <div>
+                <h2 id="painel-dono-title">👑 Painel do dono</h2>
+                <p className="sub">Só você vê esta área: acompanhe acessos, permissões e aprovações. Para os membros, tudo continua <b>100% gratuito</b>.</p>
+              </div>
+              <a className="btn gold section-action" href="/painel">Abrir painel completo →</a>
+            </div>
 
             {admin?.stats && (
               <div className="stats">
@@ -552,6 +610,10 @@ export default function Home() {
         <footer>
           <div className="sig">HUB ❤️‍🔥</div>
           criado por Marcelo da Silva Reis · 🌍 Terra · ☀️ Fogo · ☄️ Ar · 🌊 Água
+          <nav className="footer-nav" aria-label="Atalhos do HUB">
+            {NAV_ITEMS.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+            <a href="#redes">🌐 Redes sociais</a>
+          </nav>
           <div><a className="footer-link" href="/termos">Termos de Uso e Privacidade</a></div>
         </footer>
       </main>

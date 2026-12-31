@@ -134,6 +134,9 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
   const [ideaDescription, setIdeaDescription] = useState('');
   const [contribTitle, setContribTitle] = useState('');
   const [contribDescription, setContribDescription] = useState('');
+  const [showIdeaForm, setShowIdeaForm] = useState(false);
+  const [showCinemaForm, setShowCinemaForm] = useState(false);
+  const [showContribForm, setShowContribForm] = useState(false);
   const [period, setPeriod] = useState('semana');
   const [openComments, setOpenComments] = useState(null); // id da ideia aberta
   const [comments, setComments] = useState({}); // ideaId -> lista
@@ -196,6 +199,7 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
       await api('/api/ideas', { method: 'POST', body: JSON.stringify({ title: ideaTitle, description: ideaDescription }) });
       setIdeaTitle('');
       setIdeaDescription('');
+      setShowIdeaForm(false);
       onNotice('Ideia publicada! A comunidade já pode votar. 💡');
       await loadIdeas();
     });
@@ -272,6 +276,7 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
       e.target.reset();
       setContribTitle('');
       setContribDescription('');
+      setShowContribForm(false);
       onNotice('Contribuição enviada! Ela aparece para todos depois da aprovação do dono. 🙏');
       await loadContributions();
     } catch (err) { onError(err.message); }
@@ -288,6 +293,7 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
         body: JSON.stringify({ title: f.get('title'), description: f.get('description'), url: f.get('url') }),
       });
       e.target.reset();
+      setShowCinemaForm(false);
       onNotice(d.status === 'aprovada'
         ? 'Indicação publicada! 🎬'
         : 'Indicação enviada! Ela aparece para todos depois da aprovação do dono. 🎬');
@@ -297,9 +303,19 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
 
   return (
     <>
-      <section className="panel" id="ideias">
-        <h2>💡 Ideias da comunidade</h2>
-        <p className="sub">Cada um deixa uma ideia e a comunidade vota. Ranking por votos recebidos — a <b>mais votada</b> fica em destaque e pode virar a próxima caixinha do Hub.</p>
+      <section className="panel" id="ideias" aria-labelledby="ideias-title">
+        <div className="section-head">
+          <div>
+            <h2 id="ideias-title">💡 Ideias da comunidade</h2>
+            <p className="sub">Conte um problema ou uma ideia, vote nas favoritas e comente. A <b>mais votada</b> pode virar a próxima caixinha do HUB.</p>
+          </div>
+          {me && canSocial ? (
+            <button className="btn gold section-action" type="button" aria-expanded={showIdeaForm} aria-controls="nova-ideia-form"
+              onClick={() => setShowIdeaForm((v) => !v)}>{showIdeaForm ? 'Fechar formulário' : '💡 Nova ideia'}</button>
+          ) : !me ? (
+            <button className="btn gold section-action" type="button" onClick={onOpenRegister}>Criar conta grátis</button>
+          ) : null}
+        </div>
         <div className="rank-tabs">
           {PERIODS.map(([key, label]) => (
             <button key={key} className={`btn small ${period === key ? 'gold' : 'ghost'}`}
@@ -308,8 +324,8 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
         </div>
         {me && !canSocial ? (
           <div className="status" style={{ margin: 0 }}>{permissions?.reason || 'O dono desativou a parte social para a sua conta. Fale com o Marcelo.'}</div>
-        ) : me ? (
-          <form onSubmit={ideaSubmit}>
+        ) : me && showIdeaForm ? (
+          <form id="nova-ideia-form" className="collapsible-form" onSubmit={ideaSubmit}>
             <div className="row">
               <div><label>Título da ideia</label><input name="title" required maxLength="100" placeholder="Ex.: Caixinha de receitas da família" value={ideaTitle} onChange={(e) => setIdeaTitle(e.target.value)} /></div>
               <div><label>Descrição (opcional)</label><input name="description" maxLength="500" placeholder="Conta em uma frase como seria" value={ideaDescription} onChange={(e) => setIdeaDescription(e.target.value)} /></div>
@@ -323,9 +339,7 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
             />
             <button className="btn gold" type="submit">Publicar ideia</button>
           </form>
-        ) : (
-          <button className="btn gold" onClick={onOpenRegister}>Criar conta grátis para deixar sua ideia</button>
-        )}
+        ) : null}
         <div style={{ marginTop: 10 }}>
           {ideas.length === 0 && <p className="sub">Nenhuma ideia ainda. Seja o primeiro! ✨</p>}
           {ideas.map((idea, i) => (
@@ -396,9 +410,82 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
         </div>
       </section>
 
-      <section className="panel" id="contribua">
-        <h2>🤲 Contribua</h2>
-        <p className="sub">Compartilhe seu <b>código, vídeo ou texto</b> explicando: todo mundo aprende, você ganha visibilidade e o Hub cresce junto. As aprovadas ficam públicas aqui, em ranking por votos.</p>
+      <section className="panel" id="cinema" aria-labelledby="cinema-title">
+        <div className="section-head">
+          <div>
+            <h2 id="cinema-title">🎬 Diversão — Cinema</h2>
+            <p className="sub">Veja onde assistir legalmente, toque em <b>▶️ Assistir</b> e vote nas indicações favoritas. 🍿</p>
+          </div>
+          {me && canSocial ? (
+            <button className="btn gold section-action" type="button" aria-expanded={showCinemaForm} aria-controls="nova-indicacao-cinema"
+              onClick={() => setShowCinemaForm((v) => !v)}>{showCinemaForm ? 'Fechar formulário' : '🎬 Indicar filme/canal'}</button>
+          ) : !me ? (
+            <button className="btn gold section-action" type="button" onClick={onOpenRegister}>Criar conta grátis</button>
+          ) : null}
+        </div>
+        <p className="sub">⚠️ Aqui só entram indicações de onde assistir legalmente; <b>o HUB não hospeda filmes</b> — você assiste na plataforma oficial do link.</p>
+        {me && !canSocial ? (
+          <div className="status" style={{ margin: 0 }}>{permissions?.reason || 'O dono desativou a parte social para a sua conta. Fale com o Marcelo.'}</div>
+        ) : me && showCinemaForm ? (
+          <form id="nova-indicacao-cinema" className="collapsible-form" onSubmit={cinemaSubmit}>
+            <div className="row">
+              <div><label>Nome do filme ou canal</label><input name="title" required maxLength="100" placeholder="Ex.: Canal de filmes de ação" /></div>
+              <div><label>Descrição curta</label><input name="description" maxLength="300" placeholder="Ex.: filmes completos grátis no YouTube" /></div>
+            </div>
+            <label>Link de onde assistir (YouTube, Pluto TV, Tubi, Mercado Play, Netflix, Prime Video, Globoplay, Disney+, Max ou Apple TV)</label>
+            <input name="url" required placeholder="https://youtube.com/@..." />
+            <button className="btn gold" type="submit">Indicar para a comunidade</button>
+          </form>
+        ) : null}
+        <div style={{ marginTop: 10 }}>
+          {cinema.length === 0 && <p className="sub">Nenhuma indicação ainda. Seja o primeiro! 🎬</p>}
+          {cinema.map((c) => (
+            <div className="item idea" key={c.id}>
+              <button
+                className={`btn vote ${c.my_vote ? 'gold' : 'ghost'}`}
+                disabled={!canSocial || c.status !== 'aprovada'}
+                title={c.status !== 'aprovada' ? 'Aguardando aprovação' : canSocial ? (c.my_vote ? 'Tirar meu voto' : 'Votar nessa indicação') : 'Entre para votar'}
+                onClick={() => guard(async () => {
+                  await api('/api/cinema', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'vote' }) });
+                  await loadCinema();
+                })}
+              >
+                <span>❤️</span><b>{c.votes}</b><small>votos</small>
+              </button>
+              <div className="grow">
+                <b>{c.title}</b>
+                {c.status === 'pendente' && <span className="pill pendente">aguardando aprovação</span>}
+                {c.status === 'rejeitada' && <span className="pill rejeitada">não aprovada</span>}
+                <small>{c.description}{c.description ? ' · ' : ''}{c.author ? `indicado por @${c.author}` : 'indicação do dono 👑'}</small>
+                <div className="link-row">
+                  <a className="btn small gold" href={c.url} target="_blank" rel="noreferrer">▶️ Assistir</a>
+                </div>
+              </div>
+              {(me?.isAdmin || me?.id === c.author_id) && (
+                <button className="btn small ghost" onClick={() => guard(async () => {
+                  if (!confirm(`Apagar a indicação “${c.title}”?`)) return;
+                  await api('/api/cinema', { method: 'DELETE', body: JSON.stringify({ id: c.id }) });
+                  await loadCinema(); reloadHub?.();
+                })}>Apagar</button>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel" id="contribua" aria-labelledby="contribua-title">
+        <div className="section-head">
+          <div>
+            <h2 id="contribua-title">🤲 Contribua</h2>
+            <p className="sub">Compartilhe <b>código, vídeo ou texto</b> e ajude a comunidade a aprender. As contribuições aprovadas ficam aqui, em ranking por votos.</p>
+          </div>
+          {me && canSocial ? (
+            <button className="btn gold section-action" type="button" aria-expanded={showContribForm} aria-controls="nova-contribuicao-form"
+              onClick={() => setShowContribForm((v) => !v)}>{showContribForm ? 'Fechar formulário' : '🤲 Nova contribuição'}</button>
+          ) : !me ? (
+            <button className="btn gold section-action" type="button" onClick={onOpenRegister}>Criar conta grátis</button>
+          ) : null}
+        </div>
         <div className="rank-tabs">
           {PERIODS.map(([key, label]) => (
             <button key={key} className={`btn small ${period === key ? 'gold' : 'ghost'}`}
@@ -407,8 +494,8 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
         </div>
         {me && !canSocial ? (
           <div className="status" style={{ margin: 0 }}>{permissions?.reason || 'O dono desativou a parte social para a sua conta. Fale com o Marcelo.'}</div>
-        ) : me ? (
-          <form onSubmit={contributionSubmit}>
+        ) : me && showContribForm ? (
+          <form id="nova-contribuicao-form" className="collapsible-form" onSubmit={contributionSubmit}>
             <label>Título da contribuição</label>
             <input name="title" required maxLength="100" placeholder="Ex.: Como fiz meu primeiro site grátis" value={contribTitle} onChange={(e) => setContribTitle(e.target.value)} />
             <label>Explicação</label>
@@ -426,9 +513,7 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
             <input name="file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,audio/*,application/pdf,.zip,text/plain" />
             <button className="btn gold" type="submit" disabled={contribSending}>{contribSending ? 'Enviando…' : 'Enviar contribuição'}</button>
           </form>
-        ) : (
-          <button className="btn gold" onClick={onOpenRegister}>Criar conta grátis para contribuir</button>
-        )}
+        ) : null}
         <div style={{ marginTop: 10 }}>
           {contributions.length === 0 && <p className="sub">Nenhuma contribuição aprovada ainda. Seja o primeiro! ✨</p>}
           {contributions.map((c) => (
@@ -474,66 +559,23 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
         </div>
       </section>
 
-      <section className="panel" id="cinema">
-        <h2>🎬 Diversão — Cinema</h2>
-        <p className="sub">Indicações da comunidade de <b>onde assistir legalmente</b> — filmes e canais grátis ou nas plataformas oficiais. Vote nas suas favoritas! 🍿</p>
-        <p className="sub">⚠️ Aqui só entram indicações de onde assistir legalmente; <b>o HUB não hospeda filmes</b> — você assiste na plataforma oficial do link.</p>
-        {me && !canSocial ? (
-          <div className="status" style={{ margin: 0 }}>{permissions?.reason || 'O dono desativou a parte social para a sua conta. Fale com o Marcelo.'}</div>
-        ) : me ? (
-          <form onSubmit={cinemaSubmit}>
-            <div className="row">
-              <div><label>Nome do filme ou canal</label><input name="title" required maxLength="100" placeholder="Ex.: Canal de filmes de ação" /></div>
-              <div><label>Descrição curta</label><input name="description" maxLength="300" placeholder="Ex.: filmes completos grátis no YouTube" /></div>
-            </div>
-            <label>Link de onde assistir (YouTube, Pluto TV, Tubi, Mercado Play, Netflix, Prime Video, Globoplay, Disney+, Max ou Apple TV)</label>
-            <input name="url" required placeholder="https://youtube.com/@..." />
-            <button className="btn gold" type="submit">Indicar para a comunidade</button>
-          </form>
-        ) : (
-          <button className="btn gold" onClick={onOpenRegister}>Criar conta grátis para indicar um filme</button>
-        )}
-        <div style={{ marginTop: 10 }}>
-          {cinema.length === 0 && <p className="sub">Nenhuma indicação ainda. Seja o primeiro! 🎬</p>}
-          {cinema.map((c) => (
-            <div className="item idea" key={c.id}>
-              <button
-                className={`btn vote ${c.my_vote ? 'gold' : 'ghost'}`}
-                disabled={!canSocial || c.status !== 'aprovada'}
-                title={c.status !== 'aprovada' ? 'Aguardando aprovação' : canSocial ? (c.my_vote ? 'Tirar meu voto' : 'Votar nessa indicação') : 'Entre para votar'}
-                onClick={() => guard(async () => {
-                  await api('/api/cinema', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'vote' }) });
-                  await loadCinema();
-                })}
-              >
-                <span>❤️</span><b>{c.votes}</b><small>votos</small>
-              </button>
-              <div className="grow">
-                <b>{c.title}</b>
-                {c.status === 'pendente' && <span className="pill pendente">aguardando aprovação</span>}
-                {c.status === 'rejeitada' && <span className="pill rejeitada">não aprovada</span>}
-                <small>{c.description}{c.description ? ' · ' : ''}{c.author ? `indicado por @${c.author}` : 'indicação do dono 👑'}</small>
-                <div className="link-row">
-                  <a className="btn small gold" href={c.url} target="_blank" rel="noreferrer">▶️ Assistir</a>
-                </div>
-              </div>
-              {(me?.isAdmin || me?.id === c.author_id) && (
-                <button className="btn small ghost" onClick={() => guard(async () => {
-                  if (!confirm(`Apagar a indicação “${c.title}”?`)) return;
-                  await api('/api/cinema', { method: 'DELETE', body: JSON.stringify({ id: c.id }) });
-                  await loadCinema(); reloadHub?.();
-                })}>Apagar</button>
-              )}
-            </div>
-          ))}
+      <section className="panel" id="amigos" aria-labelledby="amigos-title">
+        <div className="section-head">
+          <div>
+            <h2 id="amigos-title">👥 Amigos {social?.unreadTotal > 0 && <span className="pill rejeitada">{social.unreadTotal} mensagem(ns) nova(s)</span>}</h2>
+            <p className="sub">Encontre pessoas, adicione amigos e converse aqui dentro — com foto, áudio e arquivo. Tudo grátis.</p>
+          </div>
+          {!me && <button className="btn gold section-action" type="button" onClick={onOpenRegister}>Criar conta grátis</button>}
         </div>
-      </section>
-
-      {me && canSocial && (
-        <section className="panel" id="amigos">
-          <h2>👥 Amigos {social?.unreadTotal > 0 && <span className="pill rejeitada">{social.unreadTotal} mensagem(ns) nova(s)</span>}</h2>
-          <p className="sub">Adicione as pessoas, aceite pedidos e converse aqui dentro — com foto, áudio e arquivo. Tudo grátis.</p>
-
+        {!me ? (
+          <div className="empty-action">
+            <p className="sub">Crie sua conta para ver as pessoas do HUB, enviar pedidos de amizade e conversar.</p>
+            <button className="btn gold" type="button" onClick={onOpenRegister}>Entrar para a comunidade</button>
+          </div>
+        ) : !canSocial ? (
+          <div className="status" style={{ margin: 0 }}>{permissions?.reason || 'O dono desativou a parte social para a sua conta. Fale com o Marcelo.'}</div>
+        ) : (
+          <>
           {social?.pendingReceived?.length > 0 && (
             <>
               <h3 className="social-h">Pedidos para você ({social.pendingReceived.length})</h3>
@@ -580,10 +622,32 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
             </div>
           )) : <p className="sub">Só você por enquanto. Compartilhe o Hub no WhatsApp para a rede crescer! 📲</p>}
 
-          <h3 className="social-h">Meu perfil</h3>
-          <button className="btn small ghost" onClick={() => openProfile(me.id)}>Ver / editar meu perfil</button>
-        </section>
-      )}
+          </>
+        )}
+      </section>
+
+      <section className="panel" id="minha-pagina" aria-labelledby="minha-pagina-title">
+        <div className="section-head">
+          <div>
+            <h2 id="minha-pagina-title">🔗 Minha página</h2>
+            <p className="sub">Sua página pública com <b>redes, links e projetos</b> do seu jeito — pronta para compartilhar no WhatsApp.</p>
+          </div>
+          {me ? (
+            <a className="btn gold section-action" href={`/u/${me.nickname}`}>Ver minha página →</a>
+          ) : (
+            <button className="btn gold section-action" type="button" onClick={onOpenRegister}>Criar minha página grátis</button>
+          )}
+        </div>
+        {me ? (
+          <div className="link-row">
+            <a className="btn ghost" href={`/u/${me.nickname}`}>🔗 /u/{me.nickname}</a>
+            {canSocial && <button className="btn ghost" type="button" onClick={() => openProfile(me.id)}>🎨 Ver / editar meu perfil</button>}
+            {!canSocial && <span className="pill pendente">edição social desativada pelo dono</span>}
+          </div>
+        ) : (
+          <p className="sub">Com a conta criada, você monta sua página em <b>Meu perfil</b>: bio, redes sociais, links grandes, tema e seus projetos.</p>
+        )}
+      </section>
 
       {profile && (
         <div className="modal-bg" onClick={() => setProfile(null)}>

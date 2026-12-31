@@ -52,6 +52,16 @@ os dois. Convite simples, sem promessa exagerada.
   um cartão curto explicando o HUB em **3 passos**, sem bloquear nada.
   Fechou em **Entendi**, some e não volta (fica salvo no aparelho e na
   conta). Dá para reabrir quando quiser no botão **Como funciona** no topo.
+- **Comemoração de conta nova** ❤️‍🔥🎊: quem acabou de criar a conta
+  (apelido/senha ou primeira entrada pelo Google) é recebido na página
+  inicial com um coraçãozinho grande pulsando, confete e fumacinha nas
+  cores dos elementos na tela toda por uns 3 segundos e um cartãozinho
+  “Bem-vindo ao HUB ❤️‍🔥 Que bom que tu chegaste.” com botão para fechar.
+  É **só na primeira vez** — fica marcado no aparelho e na conta
+  (`celebration_seen`; contas antigas já nascem marcadas, sem comemoração
+  atrasada) e não repete a cada login. Não bloqueia o uso (só o cartão
+  recebe clique) e quem usa movimento reduzido vê só o cartão, sem
+  animação.
 - **Entrar grátis para ver**: qualquer pessoa abre o site e vê todas as caixinhas, sem conta.
   Na primeira visita, um indicador discreto **“comece por aqui”** aponta para o
   botão **Como funciona** no topo; ele some ao abrir a explicação, fechar as
@@ -92,7 +102,11 @@ os dois. Convite simples, sem promessa exagerada.
   convida quem quiser ajudar a deixar uma ideia ou contribuição.
 - **O dono** (você) tem um **painel administrativo completo e isolado**
   (botão **Painel do dono** ou endereço `/painel`), com acesso exclusivo
-  pelo seu login único (`ADMIN_NICKNAME`).
+  pelo seu login único (`ADMIN_NICKNAME`). Logo no começo do painel fica
+  **Novos membros ❤️‍🔥**: os cadastros mais recentes com data e hora,
+  selo **novo 🎊** para quem chegou nos últimos 7 dias (com a contagem de
+  novos da semana nos números do painel) e marca de quem entrou pelo
+  Google — pra saber logo que chegou gente.
 - **Quem sabe criar** pode **sugerir um projeto**; ele fica *aguardando
   aprovação* e, quando você aprova, vira uma caixinha.
 - **Rede social** (tudo grátis, para quem tem conta):
@@ -452,7 +466,8 @@ cada um com a sua animação), `app/owner-contact.js` (área “Fala comigo”
 com o contato do Marcelo), `app/support-hub.js` (cantinho “Apoie o HUB”,
 doação voluntária por Mercado Pago/Pix, sem paywall),
 `app/muse-invite.js` (indicação do Marcelo ao Muse: link + código
-`F5QX8D` com botão copiar),
+`F5QX8D` com botão copiar), `app/welcome-celebration.js` (comemoração
+de boas-vindas de conta nova: coração pulsando + confete/fumacinha),
 `app/hub-assistant.js` (caixa “Pergunte ao HUB”), `app/u/[nickname]/` (página pública de links), `app/social.js` (ideias, ranking, comentários, amigos,
 perfil personalizável, meus projetos e conversa), `app/share-corner.js`
 (cantinho de compartilhar), `app/painel/` (rota isolada do dono),

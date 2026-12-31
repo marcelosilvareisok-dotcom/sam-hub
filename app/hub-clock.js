@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 export default function HubClock() {
   const [now, setNow] = useState(null);
   const [start, setStart] = useState(null);
-  const [hidden, setHidden] = useState(false);
+  const [enabled, setEnabled] = useState(true);
   const [pos, setPos] = useState(null); // {x,y} quando arrastado
   const drag = useRef(null);
 
@@ -20,6 +20,7 @@ export default function HubClock() {
     }
     setStart(s);
     try {
+      if (localStorage.getItem('hub-clock-enabled') === '0') setEnabled(false);
       const saved = JSON.parse(localStorage.getItem('hub-clock-pos') || 'null');
       if (saved && typeof saved.x === 'number') setPos(saved);
     } catch {}
@@ -28,7 +29,14 @@ export default function HubClock() {
     return () => clearInterval(t);
   }, []);
 
-  if (!now || hidden) return null;
+  if (!now) return null;
+  if (!enabled) return (
+    <button type="button" aria-label="Ligar o relógio do HUB" title="Ligar o relógio"
+      onClick={() => { setEnabled(true); try { localStorage.setItem('hub-clock-enabled', '1'); } catch {} }}
+      style={{ position: 'fixed', right: 12, top: 76, zIndex: 60, width: 40, height: 40,
+        borderRadius: '50%', border: '1px solid rgba(255,179,71,.45)',
+        background: 'rgba(11,14,23,.88)', color: '#fff3d6', cursor: 'pointer', fontSize: 17 }}>🕐</button>
+  );
 
   const hora = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const mins = start ? Math.floor((now.getTime() - start) / 60000) : 0;
@@ -107,8 +115,8 @@ export default function HubClock() {
       </span>
       <button
         type="button"
-        aria-label="Esconder o relógio"
-        onClick={() => setHidden(true)}
+        aria-label="Desligar o relógio"
+        onClick={() => { setEnabled(false); try { localStorage.setItem('hub-clock-enabled', '0'); } catch {} }}
         style={{
           border: 'none', background: 'transparent', color: 'inherit',
           cursor: 'pointer', fontSize: 14, padding: '2px 4px',

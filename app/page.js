@@ -121,6 +121,8 @@ export default function Home() {
   const [ownerLinks, setOwnerLinks] = useState([]);
   const [ownerName, setOwnerName] = useState('');
   const [me, setMe] = useState(null);
+  const [ownerGate, setOwnerGate] = useState(false);
+  const [clockOn, setClockOn] = useState(true);
   const [access, setAccess] = useState({ state: 'visitante' });
   const [permissions, setPermissions] = useState(null);
   const [modal, setModal] = useState(null); // 'login' | 'register' | 'forgot'
@@ -170,6 +172,14 @@ export default function Home() {
   }, []);
 
   useEffect(() => { load().catch((e) => setError(e.message)); }, [load]);
+  // Dono entrando: primeira coisa é perguntar se quer ir pro Painel.
+  useEffect(() => {
+    if (me?.isAdmin && window.location.pathname !== '/painel'
+        && !sessionStorage.getItem('hub-owner-gate-asked')) {
+      setOwnerGate(true);
+    }
+    try { setClockOn(localStorage.getItem('hub-clock-enabled') !== '0'); } catch {}
+  }, [me]);
 
   // Volta do "Entrar com Google": avisa como foi e limpa o endereço.
   useEffect(() => {
@@ -321,6 +331,22 @@ export default function Home() {
 
   return (
     <>
+      {ownerGate && me?.isAdmin && (
+        <div className="owner-gate" role="dialog" aria-modal="true" aria-labelledby="owner-gate-title">
+          <div className="owner-gate-card">
+            <div style={{ fontSize: 40 }} aria-hidden="true">❤️‍🔥</div>
+            <h2 id="owner-gate-title">Oi, Marcelo! Quer ir pro Painel do dono?</h2>
+            <p className="sub">Lá você vê se chegou alguém novo, a análise do HUB e continua o processo. Só você vê essa parte.</p>
+            <div className="owner-gate-actions">
+              <a className="btn gold" href="/painel"
+                onClick={() => sessionStorage.setItem('hub-owner-gate-asked', '1')}>👑 Ir pro Painel do dono</a>
+              <button className="btn ghost" type="button"
+                onClick={() => { sessionStorage.setItem('hub-owner-gate-asked', '1'); setOwnerGate(false); }}>
+                Ficar no HUB</button>
+            </div>
+          </div>
+        </div>
+      )}
       {celebration && me && (
         <WelcomeCelebration
           name={me.displayName}
@@ -595,6 +621,18 @@ export default function Home() {
               </div>
             )}
 
+
+            <h2 style={{ marginTop: 30 }}>🎛️ Controles do HUB</h2>
+            <div className="item"><div className="grow">
+              <b>🕐 Relógio do HUB</b>
+              <small>Relógio clássico no topo, arrastável, com tempo de visita e lembrete de pausa. Vale neste aparelho.</small>
+            </div>
+              <button className="btn small gold" type="button" onClick={() => {
+                const next = !clockOn; setClockOn(next);
+                try { localStorage.setItem('hub-clock-enabled', next ? '1' : '0'); } catch {}
+                window.location.reload();
+              }}>{clockOn ? 'Desligar relógio' : 'Ligar relógio'}</button>
+            </div>
 
             <h2 style={{ marginTop: 30 }}>💰 Plano de monetização a longo prazo</h2>
             <p className="sub">Só você vê este plano. Filosofia do Marcelo: <b>primeiro sempre entregar valor; por último, o valor será entregue de volta como retorno.</b> Regra de ouro: <b>para a pessoa é sempre grátis</b> — quem paga é quem quer aparecer para ela. Igual TV aberta: primeiro a plateia, depois o patrocinador.</p>

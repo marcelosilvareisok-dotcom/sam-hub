@@ -387,3 +387,11 @@ section.panel .section-head h2{font-size:clamp(25px,4vw,30px)}
 
 .party-close{position:fixed;left:50vw;top:50vh;transform:translate(-50%,-50%);z-index:95;width:52px;height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(11,14,23,.72);color:#fff;font-size:22px;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .party-close:active{transform:translate(-50%,-50%) scale(.94)}
+
+.music-player{margin-top:14px}
+.music-now{margin:0 0 10px}
+.music-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.music-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.music-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+.music-list li.active{background:rgba(255,122,158,.12);border-color:rgba(255,122,158,.4)}
+.music-item{flex:1;text-align:left;background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:8px 4px;min-height:44px;touch-action:manipulation}

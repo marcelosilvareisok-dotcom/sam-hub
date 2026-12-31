@@ -595,6 +595,15 @@ export default function Home() {
               </div>
             )}
 
+
+            <h2 style={{ marginTop: 30 }}>💰 Plano de monetização a longo prazo</h2>
+            <p className="sub">Só você vê este plano. Regra de ouro: <b>para a pessoa é sempre grátis</b> — quem paga é quem quer aparecer para ela. Igual TV aberta: primeiro a plateia, depois o patrocinador.</p>
+            <div className="item"><div className="grow"><b>Fase 1 — Juntar gente (agora)</b><p className="sub">Meta: primeiros 100 membros. Divulgar de graça no WhatsApp, Facebook KuidaPromoções, Instagram e TikTok: “entra, é grátis, toca no coraçãozinho”. Cada pessoa precisa de motivo para voltar (ideias da comunidade, Cinema, músicas) e para chamar outra. Nada de anúncio nem cobrança nesta fase — cobrar cedo espanta todo mundo.</p></div></div>
+            <div className="item"><div className="grow"><b>Fase 2 — Primeiros reais sem cobrar do usuário (100–1.000 membros)</b><p className="sub">Links de afiliado nas promoções (a pessoa compra na loja pelo seu link, preço igual para ela, comissão para você) e botão “apoia o HUB” com Pix voluntário, só para quem quiser ajudar. Meta: pagar os custos do HUB (domínio, serviços) sem sair do seu bolso.</p></div></div>
+            <div className="item"><div className="grow"><b>Fase 3 — Patrocínio local (1.000+ membros ou comunidade ativa)</b><p className="sub">Lojinha e serviço da sua cidade pagam um valor mensal para ter caixinha de destaque no HUB. Para a pessoa continua grátis; para o negócio, é aparecer para a comunidade. Começar com 1 patrocinador conhecido, preço simbólico, e subir conforme a plateia cresce.</p></div></div>
+            <div className="item"><div className="grow"><b>Fase 4 — Anúncio de verdade (muita visita + domínio próprio)</b><p className="sub">Rede de anúncios tipo Google só vale com tráfego grande e domínio próprio. Antes disso rende centavos e polui a casa. Quando chegar a hora, anúncio discreto, sem travar a experiência.</p></div></div>
+            <div className="item"><div className="grow"><b>Regras que não mudam</b><p className="sub">Sem paywall, sem cobrar da pessoa para usar, sem vender dado de ninguém, sem anúncio enganoso. Se um dia existir algo pago, é extra opcional de quem quer apoiar — nunca trava do que já é grátis. Crescer devagar e orgânico, sem comprar anúncio no começo.</p></div></div>
+
             <h2 style={{ marginTop: 30 }}>Novos membros ❤️‍🔥</h2>
             <p className="sub">Quem chegou por último, pra você saber logo que entrou gente nova.</p>
             {admin?.newMembers?.length ? admin.newMembers.map((m) => (

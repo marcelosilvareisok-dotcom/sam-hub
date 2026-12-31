@@ -18,10 +18,16 @@ export async function GET() {
     const logs = await query(`SELECT l.id,l.event,l.created_at,u.nickname,u.display_name
       FROM access_logs l JOIN users u ON u.id = l.user_id
       ORDER BY l.created_at DESC LIMIT 100`);
+    // Quem chegou novo, pra o dono saber logo: os cadastros mais recentes.
+    const newMembers = await query(`SELECT id,nickname,display_name,is_admin,created_at,last_login_at,login_count,
+      (google_sub IS NOT NULL) AS via_google,
+      (created_at >= now() - interval '7 days') AS is_recent
+      FROM users ORDER BY created_at DESC LIMIT 10`);
     const counts = await query(`SELECT
       (SELECT COUNT(*)::int FROM users) AS members,
       (SELECT COUNT(*)::int FROM users WHERE last_login_at IS NULL) AS never_entered,
       (SELECT COUNT(*)::int FROM access_logs WHERE created_at >= now() - interval '7 days') AS logins_7d,
+      (SELECT COUNT(*)::int FROM users WHERE created_at >= now() - interval '7 days') AS new_members_7d,
       (SELECT COUNT(*)::int FROM boxes) AS boxes,
       (SELECT COUNT(*)::int FROM suggestions WHERE status = 'pendente') AS pending,
       (SELECT COUNT(*)::int FROM contributions WHERE status = 'pendente') AS pending_contributions,
@@ -55,6 +61,7 @@ export async function GET() {
       })),
       stats: counts.rows[0],
       members: members.rows.map((r) => ({ ...r, permissions: permissionState(r), neverEntered: !r.last_login_at })),
+      newMembers: newMembers.rows,
       logs: logs.rows,
     });
   } catch (e) { return fail(e.message, 500); }

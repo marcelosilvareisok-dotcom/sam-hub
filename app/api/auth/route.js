@@ -43,7 +43,7 @@ export async function POST(request) {
     if (data.action === 'register') {
       if (!/^[a-z0-9_.-]{3,30}$/.test(nickname)) return fail('Apelido: 3 a 30 letras minúsculas, números, ponto, hífen ou underline.');
       const accepted = data.termsAccepted === true || data.termsAccepted === 'on' || data.termsAccepted === 'true';
-      if (!accepted) return fail('Para criar a conta, marque que leu e aceita os Termos de Uso e Privacidade.');
+      if (!accepted) return fail('Pra criar a conta, marca que leu e aceita os Termos de Uso e Privacidade.');
       // E-mail é opcional: serve só para recuperar a senha, nunca fica público.
       const cleaned = cleanEmail(data.email);
       if (cleaned.error) return fail(cleaned.error);
@@ -73,7 +73,7 @@ export async function POST(request) {
         ? await query('SELECT * FROM users WHERE lower(email) = $1', [identifier])
         : await query('SELECT * FROM users WHERE nickname = $1', [identifier]);
       const user = rows[0];
-      if (!user || !(await bcrypt.compare(password, user.password_hash))) return fail('Apelido/e-mail ou senha incorretos.', 401);
+      if (!user || !(await bcrypt.compare(password, user.password_hash))) return fail('Apelido, e-mail ou senha não conferem. Confere e tenta de novo.', 401);
       let logged = user;
       if (!user.is_admin && isAdminNickname(user.nickname)) {
         const upd = await query('UPDATE users SET is_admin = TRUE WHERE id = $1 RETURNING *', [user.id]);
@@ -83,6 +83,6 @@ export async function POST(request) {
       await createSession(logged);
       return NextResponse.json({ ok: true });
     }
-    return fail('Ação desconhecida.');
-  } catch (e) { return fail(e.message || 'Erro no servidor.', 500); }
+    return fail('Não entendi esse pedido.');
+  } catch (e) { return fail(e.message || 'Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

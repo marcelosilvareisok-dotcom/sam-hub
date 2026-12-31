@@ -5,18 +5,20 @@ import { useEffect, useRef, useState } from 'react';
 // Símbolos dos elementos no começo da página: tocar em cada um solta a
 // animação dele na tela toda por ~2 segundos — terra com pedrinhas e
 // poeira subindo, fogo com chamas e faíscas, ar com vento e folhas
-// girando, água com gotas e ondas. É só diversão, igual ao coraçãozinho:
-// a camada do desenho não recebe clique, então a tela continua livre.
-// Quem usa o aparelho com movimento reduzido não vê a animação.
+// girando, água com gotas, bolhas e ondas, e o coraçãozinho com
+// coraçãozinhos subindo. Cada um com o efeito dele, na tela toda.
+// É só diversão: a camada do desenho não recebe clique, então a tela
+// continua livre. O confete de explosão/fogos fica no coração do topo.
 const ELEMENTS = [
   { key: 'terra', icon: '🌍', label: 'Terra' },
   { key: 'fogo', icon: '☀️', label: 'Fogo' },
   { key: 'ar', icon: '☄️', label: 'Ar' },
   { key: 'agua', icon: '🌊', label: 'Água' },
 ];
-const MAX_PARTICLES = 110;
+const MAX_PARTICLES = 130;
 const rand = (min, max) => min + Math.random() * (max - min);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const randLineWidth = (p) => 2 + Math.abs(Math.sin(p.phase)) * 2.6;
 
 function makeParticles(kind, width, height) {
   const list = [];
@@ -40,13 +42,21 @@ function makeParticles(kind, width, height) {
         alpha: rand(0.12, 0.3), life: rand(1.6, 2.3), spin: 0,
       });
     }
+    for (let i = 0; i < 16; i += 1) {
+      add({
+        shape: 'leaf', x: Math.random() * width, y: height * rand(0.45, 1.05),
+        vx: rand(-55, 55), vy: rand(-190, -80), radius: rand(5, 10),
+        color: pick(['#7bc47f', '#a7d7a9', '#588157']),
+        alpha: rand(0.65, 0.95), life: rand(1.6, 2.3), spin: rand(-6, 6),
+      });
+    }
   } else if (kind === 'fogo') {
     // Chamas subindo rápido e faíscas brilhando.
     for (let i = 0; i < 31; i += 1) {
       add({
         shape: 'flame', x: Math.random() * width, y: height * rand(0.5, 1.08),
         vx: rand(-30, 30), vy: rand(-330, -150), radius: rand(8, 24),
-        color: pick(['#ff6b35', '#ffb347', '#f4845f', '#ffd166']),
+        color: pick(['#ff6b35', '#ffb347', '#f4845f', '#ffd166', '#4dabf7', '#74c0fc']),
         alpha: rand(0.3, 0.62), life: rand(1.2, 2), spin: 0,
       });
     }
@@ -76,28 +86,30 @@ function makeParticles(kind, width, height) {
         alpha: rand(0.08, 0.2), life: rand(1.4, 2.1), spin: 0,
       });
     }
+    for (let i = 0; i < 20; i += 1) {
+      add({
+        shape: 'streak', x: rand(-0.25, 0.55) * width, y: Math.random() * height,
+        vx: rand(380, 680), vy: rand(-35, 35), radius: rand(28, 74),
+        color: pick(['#e6e2ff', '#c9b8ff', '#ffffff']),
+        alpha: rand(0.35, 0.75), life: rand(1.1, 1.9), spin: 0,
+      });
+    }
   } else if (kind === 'coracao') {
-    // Coração dos elementos: confete caindo, fumacinha subindo e faíscas
-    // nas cores dos quatro elementos + rosa do coração, tela toda.
-    const cores = ['#7bc47f', '#ffb347', '#c9b8ff', '#6ec3ff', '#ff7a9e'];
-    for (let i = 0; i < 43; i += 1) {
+    // Coração dos elementos: coraçãozinhos rosa/vermelhos subindo e
+    // pulsando, com faíscas nas cores dos quatro elementos ao redor.
+    for (let i = 0; i < 36; i += 1) {
       add({
-        shape: 'confetti', x: Math.random() * width, y: height * rand(-0.2, 0.45),
-        vx: rand(-70, 70), vy: rand(150, 360), radius: rand(3.5, 7),
-        color: pick(cores), alpha: rand(0.75, 1), life: rand(1.6, 2.4), spin: rand(-9, 9),
+        shape: 'heart', x: Math.random() * width, y: height * rand(0.35, 1.08),
+        vx: rand(-45, 45), vy: rand(-260, -120), radius: rand(7, 16),
+        color: pick(['#ff7a9e', '#ff4d6d', '#ff8fa3', '#ffb3c1', '#ff6b35']),
+        alpha: rand(0.75, 1), life: rand(1.7, 2.5), spin: rand(-1.2, 1.2),
       });
     }
-    for (let i = 0; i < 23; i += 1) {
-      add({
-        shape: 'dust', x: Math.random() * width, y: height * rand(0.35, 1.08),
-        vx: rand(-35, 35), vy: rand(-170, -65), radius: rand(10, 32),
-        color: pick(cores), alpha: rand(0.16, 0.38), life: rand(1.6, 2.4), spin: 0,
-      });
-    }
-    for (let i = 0; i < 23; i += 1) {
+    const cores = ['#7bc47f', '#ffb347', '#c9b8ff', '#6ec3ff'];
+    for (let i = 0; i < 26; i += 1) {
       add({
         shape: 'spark', x: Math.random() * width, y: height * rand(0.15, 1.02),
-        vx: rand(-90, 90), vy: rand(-300, -90), radius: rand(1.5, 3.6),
+        vx: rand(-80, 80), vy: rand(-280, -90), radius: rand(1.5, 3.6),
         color: pick([...cores, '#fff3d6']), alpha: rand(0.75, 1), life: rand(1.2, 2.2), spin: 0,
       });
     }
@@ -117,6 +129,14 @@ function makeParticles(kind, width, height) {
         vx: 0, vy: rand(-14, 6), radius: rand(6, 16),
         color: pick(['#6ec3ff', '#a5ddff']),
         alpha: rand(0.35, 0.7), life: rand(1.5, 2.3), spin: 0,
+      });
+    }
+    for (let i = 0; i < 20; i += 1) {
+      add({
+        shape: 'bubble', x: Math.random() * width, y: height * rand(0.45, 1.08),
+        vx: rand(-25, 25), vy: rand(-190, -80), radius: rand(4, 13),
+        color: pick(['#a5ddff', '#d6f0ff', '#6ec3ff']),
+        alpha: rand(0.45, 0.85), life: rand(1.5, 2.3), spin: 0,
       });
     }
   }
@@ -174,9 +194,12 @@ export default function ElementParty() {
         p.vy += 130 * dt; // pedrinha sobe e perde força
         p.x += (p.vx + Math.sin(p.age * 2.6 + p.phase) * 16) * dt;
         p.y += p.vy * dt;
-      } else if (p.shape === 'confetti') {
-        p.x += (p.vx + Math.sin(p.age * 5 + p.phase) * 75) * dt;
+      } else if (p.shape === 'heart' || p.shape === 'bubble') {
+        p.x += (p.vx + Math.sin(p.age * 3.2 + p.phase) * 55) * dt;
         p.y += p.vy * dt;
+      } else if (p.shape === 'streak') {
+        p.x += p.vx * dt;
+        p.y += (p.vy + Math.sin(p.age * 4 + p.phase) * 45) * dt;
       } else if (p.kind === 'fogo') {
         p.x += (p.vx + Math.sin(p.age * 6 + p.phase) * 42) * dt;
         p.y += p.vy * dt;
@@ -195,11 +218,37 @@ export default function ElementParty() {
       ctx.strokeStyle = p.color;
       ctx.shadowColor = p.color;
 
-      if (p.shape === 'confetti') {
+      if (p.shape === 'heart') {
+        // Coraçãozinho pulsando enquanto sobe.
+        const r = p.radius * (1 + Math.sin(p.age * 7 + p.phase) * 0.16);
         ctx.shadowBlur = 0;
         ctx.translate(p.x, p.y);
-        ctx.rotate(p.phase + p.age * p.spin);
-        ctx.fillRect(-p.radius, -p.radius * 0.45, p.radius * 2, p.radius * 0.9);
+        ctx.rotate(Math.sin(p.age * 2.4 + p.phase) * 0.35 + p.spin * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(0, r * 0.85);
+        ctx.bezierCurveTo(-r * 1.25, r * 0.05, -r * 0.72, -r * 0.95, 0, -r * 0.38);
+        ctx.bezierCurveTo(r * 0.72, -r * 0.95, r * 1.25, r * 0.05, 0, r * 0.85);
+        ctx.fill();
+      } else if (p.shape === 'streak') {
+        // Rajada de vento: linha comprida atravessando a tela.
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = randLineWidth(p);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.quadraticCurveTo(p.x + p.radius * 0.55, p.y - 9, p.x + p.radius, p.y);
+        ctx.stroke();
+      } else if (p.shape === 'bubble') {
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = alpha * 0.75;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(p.x - p.radius * 0.34, p.y - p.radius * 0.34, Math.max(p.radius * 0.2, 1), 0, Math.PI * 2);
+        ctx.fill();
       } else if (p.shape === 'ring') {
         // Ondinha: círculo abrindo e afinando.
         ctx.shadowBlur = 0;
@@ -306,7 +355,7 @@ export default function ElementParty() {
         type="button"
         className={`element-btn${popping === 'coracao' ? ' popping' : ''}`}
         onClick={() => party('coracao')}
-        aria-label="Coração — tocar para celebrar com as cores dos elementos"
+        aria-label="Coração — tocar para soltar coraçãozinhos"
         title="Toca aqui: Coração"
       >
         ❤️‍🔥

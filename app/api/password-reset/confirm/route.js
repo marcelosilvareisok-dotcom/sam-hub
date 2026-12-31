@@ -14,10 +14,10 @@ export async function POST(request) {
     const password = String(data.password || '');
     const confirm = String(data.confirmPassword ?? data.password ?? '');
     if (password.length < 6) return fail('A senha nova precisa ter pelo menos 6 caracteres.');
-    if (password !== confirm) return fail('As duas senhas não são iguais. Confira com o olhinho 👁️ e tente de novo.');
+    if (password !== confirm) return fail('As duas senhas não batem. Confere com o olhinho e tenta de novo.');
 
     const reset = await findResetToken(data.token);
-    if (!reset) return fail('Código/link inválido ou expirado. Peça um novo em "Esqueci minha senha" ou fale com o dono do HUB.');
+    if (!reset) return fail('Esse código não vale mais. Pede um novo em "Esqueci minha senha" ou fala com o dono do HUB.');
 
     const hash = await bcrypt.hash(password, 10);
     const { rows } = await query(
@@ -28,5 +28,5 @@ export async function POST(request) {
     await query('INSERT INTO access_logs (user_id, event) VALUES ($1, $2)', [reset.user_id, 'senha-recuperada']);
     await createSession(rows[0]); // já entra direto, sem precisar digitar de novo
     return NextResponse.json({ ok: true, nickname: rows[0].nickname });
-  } catch (e) { return fail(e.message || 'Erro no servidor.', 500); }
+  } catch (e) { return fail(e.message || 'Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

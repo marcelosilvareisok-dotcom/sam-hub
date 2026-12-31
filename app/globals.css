@@ -34,7 +34,19 @@ button.heart-mark.partying{animation:heart-pop .48s ease both}
 .btn.ghost{background:transparent}
 .btn.small{padding:6px 11px;font-size:13px}
 .hero{text-align:center;padding:64px 8px 36px}
-.hero .elements{font-size:19px;letter-spacing:9px;margin-bottom:18px;opacity:.85}
+.hero .elements{font-size:19px;letter-spacing:9px;margin-bottom:18px;opacity:.95;
+  display:flex;justify-content:center;align-items:center;gap:2px}
+.element-btn{background:none;border:none;padding:6px 7px;margin:0;font:inherit;font-size:21px;
+  line-height:1;cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent;transition:transform .18s}
+.element-btn:hover{transform:scale(1.18)}
+.element-btn:focus-visible{outline:2px solid rgba(232,196,118,.8);outline-offset:2px}
+.element-btn.popping{animation:element-pop .48s ease both}
+.element-party-canvas{position:fixed;inset:0;z-index:90;pointer-events:none}
+@keyframes element-pop{0%{transform:scale(1)}35%{transform:scale(1.35) rotate(-6deg)}65%{transform:scale(.92) rotate(5deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.element-btn,.element-btn.popping{animation:none;transition:none}.element-party-canvas{display:none}}
+.owner-contact{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.owner-contact h3{font-family:Georgia,'Times New Roman',serif;font-size:22px;margin:0 0 6px}
+.owner-contact .sub{margin-bottom:4px}
 .hero h1{font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:clamp(38px,7vw,62px);line-height:1.08;margin:0}
 .hero h1 .grad{color:var(--gold)}
 .hero p{color:var(--muted);font-size:clamp(16px,2.6vw,19px);max-width:640px;margin:18px auto 0;line-height:1.65}

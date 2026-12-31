@@ -5,6 +5,8 @@ import HubAssistant from './hub-assistant';
 import ShareCorner from './share-corner';
 import PasswordInput from './password-input';
 import HeartParty from './heart-party';
+import ElementParty from './element-party';
+import OwnerContact from './owner-contact';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
@@ -315,7 +317,7 @@ export default function Home() {
 
       <main className="wrap">
         <header className="hero">
-          <div className="elements">🌍 ☀️ ☄️ 🌊 ❤️‍🔥</div>
+          <ElementParty />
           <h1>Tudo num só lugar,<br /><span className="grad">pra todo mundo.</span></h1>
           <p>Um lugar pra guardar projetos, trocar ideia e ajudar quem chega. Olha à vontade — se quiser participar, cria tua conta. Não custa nada.</p>
           <div className="cta">
@@ -477,6 +479,7 @@ export default function Home() {
             <button className="btn ghost" onClick={() => window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.origin), '_blank')}>Compartilhar no Facebook</button>
             <button className="btn ghost" onClick={() => window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(SHARE_MESSAGE) + '&url=' + encodeURIComponent(window.location.origin), '_blank')}>𝕏 Compartilhar no X</button>
           </div>
+          <OwnerContact />
         </section>
 
         {me?.isAdmin && (

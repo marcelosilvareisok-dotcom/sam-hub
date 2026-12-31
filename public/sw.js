@@ -3,7 +3,7 @@
    no que já carregou mesmo sem internet.
    NÃO guarda dados privados (login, painel, membros, sugestões):
    isso sempre vem da rede e precisa de internet. */
-const VERSION = 'sam-hub-v15';
+const VERSION = 'sam-hub-v16';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const DATA_CACHE = `${VERSION}-data`;
@@ -11,6 +11,7 @@ const DATA_CACHE = `${VERSION}-data`;
 const PRECACHE = [
   '/',
   '/termos',
+  '/por-dentro',
   '/offline.html',
   '/manifest.webmanifest',
   '/icons/icon-192.png',

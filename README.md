@@ -14,7 +14,14 @@ a seção, a caixinha ou uma ação (votar, olhinho da senha, arquivo). Visual
 chapado e com respiro: fundo escuro simples, cores dos elementos com
 moderação, sem brilho nem gradiente genérico. A IA aparece só como ajuda —
 “Pergunte ao HUB” e “Melhorar o texto com IA” — descrita de forma simples,
-sem selo de “feito com IA” na vitrine.
+sem selo de “feito com IA” na vitrine. O coraçãozinho ❤️‍🔥 da marca, no
+canto superior esquerdo, fica brilhando e pulsando de leve o tempo todo,
+pra chamar a curiosidade de clicar. Ao tocar, ele pulsa e solta uma
+fumacinha colorida tipo balada, nas cores dos elementos, que toma a
+tela toda por uns 2 segundos — só diversão, sem travar nem bloquear a
+tela (a camada da animação não recebe clique). Quem usa o aparelho com
+movimento reduzido (`prefers-reduced-motion`) não vê o brilho nem a
+animação.
 
 ## Como funciona para quem visita
 
@@ -378,6 +385,8 @@ npm run dev                  # http://localhost:3000
 ```
 
 Estrutura: `app/page.js` (telas + painel + lançamento do dia),
+`app/heart-party.js` (coraçãozinho clicável da marca, fumacinha nas cores
+dos elementos),
 `app/hub-assistant.js` (caixa “Pergunte ao HUB”), `app/u/[nickname]/` (página pública de links), `app/social.js` (ideias, ranking, comentários, amigos,
 perfil personalizável, meus projetos e conversa), `app/share-corner.js`
 (cantinho de compartilhar), `app/painel/` (rota isolada do dono),

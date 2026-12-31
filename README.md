@@ -5,6 +5,17 @@ O **site mestre** dos projetos do Marcelo: cada projeto entra como uma
 fica solto nem se perde — tudo mora aqui dentro, com aparência elegante e as
 cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 água, ❤️‍🔥 coração).
 
+## Apresentação e tom de voz
+
+O HUB tem que parecer feito por gente, não por robô: texto simples e direto,
+na voz do Marcelo, sem frase de propaganda e sem repetir “100% grátis” em
+toda seção (o uso continua grátis em tudo). Emoji só onde ajuda a reconhecer
+a seção, a caixinha ou uma ação (votar, olhinho da senha, arquivo). Visual
+chapado e com respiro: fundo escuro simples, cores dos elementos com
+moderação, sem brilho nem gradiente genérico. A IA aparece só como ajuda —
+“Pergunte ao HUB” e “Melhorar o texto com IA” — descrita de forma simples,
+sem selo de “feito com IA” na vitrine.
+
 ## Como funciona para quem visita
 
 - **100% gratuito**: o uso pelo usuário final é gratuito em **todas** as
@@ -13,17 +24,16 @@ cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 águ
 - **Painel de boas-vindas**: na primeira visita (ou ao criar a conta) aparece
   um cartão curto explicando o HUB em **3 passos**, sem bloquear nada.
   Fechou em **Entendi**, some e não volta (fica salvo no aparelho e na
-  conta). Dá para reabrir quando quiser no botão **❓ Como funciona** no topo.
+  conta). Dá para reabrir quando quiser no botão **Como funciona** no topo.
 - **Entrar grátis para ver**: qualquer pessoa abre o site e vê todas as caixinhas, sem conta.
-  Na primeira visita, um indicador discreto **“comece por aqui 👉”** aponta para o
-  botão **❓ Como funciona** no topo; ele some ao abrir a explicação, fechar as
+  Na primeira visita, um indicador discreto **“comece por aqui”** aponta para o
+  botão **Como funciona** no topo; ele some ao abrir a explicação, fechar as
   boas-vindas ou tocar no ✕ dele — sem atrapalhar a experiência.
 - **Organização intuitiva da página inicial**: menu principal **fixo no topo**
-  (rola junto no celular, com a seção atual destacada) — **📦 Caixinhas,
-  💡 Ideias, 🎬 Cinema, 🤲 Contribua, 👥 Amigos e 🔗 Minha página** — cada
+  (rola junto no celular, com a seção atual destacada) — **Caixinhas, Ideias, Cinema, Contribua, Amigos e Minha página** — cada
   item rola suavemente até a sua seção. A ordem para quem chega é:
-  **✨ Pergunte ao HUB** → boas-vindas curtas → **caixinhas** (com projetos da comunidade e o botão
-  **✨ Sugerir projeto**) → **🏆 Lançamento do dia** → **ideias** →
+  **Pergunte ao HUB** → boas-vindas curtas → **caixinhas** (com projetos da comunidade e o botão
+  **Sugerir um projeto**) → **Destaque de hoje** → **ideias** →
   **cinema** → **contribua** → **amigos/conversa** → **minha página** →
   **redes sociais/compartilhar** → rodapé com atalhos e Termos. Cada seção
   tem título claro, uma frase dizendo o que fazer ali e a ação principal em
@@ -45,7 +55,7 @@ cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 águ
   conta** (data + versão dos termos, em `lib/terms.js`). É um documento simples
   de projeto em evolução — não substitui advogado.
 - **O dono** (você) tem um **painel administrativo completo e isolado**
-  (botão **👑 Painel do dono** ou endereço `/painel`), com acesso exclusivo
+  (botão **Painel do dono** ou endereço `/painel`), com acesso exclusivo
   pelo seu login único (`ADMIN_NICKNAME`).
 - **Quem sabe criar** pode **sugerir um projeto**; ele fica *aguardando
   aprovação* e, quando você aprova, vira uma caixinha.
@@ -75,7 +85,7 @@ cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 águ
   - 🏆 **Ranking do dia/semana**: ideias e contribuições ordenadas pelos
     votos recebidos **hoje**, **nesta semana** ou no **total**, com selo de
     posição (**1º, 2º, 3º** em destaque) e contador de votos em evidência.
-    A mais votada **hoje** vira o **🏆 Lançamento do dia** em destaque na
+    A mais votada **hoje** vira o **Destaque de hoje** em destaque na
     página inicial. Ideias têm **comentários curtos** da comunidade
     (até 280 caracteres; apaga quem comentou ou o dono).
   - 🎨 **Cada um personaliza sua área**: em **Meu perfil**, além de bio,
@@ -106,7 +116,7 @@ cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 águ
   um **cantinho discreto de compartilhar** fixo no canto da tela (WhatsApp,
   Facebook, X e copiar link), na home e na página de cada pessoa — sem
   poluir a tela, para a rede crescer de forma orgânica no início.
-- ✨ **Pergunte ao HUB** (assistente de ajuda): caixa visível logo no começo
+- **Pergunte ao HUB** (assistente de ajuda): caixa visível logo no começo
   da página inicial — a pessoa escreve o que procura ou o problema
   (“quero assistir filme grátis”, “não sei minha senha”, “quero divulgar meu
   projeto”) e recebe resposta curta em pt-BR, passos simples quando é
@@ -233,8 +243,8 @@ no banco).
 
 ## Etapa 4.1 — Ligar a IA gratuita (opcional, 5 minutos)
 
-O assistente **“✨ Pergunte ao HUB”** e o botão **“✨ Melhorar minha ideia
-com IA”** usam a **cota grátis** de uma
+O assistente **“Pergunte ao HUB”** e o botão **“Melhorar o texto com IA”**
+usam a **cota grátis** de uma
 empresa de IA. Você não paga nada para começar; **pagar só um dia, se o HUB
 crescer muito** e a cota grátis não der conta — e aí você decide com calma.
 Escolha **uma** das duas opções:
@@ -334,7 +344,7 @@ endereço, algo como `sam-hub.vercel.app`. Esse é o link para compartilhar! �
 
 1. Abra o site → **Criar conta grátis** com o apelido exato do `ADMIN_NICKNAME`
    (ex.: `marcelo`) e uma senha nova só do Hub.
-2. Você entra como **dono** 👑: aparece o botão **Painel do dono** (ou abra
+2. Você entra como **dono**: aparece o botão **Painel do dono** (ou abra
    `/painel`) para ver acessos, controlar permissões, gerenciar membros,
    caixinhas e sugestões.
 3. Compartilhe pelo botão do WhatsApp e cole no grupo.
@@ -345,7 +355,7 @@ endereço, algo como `sam-hub.vercel.app`. Esse é o link para compartilhar! �
 **Esqueci a senha?** Em **Entrar → Esqueci minha senha**, com apelido ou
 e-mail: se a conta tiver e-mail e o envio estiver ligado (Etapa 4.2), chega
 um link de uso único válido por 30 minutos. Sem e-mail, o dono gera um
-código no Painel do dono (🔑, vale 24h). Telefone é só contato — sem código
+código no Painel do dono (vale 24h). Telefone é só contato — sem código
 por SMS. Guarde sua senha de dono no cofre seguro e cadastre um e-mail de
 recuperação na sua conta.
 **Como adiciono um projeto novo?** Painel do dono → Caixinhas → preencher. Ou

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { socialUser, LINK_FIELDS, cleanHttpUrl, linksFromRow, cleanPageTheme, sectionsFromRow, cleanPageOrder } from '@/lib/social';
+import { cleanEmail, cleanPhone } from '@/lib/recovery';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
@@ -52,6 +53,9 @@ export async function GET(request) {
         linkValues: Object.fromEntries(LINK_FIELDS.map((f) => [f.key, u[f.column] || ''])),
         ideas: ideas.rows, friendsCount: friends.rows[0].n,
         sections: sectionsFromRow(u), welcomeSeen: !!u.welcome_seen,
+        // E-mail de recuperação: só a própria pessoa vê, nunca público.
+        email: id === s.me.id ? (u.email || '') : undefined,
+        phone: id === s.me.id ? (u.phone || '') : undefined,
         projects: projects.rows, contributions: contributions.rows,
       },
     });
@@ -67,6 +71,18 @@ export async function PATCH(request) {
     const bio = String(d.bio || '').trim().slice(0, 300);
     const sets = ['bio = $1'];
     const params = [bio];
+    if ('email' in d) {
+      const cleaned = cleanEmail(d.email);
+      if (cleaned.error) return fail(cleaned.error);
+      params.push(cleaned.email);
+      sets.push(`email = $${params.length}`);
+    }
+    if ('phone' in d) {
+      const cleaned = cleanPhone(d.phone);
+      if (cleaned.error) return fail(cleaned.error);
+      params.push(cleaned.phone);
+      sets.push(`phone = $${params.length}`);
+    }
     if ('welcomeSeen' in d) {
       params.push(!!d.welcomeSeen);
       sets.push(`welcome_seen = $${params.length}`);
@@ -97,9 +113,15 @@ export async function PATCH(request) {
       }
     }
     params.push(s.me.id);
-    const { rows } = await query(
-      `UPDATE users SET ${sets.join(', ')} WHERE id = $${params.length} RETURNING *`, params,
-    );
-    return NextResponse.json({ ok: true, bio, links: linksFromRow(rows[0]), pageTheme: cleanPageTheme(rows[0].page_theme), sections: sectionsFromRow(rows[0]), welcomeSeen: !!rows[0].welcome_seen });
+    let rows;
+    try {
+      ({ rows } = await query(
+        `UPDATE users SET ${sets.join(', ')} WHERE id = $${params.length} RETURNING *`, params,
+      ));
+    } catch (e) {
+      if (e.code === '23505') return fail('Esse e-mail já está em outra conta. Use outro e-mail ou deixe vazio.');
+      throw e;
+    }
+    return NextResponse.json({ ok: true, bio, email: rows[0].email || '', phone: rows[0].phone || '', links: linksFromRow(rows[0]), pageTheme: cleanPageTheme(rows[0].page_theme), sections: sectionsFromRow(rows[0]), welcomeSeen: !!rows[0].welcome_seen });
   } catch (e) { return fail(e.message, 500); }
 }

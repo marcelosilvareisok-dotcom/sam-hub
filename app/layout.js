@@ -2,6 +2,7 @@ import './globals.css';
 import Pwa from './pwa';
 import HubClock from './hub-clock';
 import VoiceAssistant from './voice-assistant';
+import HubBackground from './hub-background';
 import HubGuide from './hub-guide';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://hubcriadopormarcelo.vercel.app';
@@ -45,7 +46,7 @@ export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#
 export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR">
-      <body>{children}<Pwa /><HubClock /><VoiceAssistant /><HubGuide /></body>
+      <body>{children}<Pwa /><HubClock /><VoiceAssistant /><HubBackground /><HubGuide /></body>
     </html>
   );
 }

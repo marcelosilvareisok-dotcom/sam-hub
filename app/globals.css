@@ -437,3 +437,15 @@ input,select,textarea{font-size:16px} /* evita zoom automático no celular */
 .owner-gate-card h2{margin:0 0 8px}
 .owner-gate-actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
 .owner-gate-actions .btn{width:100%;justify-content:center;text-align:center}
+
+/* Painel exclusivo do dono */
+.owner-hero{padding:34px 18px 8px}
+.owner-hero-in{max-width:1240px;margin:0 auto;padding:30px 24px;border-radius:24px;
+  background:radial-gradient(circle at 12% 0%,rgba(255,179,71,.35),transparent 46%),radial-gradient(circle at 88% 0%,rgba(255,77,126,.32),transparent 46%),linear-gradient(135deg,#1a1430,#12172a);
+  border:1px solid rgba(255,179,71,.55);box-shadow:0 24px 60px rgba(0,0,0,.45);text-align:center}
+.owner-badge{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(255,179,71,.16);
+  border:1px solid rgba(255,179,71,.6);color:#ffd98a;font-size:12px;letter-spacing:2px;font-weight:700}
+.owner-hero h1{margin:14px 0 6px;font-size:clamp(30px,6vw,48px)}
+.owner-hero p{color:var(--muted);max-width:620px;margin:0 auto;line-height:1.6}
+.owner-hero-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+@media(max-width:760px){.owner-hero{padding:20px 12px 4px}.owner-hero-links{flex-direction:column}.owner-hero-links .btn{width:100%;justify-content:center}}

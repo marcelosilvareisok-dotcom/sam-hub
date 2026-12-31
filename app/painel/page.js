@@ -21,5 +21,20 @@ export default async function PainelPage() {
       </main>
     );
   }
-  return <Home />;
+  return (
+    <>
+      <section className="owner-hero" aria-label="Painel exclusivo do dono">
+        <div className="owner-hero-in">
+          <span className="owner-badge">👑 ÁREA EXCLUSIVA DO DONO</span>
+          <h1>Painel do Marcelo</h1>
+          <p>Quem chegou, como o HUB está crescendo e o que espera tua decisão — tudo num lugar só, só pra você. ❤️‍🔥</p>
+          <div className="owner-hero-links">
+            <a className="btn gold" href="#painel-dono">Ver análise e aprovações</a>
+            <a className="btn ghost" href="/">Voltar ao HUB</a>
+          </div>
+        </div>
+      </section>
+      <Home />
+    </>
+  );
 }

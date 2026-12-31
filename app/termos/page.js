@@ -41,7 +41,8 @@ export default function Termos() {
           <h3>3. Sua conta, sua responsabilidade</h3>
           <p>
             Para participar (deixar ideias, votar, fazer amigos, conversar, contribuir e montar
-            sua página), você cria uma conta com apelido e senha — sem precisar de e-mail.
+            sua página), você cria uma conta com apelido e senha. O e-mail é
+            <b> opcional</b> e serve só para recuperar a senha se você esquecer.
             Guarde sua senha só para você: <b>você é responsável pelo que for publicado
             usando a sua conta</b> (ideias, comentários, projetos, links, mensagens e arquivos).
           </p>
@@ -72,6 +73,9 @@ export default function Termos() {
           <p>O HUB guarda só o necessário para funcionar:</p>
           <ul>
             <li><b>Apelido e nome</b> — para identificar você na comunidade e na sua página;</li>
+            <li><b>E-mail de recuperação (opcional) e telefone de contato (opcional)</b> —
+              ficam privados, nunca aparecem na sua página. O e-mail serve só para
+              recuperar a senha; o telefone é só contato, <b>não enviamos código por SMS</b>;</li>
             <li><b>Bio, redes, links e projetos</b> que você coloca — para montar sua página do seu jeito;</li>
             <li><b>Ideias, votos, comentários e contribuições</b> — para a comunidade ver, votar e crescer junto;</li>
             <li><b>Amizades e mensagens</b> — para você conversar com seus amigos aqui dentro;</li>
@@ -89,6 +93,14 @@ export default function Termos() {
             Sua senha <b>nunca fica guardada em texto puro</b>: ela é guardada com
             criptografia (hash), de um jeito que nem o dono consegue ler. Mesmo assim,
             use uma senha só sua e não compartilhe com ninguém.
+          </p>
+          <p>
+            Esqueceu a senha? Em <b>Entrar → Esqueci minha senha</b>, informe seu apelido
+            ou e-mail: se a conta tiver e-mail cadastrado, enviamos um link/código de
+            recuperação de <b>uso único, válido por pouco tempo</b> (guardado só com
+            criptografia, igual à senha). Sem e-mail cadastrado, fale com o dono do HUB,
+            que pode gerar um código de recuperação para você. Nunca passe sua senha
+            nem seu código para outra pessoa.
           </p>
 
           <h3>8. Ajuda da IA, com limite grátis</h3>

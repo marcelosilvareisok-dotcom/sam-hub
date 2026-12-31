@@ -16,7 +16,7 @@ export async function GET(request) {
       'SELECT * FROM users WHERE id = $1',
       [id],
     );
-    if (!rows[0]) return fail('Pessoa não encontrada.', 404);
+    if (!rows[0]) return fail('Não achei essa pessoa.', 404);
     const ideas = await query(
       `SELECT i.id, i.title, i.description, i.box_id, i.created_at,
               COUNT(v.user_id)::int AS votes

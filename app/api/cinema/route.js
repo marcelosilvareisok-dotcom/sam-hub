@@ -47,7 +47,7 @@ export async function POST(request) {
     const d = await request.json().catch(() => ({}));
     const title = String(d.title || '').trim().slice(0, 100);
     const description = String(d.description || '').trim().slice(0, 300);
-    if (!title) return fail('Dê um título para a indicação (nome do filme ou do canal).');
+    if (!title) return fail('Falta o nome do filme ou do canal.');
     const link = cleanCinemaUrl(d.url);
     if (link.error) return fail(link.error);
     const status = s.me.isAdmin ? 'aprovada' : 'pendente';
@@ -67,13 +67,13 @@ export async function PATCH(request) {
     const s = await socialUser();
     if (s.error) return fail(s.error, s.status);
     const d = await request.json().catch(() => ({}));
-    if (!d.id) return fail('Informe a indicação.');
+    if (!d.id) return fail('Falta dizer qual indicação.');
     const { rows } = await query('SELECT * FROM cinema_picks WHERE id = $1', [d.id]);
     const c = rows[0];
-    if (!c) return fail('Indicação não encontrada.', 404);
+    if (!c) return fail('Não achei essa indicação.', 404);
 
     if (d.action === 'vote') {
-      if (c.status !== 'aprovada') return fail('Só dá para votar em indicação aprovada.');
+      if (c.status !== 'aprovada') return fail('Só dá pra votar depois que a indicação for aprovada.');
       const del = await query(
         'DELETE FROM cinema_votes WHERE cinema_id = $1 AND user_id = $2 RETURNING cinema_id',
         [c.id, s.me.id],
@@ -89,7 +89,7 @@ export async function PATCH(request) {
       await query('UPDATE cinema_picks SET status = $1 WHERE id = $2', [status, c.id]);
       return NextResponse.json({ ok: true, status });
     }
-    return fail('Ação desconhecida.');
+    return fail('Não entendi esse pedido.');
   } catch (e) { return fail(e.message, 500); }
 }
 
@@ -99,10 +99,10 @@ export async function DELETE(request) {
     const s = await socialUser();
     if (s.error) return fail(s.error, s.status);
     const d = await request.json().catch(() => ({}));
-    if (!d.id) return fail('Informe a indicação.');
+    if (!d.id) return fail('Falta dizer qual indicação.');
     const { rows } = await query('SELECT * FROM cinema_picks WHERE id = $1', [d.id]);
     const c = rows[0];
-    if (!c) return fail('Indicação não encontrada.', 404);
+    if (!c) return fail('Não achei essa indicação.', 404);
     if (!s.me.isAdmin && c.author_id !== s.me.id) {
       return fail('Só o dono ou quem indicou pode apagar.', 403);
     }

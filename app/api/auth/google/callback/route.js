@@ -59,8 +59,8 @@ export async function GET(request) {
         if (isAdminNickname(nickname)) continue;
         try {
           const ins = await query(
-            `INSERT INTO users (nickname, display_name, password_hash, is_admin, email, google_sub, terms_accepted_at, terms_version)
-             VALUES ($1,$2,$3,FALSE,$4,$5,now(),$6) RETURNING *`,
+            `INSERT INTO users (nickname, display_name, password_hash, is_admin, email, google_sub, terms_accepted_at, terms_version, celebration_seen)
+             VALUES ($1,$2,$3,FALSE,$4,$5,now(),$6,FALSE) RETURNING *`,
             [nickname, profile.name || nickname, hash, profile.email, profile.sub, TERMS_VERSION],
           );
           user = ins.rows[0];
@@ -85,7 +85,9 @@ export async function GET(request) {
     await query('INSERT INTO access_logs (user_id, event) VALUES ($1, $2)', [user.id, event]);
     await query('UPDATE users SET last_login_at = now(), login_count = login_count + 1 WHERE id = $1', [user.id]);
     await createSession(user);
-    return back('ok');
+    // Conta nova pelo Google: a home mostra a comemoração de boas-vindas
+    // (a marca na conta garante que é só na primeira vez).
+    return back(event === 'cadastro-google' ? 'novo' : 'ok');
   } catch {
     return back('erro');
   }

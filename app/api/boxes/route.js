@@ -57,7 +57,7 @@ export async function POST(request) {
     const me = await currentUser();
     if (!me?.isAdmin) return fail('Só o dono pode adicionar caixas.', 403);
     const b = cleanBox(await request.json().catch(() => ({})));
-    if (!b) return fail('Informe o título da caixa.');
+    if (!b) return fail('Falta o título da caixa.');
     const { rows } = await query(
       'INSERT INTO boxes (icon,title,description,category,url,badge,element,sort_order) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *',
       [b.icon, b.title, b.description, b.category, b.url, b.badge, b.element, b.sortOrder],
@@ -72,12 +72,12 @@ export async function PATCH(request) {
     if (!me?.isAdmin) return fail('Só o dono pode editar caixas.', 403);
     const d = await request.json().catch(() => ({}));
     const b = cleanBox(d);
-    if (!d.id || !b) return fail('Informe a caixa e o título.');
+    if (!d.id || !b) return fail('Falta dizer qual caixa e o título.');
     const { rows } = await query(
       'UPDATE boxes SET icon=$1,title=$2,description=$3,category=$4,url=$5,badge=$6,element=$7,sort_order=$8 WHERE id=$9 RETURNING *',
       [b.icon, b.title, b.description, b.category, b.url, b.badge, b.element, b.sortOrder, d.id],
     );
-    if (!rows[0]) return fail('Caixa não encontrada.', 404);
+    if (!rows[0]) return fail('Não achei essa caixa.', 404);
     return NextResponse.json({ box: rows[0] });
   } catch (e) { return fail(e.message, 500); }
 }
@@ -87,7 +87,7 @@ export async function DELETE(request) {
     const me = await currentUser();
     if (!me?.isAdmin) return fail('Só o dono pode remover caixas.', 403);
     const d = await request.json().catch(() => ({}));
-    if (!d.id) return fail('Informe a caixa.');
+    if (!d.id) return fail('Falta dizer qual caixa.');
     await query('DELETE FROM boxes WHERE id = $1', [d.id]);
     return NextResponse.json({ ok: true });
   } catch (e) { return fail(e.message, 500); }

@@ -80,6 +80,7 @@ export default function Termos() {
             <li><b>Ideias, votos, comentários e contribuições</b> — para a comunidade ver, votar e crescer junto;</li>
             <li><b>Amizades e mensagens</b> — para você conversar com seus amigos aqui dentro;</li>
             <li><b>Registro de entradas</b> (data e hora do cadastro/login) — para o dono cuidar da segurança e do funcionamento;</li>
+            <li><b>Contagem de usos da IA</b> — para respeitar o limite grátis por dia. Para visitante sem conta no assistente, guardamos só uma contagem ligada a um código criptografado da rede/IP, não o IP em texto puro;</li>
             <li><b>Aceite destes termos</b> (data e versão) — para registrar que você leu e concordou.</li>
           </ul>
           <p>
@@ -106,10 +107,19 @@ export default function Termos() {
           <h3>8. Ajuda da IA, com limite grátis</h3>
           <p>
             Alguns botões usam inteligência artificial para ajudar a melhorar o texto da sua
-            ideia ou contribuição. Esse uso é <b>grátis, com um limite de usos por pessoa
-            por dia</b> — é só uma ajudinha. Se o limite acabar, o resto do HUB continua
-            funcionando normalmente e a IA volta no dia seguinte. A IA sugere; quem decide
-            o texto final é sempre você.
+            ideia ou contribuição. O assistente <b>“Pergunte ao HUB”</b> também pode usar IA
+            para indicar a seção ou caixinha certa e ajudar em problema de uso; ele só conhece
+            o mapa do HUB e não deve inventar função que não existe. Para responder, o texto
+            que você escreve nesses campos pode ser enviado ao provedor de IA configurado pelo
+            dono — por isso, <b>nunca envie senha, código de recuperação ou dado pessoal</b>
+            nesses campos.
+          </p>
+          <p>
+            Esse uso é <b>grátis, com um limite de usos por pessoa por dia</b> — é só uma
+            ajudinha. Visitante sem conta também pode perguntar ao assistente, com o mesmo
+            limite diário por rede. Se o limite acabar ou a IA não estiver ligada, o assistente
+            responde pelo guia simples do HUB e o resto continua funcionando normalmente.
+            A IA sugere; quem decide é sempre você.
           </p>
 
           <h3>9. Compartilhar é escolha sua</h3>

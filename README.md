@@ -21,7 +21,17 @@ fumacinha colorida tipo balada, nas cores dos elementos, que toma a
 tela toda por uns 2 segundos — só diversão, sem travar nem bloquear a
 tela (a camada da animação não recebe clique). Quem usa o aparelho com
 movimento reduzido (`prefers-reduced-motion`) não vê o brilho nem a
-animação.
+animação. Os símbolos dos elementos no começo da página (🌍 terra,
+☀️ fogo, ☄️ ar, 🌊 água) também são clicáveis: cada um solta a sua
+animação na tela toda por uns 2 segundos — pedrinhas e poeira subindo,
+chamas e faíscas, vento com folhas girando, gotas e ondinhas — sem
+bloquear clique e respeitando o movimento reduzido.
+
+O contato particular do Marcelo fica visível na área **Fala comigo**,
+perto das redes sociais da página inicial e na página dele
+(`/u/marcelo`): WhatsApp (94) 99103-0406, Instagram @kuidapromocoes e
+TikTok @sam.os.quatro.ele. Só entram endereços confirmados — nada de
+link inventado.
 
 ## Como funciona para quem visita
 
@@ -386,7 +396,9 @@ npm run dev                  # http://localhost:3000
 
 Estrutura: `app/page.js` (telas + painel + lançamento do dia),
 `app/heart-party.js` (coraçãozinho clicável da marca, fumacinha nas cores
-dos elementos),
+dos elementos), `app/element-party.js` (símbolos dos elementos clicáveis,
+cada um com a sua animação), `app/owner-contact.js` (área “Fala comigo”
+com o contato do Marcelo),
 `app/hub-assistant.js` (caixa “Pergunte ao HUB”), `app/u/[nickname]/` (página pública de links), `app/social.js` (ideias, ranking, comentários, amigos,
 perfil personalizável, meus projetos e conversa), `app/share-corner.js`
 (cantinho de compartilhar), `app/painel/` (rota isolada do dono),

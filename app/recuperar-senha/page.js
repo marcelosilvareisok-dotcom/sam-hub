@@ -23,7 +23,7 @@ export default function RecuperarSenha() {
     setError('');
     const f = new FormData(e.target);
     if (f.get('password') !== f.get('confirmPassword')) {
-      setError('As duas senhas não são iguais. Confira com o olhinho 👁️ e tente de novo.');
+      setError('As duas senhas não batem. Confere com o olhinho e tenta de novo.');
       return;
     }
     setBusy(true);
@@ -38,7 +38,7 @@ export default function RecuperarSenha() {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Algo deu errado. Tente de novo.');
+      if (!res.ok) throw new Error(data.error || 'Não deu certo agora. Tente de novo daqui a pouco.');
       setDone(true);
     } catch (err) {
       setError(err.message);
@@ -59,10 +59,10 @@ export default function RecuperarSenha() {
 
       <main className="wrap">
         <section className="panel" style={{ maxWidth: 520, marginLeft: 'auto', marginRight: 'auto' }}>
-          <h2>🔑 Criar senha nova</h2>
+          <h2>Criar senha nova</h2>
           {done ? (
             <>
-              <p className="sub">Senha nova salva e você já entrou na sua conta! 🎉
+              <p className="sub">Pronto, senha nova salva e você já está dentro da conta.
                 Guarde essa senha só para você — e, se ainda não cadastrou um e-mail
                 de recuperação, coloque um em <b>Meu perfil</b> para recuperar sozinho da próxima vez.</p>
               <a className="btn gold" href="/">Ir para o HUB</a>
@@ -92,8 +92,8 @@ export default function RecuperarSenha() {
           )}
         </section>
         <footer>
-          <div className="sig">HUB ❤️‍🔥</div>
-          criado por Marcelo da Silva Reis · 🌍 Terra · ☀️ Fogo · ☄️ Ar · 🌊 Água
+          <div className="sig">HUB</div>
+          criado por Marcelo da Silva Reis · Terra · Fogo · Ar · Água · Coração
         </footer>
       </main>
     </>

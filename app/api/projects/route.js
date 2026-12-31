@@ -8,7 +8,7 @@ const MAX_PROJECTS = 20;
 
 function cleanProject(d) {
   const title = String(d.title || '').trim().slice(0, 80);
-  if (!title) return { error: 'Informe o título do projeto.' };
+  if (!title) return { error: 'Falta o título do projeto.' };
   const link = cleanHttpUrl(d.url, 'Link do projeto');
   if (link.error) return link;
   return {
@@ -67,7 +67,7 @@ export async function PATCH(request) {
     const d = await request.json().catch(() => ({}));
     const { rows } = await query('SELECT * FROM user_projects WHERE id = $1', [Number(d.id) || 0]);
     const project = rows[0];
-    if (!project) return fail('Projeto não encontrado.', 404);
+    if (!project) return fail('Não achei esse projeto.', 404);
     const mine = project.author_id === s.me.id;
 
     if (d.action === 'request-home') {
@@ -104,7 +104,7 @@ export async function DELETE(request) {
     if (s.error) return fail(s.error, s.status);
     const d = await request.json().catch(() => ({}));
     const { rows } = await query('SELECT * FROM user_projects WHERE id = $1', [Number(d.id) || 0]);
-    if (!rows[0]) return fail('Projeto não encontrado.', 404);
+    if (!rows[0]) return fail('Não achei esse projeto.', 404);
     if (rows[0].author_id !== s.me.id && !s.me.isAdmin) return fail('Só o autor ou o dono apaga este projeto.', 403);
     await query('DELETE FROM user_projects WHERE id = $1', [rows[0].id]);
     return NextResponse.json({ ok: true });

@@ -35,7 +35,11 @@ link inventado. Logo abaixo, na página inicial, fica o cantinho discreto
 **Apoie o HUB**: doação voluntária pelo link do Mercado Pago do Marcelo ou
 pela chave Pix de telefone (94) 99103-0406, com botão para copiar. Não é
 cobrança nem paywall — tudo continua grátis e nada fica travado para quem
-não doa.
+não doa. Logo abaixo fica **Quer criar teu projeto também?**: a indicação
+do Marcelo ao Muse para quem quiser criar um projeto com IA como ele fez —
+link https://muse.ai/join e código `F5QX8D` com botão para copiar,
+resgatável nas Configurações em até 48 horas após entrar, com tokens para
+os dois. Convite simples, sem promessa exagerada.
 
 ## Como funciona para quem visita
 
@@ -447,6 +451,8 @@ dos elementos), `app/element-party.js` (símbolos dos elementos clicáveis,
 cada um com a sua animação), `app/owner-contact.js` (área “Fala comigo”
 com o contato do Marcelo), `app/support-hub.js` (cantinho “Apoie o HUB”,
 doação voluntária por Mercado Pago/Pix, sem paywall),
+`app/muse-invite.js` (indicação do Marcelo ao Muse: link + código
+`F5QX8D` com botão copiar),
 `app/hub-assistant.js` (caixa “Pergunte ao HUB”), `app/u/[nickname]/` (página pública de links), `app/social.js` (ideias, ranking, comentários, amigos,
 perfil personalizável, meus projetos e conversa), `app/share-corner.js`
 (cantinho de compartilhar), `app/painel/` (rota isolada do dono),

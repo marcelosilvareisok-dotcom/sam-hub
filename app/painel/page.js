@@ -12,13 +12,16 @@ export default async function PainelPage() {
   const me = await currentUser();
   if (!me?.isAdmin) {
     return (
-      <main className="wrap">
-        <header className="hero">
-          <h1>Painel do dono</h1>
-          <p>Esta parte é só do dono. Entra com a conta do dono na página inicial pra abrir.</p>
-          <div className="cta"><a className="btn gold" href="/">Voltar ao HUB</a></div>
-        </header>
-      </main>
+      <>
+        <section className="owner-hero" aria-label="Painel exclusivo do dono">
+          <div className="owner-hero-in">
+            <span className="owner-badge">👑 ÁREA EXCLUSIVA DO DONO</span>
+            <h1>Painel do Marcelo</h1>
+            <p>Esta parte é só do dono. Entra com a conta do dono na página inicial pra abrir a análise, quem chegou e as aprovações. ❤️‍🔥</p>
+            <div className="owner-hero-links"><a className="btn gold" href="/">Entrar no HUB</a></div>
+          </div>
+        </section>
+      </>
     );
   }
   return (

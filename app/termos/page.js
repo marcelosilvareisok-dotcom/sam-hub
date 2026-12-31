@@ -34,8 +34,12 @@ export default function Termos() {
 
           <h3>2. Não custa nada</h3>
           <p>
-            Usar o HUB é <b>grátis em tudo</b>: não tem plano pago, cobrança nem tela de
-            pagamento. Se um dia isso mudar, o aviso aparece aqui antes.
+            Usar o HUB é <b>grátis em tudo</b>: não tem plano pago nem cobrança para
+            entrar ou usar qualquer parte. Perto das redes sociais existe um cantinho
+            chamado <b>“Apoie o HUB”</b>, para quem quiser fazer uma <b>doação
+            voluntária</b> pelo Mercado Pago ou Pix. Doar é só uma escolha de apoio:
+            <b> não é obrigatório, não libera conteúdo e não dá vantagem sobre quem
+            não doa</b>. Se um dia o uso deixar de ser grátis, o aviso aparece aqui antes.
           </p>
 
           <h3>3. Sua conta, sua responsabilidade</h3>

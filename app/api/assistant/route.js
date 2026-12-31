@@ -93,7 +93,7 @@ export async function POST(request) {
         aiAvailable: !!aiProvider(),
         limit,
         remaining: null,
-        note: 'Não compartilhe senha, código nem documento aqui. Use o caminho seguro indicado acima. 🔒',
+        note: 'Não manda senha, código nem documento aqui. Usa o caminho indicado acima.',
       });
     }
 
@@ -103,7 +103,7 @@ export async function POST(request) {
         aiAvailable: false,
         limit,
         remaining: null,
-        note: 'A IA ainda não foi ligada pelo dono, então respondi pelo guia do HUB. ✨',
+        note: 'Respondi pelo guia do próprio HUB.',
       });
     }
 
@@ -118,7 +118,7 @@ export async function POST(request) {
           aiAvailable: true,
           limit,
           remaining: null,
-          note: 'A IA não respondeu agora, então respondi pelo guia do HUB.',
+          note: 'Respondi pelo guia do próprio HUB.',
         });
       }
     }
@@ -134,7 +134,7 @@ export async function POST(request) {
         aiAvailable: true,
         limit,
         remaining: null,
-        note: 'A IA não respondeu agora, então respondi pelo guia do HUB.',
+        note: 'Respondi pelo guia do próprio HUB.',
       });
     }
     if (!uses) {
@@ -143,7 +143,7 @@ export async function POST(request) {
         limit,
         remaining: 0,
         limitReached: true,
-        note: `Você já usou a IA ${limit} vez(es) hoje, que é o limite grátis. Respondi pelo guia do HUB — amanhã a IA libera de novo. 🙏`,
+        note: `Você já perguntou ${limit} vez(es) hoje, que é o limite grátis. Respondi pelo guia do HUB — amanhã libera de novo.`,
       });
     }
 
@@ -155,7 +155,7 @@ export async function POST(request) {
         aiAvailable: !result.unavailable,
         limit,
         remaining: Math.max(0, limit - uses + 1),
-        note: 'A IA não respondeu agora, então respondi pelo guia do HUB.',
+        note: 'Respondi pelo guia do próprio HUB.',
       });
     }
 

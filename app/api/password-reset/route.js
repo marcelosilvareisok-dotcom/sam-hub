@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 // A resposta é sempre genérica — nunca revela se a conta ou o e-mail existe.
 // Só envia se a conta tiver e-mail cadastrado e o provedor estiver ligado.
 const GENERIC = 'Se essa conta tiver um e-mail cadastrado, enviamos um link de recuperação para ele. Confira sua caixa de entrada (e o spam) — o link vale por '
-  + RESET_TTL_MINUTES + ' minutos. Se você não cadastrou e-mail, fale com o dono do HUB, que ele te ajuda a recuperar. 🙏';
+  + RESET_TTL_MINUTES + ' minutos. Se você não cadastrou e-mail, fala com o dono do HUB que ele te ajuda.';
 
 export async function POST(request) {
   try {
@@ -20,7 +20,7 @@ export async function POST(request) {
       return NextResponse.json({
         ok: true,
         emailEnabled: false,
-        message: 'A recuperação por e-mail ainda não está ligada no HUB. Fale com o dono (Marcelo), que ele gera um código de recuperação para você no painel dele. 🙏',
+        message: 'A recuperação por e-mail ainda não está ligada. Fala com o Marcelo, dono do HUB, que ele gera um código pra você.',
       });
     }
 

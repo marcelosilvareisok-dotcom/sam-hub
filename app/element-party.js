@@ -258,7 +258,7 @@ export default function ElementParty() {
     requestAnimationFrame(() => setPopping(kind));
     popTimerRef.current = setTimeout(() => setPopping(''), 480);
 
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    // Toque explícito do usuário: celebra mesmo com animações reduzidas no aparelho.
 
     const canvas = canvasRef.current;
     if (!canvas) return;

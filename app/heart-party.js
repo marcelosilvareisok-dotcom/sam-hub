@@ -96,7 +96,7 @@ export default function HeartParty() {
     requestAnimationFrame(() => setPopping(true));
     popTimerRef.current = setTimeout(() => setPopping(false), 480);
 
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    // Toque explícito do usuário: celebra mesmo com animações reduzidas no aparelho.
 
     const canvas = canvasRef.current;
     if (!canvas) return;

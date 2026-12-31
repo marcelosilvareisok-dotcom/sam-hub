@@ -4,6 +4,7 @@ import Social from './social';
 import HubAssistant from './hub-assistant';
 import ShareCorner from './share-corner';
 import PasswordInput from './password-input';
+import HeartParty from './heart-party';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
@@ -279,7 +280,7 @@ export default function Home() {
     <>
       <div className="topbar" id="topo">
         <div className="topbar-in">
-          <div className="brand"><div className="mark">❤️‍🔥</div>
+          <div className="brand"><HeartParty />
             <div><b>HUB</b><small>criado por Marcelo da Silva Reis</small></div>
           </div>
           {howHint && (

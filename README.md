@@ -18,6 +18,21 @@ cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 águ
   Na primeira visita, um indicador discreto **“comece por aqui 👉”** aponta para o
   botão **❓ Como funciona** no topo; ele some ao abrir a explicação, fechar as
   boas-vindas ou tocar no ✕ dele — sem atrapalhar a experiência.
+- **Organização intuitiva da página inicial**: menu principal **fixo no topo**
+  (rola junto no celular, com a seção atual destacada) — **📦 Caixinhas,
+  💡 Ideias, 🎬 Cinema, 🤲 Contribua, 👥 Amigos e 🔗 Minha página** — cada
+  item rola suavemente até a sua seção. A ordem para quem chega é:
+  boas-vindas curtas → **caixinhas** (com projetos da comunidade e o botão
+  **✨ Sugerir projeto**) → **🏆 Lançamento do dia** → **ideias** →
+  **cinema** → **contribua** → **amigos/conversa** → **minha página** →
+  **redes sociais/compartilhar** → rodapé com atalhos e Termos. Cada seção
+  tem título claro, uma frase dizendo o que fazer ali e a ação principal em
+  botão visível; os formulários ficam **recolhidos** atrás de **Nova ideia**,
+  **Indicar filme/canal**, **Nova contribuição** e **Sugerir projeto**, para
+  a página não virar uma parede de campos. Nada foi removido: ranking,
+  comentários, IA, chat/arquivos, perfil/página, projetos, redes,
+  compartilhar, painel do dono, Como funciona, Termos e instalar PWA
+  continuam acessíveis.
 - **Para usar**: cria **usuário e senha** (sem e-mail) e usa tudo, grátis.
 - 📜 **Termos de Uso e Privacidade** (`/termos`, link discreto no rodapé): texto
   curto e simples em pt-BR — o que é o HUB, 100% grátis, responsabilidade pelo
@@ -48,14 +63,14 @@ cores dos quatro elementos do SAM (🌍 terra, ☀️ fogo, ☄️ ar, 🌊 águ
   - 🌐 **Redes de cada pessoa**: no perfil, cada membro coloca (se quiser)
     os links das **próprias redes** — WhatsApp, Instagram, Facebook, TikTok,
     YouTube e site/outro. Aparecem como botões no perfil público dela; os
-    links do dono aparecem também na área **Redes** da página inicial.
+    links do dono aparecem também na área **Redes sociais** perto do fim da página inicial.
     Só endereços `http://`/`https://` são aceitos (conferido no servidor).
   - 🔗 **Página de links de cada pessoa** (`/u/apelido`): página pública
     própria com inicial do nome, bio, **botões grandes** das redes e de
     **links livres com título** que a pessoa adiciona (até 20), **tema**
     nas cores dos elementos (❤️‍🔥 coração, 🌊 água, 🌍 terra, ☀️ fogo) e
     botão **Compartilhar no WhatsApp** com o endereço da página. O dono
-    também tem a dele (botão **🔗 Minha página** no topo). Edita tudo em
+    também tem a dele (menu **🔗 Minha página** no topo e seção própria na home). Edita tudo em
     **Meu perfil** (bio, redes, tema e links).
   - 🏆 **Ranking do dia/semana**: ideias e contribuições ordenadas pelos
     votos recebidos **hoje**, **nesta semana** ou no **total**, com selo de

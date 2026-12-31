@@ -47,6 +47,13 @@ button.heart-mark.partying{animation:heart-pop .48s ease both}
 .owner-contact{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
 .owner-contact h3{font-family:Georgia,'Times New Roman',serif;font-size:22px;margin:0 0 6px}
 .owner-contact .sub{margin-bottom:4px}
+.support-hub{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.support-hub h3{font-family:Georgia,'Times New Roman',serif;font-size:22px;margin:0 0 6px}
+.support-hub .sub{margin-bottom:4px}
+.pix-key{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 8px 7px 14px;
+  border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:14px}
+.pix-key b{color:var(--text)}
+.support-message{color:var(--terra);font-size:14px;line-height:1.55;margin:12px 0 0}
 .hero h1{font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:clamp(38px,7vw,62px);line-height:1.08;margin:0}
 .hero h1 .grad{color:var(--gold)}
 .hero p{color:var(--muted);font-size:clamp(16px,2.6vw,19px);max-width:640px;margin:18px auto 0;line-height:1.65}

@@ -7,6 +7,7 @@ import PasswordInput from './password-input';
 import HeartParty from './heart-party';
 import ElementParty from './element-party';
 import OwnerContact from './owner-contact';
+import SupportHub from './support-hub';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
@@ -480,6 +481,7 @@ export default function Home() {
             <button className="btn ghost" onClick={() => window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(SHARE_MESSAGE) + '&url=' + encodeURIComponent(window.location.origin), '_blank')}>𝕏 Compartilhar no X</button>
           </div>
           <OwnerContact />
+          <SupportHub />
         </section>
 
         {me?.isAdmin && (

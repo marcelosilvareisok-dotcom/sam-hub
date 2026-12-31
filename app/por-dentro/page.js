@@ -108,7 +108,7 @@ export default function PorDentro() {
           </p>
           <ul>
             <li><b>Recuperar senha por e-mail para todo mundo:</b> a tela e o código já existem, mas o envio automático ainda precisa ser ligado e testado para qualquer pessoa, não só para o dono.</li>
-            <li><b>Entrar com Google:</b> facilitar para quem não quer criar outra senha, ligando a conta do Google ao apelido que a pessoa já tem aqui.</li>
+            <li><b>Entrar com Google:</b> o caminho já está pronto no código — falta só ligar a chave gratuita do Google para o botão aparecer, ligando a conta do Google ao apelido que a pessoa já tem aqui.</li>
             <li><b>Endereço próprio:</b> um domínio mais fácil de lembrar e compartilhar, mantendo o endereço atual funcionando durante a troca.</li>
             <li><b>Avisos melhores:</b> avisar quando chegar mensagem, amizade ou aprovação, sem encher o celular de notificação.</li>
             <li><b>Busca mais forte:</b> encontrar projeto, ideia, pessoa e contribuição com mais facilidade conforme a casa crescer.</li>

@@ -25,7 +25,7 @@ export async function GET(request) {
     const s = await socialUser();
     if (s.error) return fail(s.error, s.status);
     const otherId = Number(new URL(request.url).searchParams.get('with'));
-    if (!otherId) return fail('Informe com quem é a conversa.');
+    if (!otherId) return fail('Falta dizer com quem é a conversa.');
     if (!(await areFriends(s.me.id, otherId))) {
       return fail('Vocês precisam ser amigos para conversar. Envie um pedido de amizade primeiro.', 403);
     }
@@ -56,10 +56,10 @@ export async function POST(request) {
     const s = await socialUser();
     if (s.error) return fail(s.error, s.status);
     const form = await request.formData().catch(() => null);
-    if (!form) return fail('Envio inválido.');
+    if (!form) return fail('Não consegui ler esse envio. Tenta de novo.');
     const receiverId = Number(form.get('receiverId'));
     const body = String(form.get('body') || '').trim().slice(0, 2000);
-    if (!receiverId || receiverId === s.me.id) return fail('Informe para quem é a mensagem.');
+    if (!receiverId || receiverId === s.me.id) return fail('Falta dizer pra quem é a mensagem.');
     if (!(await areFriends(s.me.id, receiverId))) {
       return fail('Vocês precisam ser amigos para conversar. Envie um pedido de amizade primeiro.', 403);
     }

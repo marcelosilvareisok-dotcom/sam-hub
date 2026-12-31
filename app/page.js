@@ -371,6 +371,42 @@ export default function Home() {
             {!me && <button className="btn gold" onClick={() => setModal('register')}>Criar minha conta</button>}
             <button className="btn whats" onClick={share}>Mandar no WhatsApp</button>
           </div>
+          <figure className="celebrate-example">
+            <svg viewBox="0 0 760 360" role="img" aria-label="Celular com coração em chamas no meio dos quatro elementos, dedo tocando e confete com fumacinha celebrando">
+              <rect width="760" height="360" rx="18" fill="#0b1020" />
+              <g opacity=".55" fill="none" stroke-linecap="round">
+                <path d="M30 90 C140 30 210 150 330 95" stroke="#ff7a9e" stroke-width="16" />
+                <path d="M430 80 C550 20 620 140 735 75" stroke="#c9b8ff" stroke-width="16" />
+                <path d="M25 285 C150 225 220 330 340 275" stroke="#7bc47f" stroke-width="14" />
+                <path d="M425 290 C545 230 625 335 738 278" stroke="#6ec3ff" stroke-width="14" />
+              </g>
+              <g>
+                <rect x="105" y="55" width="16" height="8" rx="2" fill="#ff7a9e" transform="rotate(28 113 59)" />
+                <rect x="640" y="45" width="16" height="8" rx="2" fill="#ffb347" transform="rotate(-24 648 49)" />
+                <rect x="90" y="300" width="16" height="8" rx="2" fill="#6ec3ff" transform="rotate(-30 98 304)" />
+                <rect x="665" y="305" width="16" height="8" rx="2" fill="#7bc47f" transform="rotate(25 673 309)" />
+                <circle cx="170" cy="130" r="5" fill="#ffb347" /><circle cx="600" cy="140" r="5" fill="#ff7a9e" />
+                <circle cx="150" cy="245" r="5" fill="#c9b8ff" /><circle cx="620" cy="250" r="5" fill="#ffb347" />
+              </g>
+              <rect x="285" y="28" width="190" height="304" rx="30" fill="#111827" stroke="#3b4763" stroke-width="3" />
+              <rect x="355" y="42" width="50" height="10" rx="5" fill="#05070d" />
+              <circle cx="330" cy="105" r="27" fill="rgba(255,179,71,.18)" stroke="#ffb347" stroke-width="2" />
+              <circle cx="430" cy="105" r="27" fill="rgba(201,184,255,.18)" stroke="#c9b8ff" stroke-width="2" />
+              <circle cx="330" cy="255" r="27" fill="rgba(123,196,127,.18)" stroke="#7bc47f" stroke-width="2" />
+              <circle cx="430" cy="255" r="27" fill="rgba(110,195,255,.18)" stroke="#6ec3ff" stroke-width="2" />
+              <text x="330" y="114" textAnchor="middle" fontSize="24">☀️</text>
+              <text x="430" y="114" textAnchor="middle" fontSize="24">☄️</text>
+              <text x="330" y="264" textAnchor="middle" fontSize="24">🌍</text>
+              <text x="430" y="264" textAnchor="middle" fontSize="24">🌊</text>
+              <path d="M380 232 C330 195 318 158 340 138 C358 122 378 132 380 148 C382 132 402 122 420 138 C442 158 430 195 380 232 Z" fill="#ff4d7e" stroke="#ffb347" stroke-width="4" />
+              <path d="M352 132 C340 112 356 100 350 82 C368 96 366 116 380 104 C394 116 392 96 410 82 C404 100 420 112 408 132 C396 120 364 120 352 132 Z" fill="#ff8a3d" opacity=".9" />
+              <circle cx="380" cy="238" r="17" fill="none" stroke="#fff1f5" stroke-width="3" opacity=".85" />
+              <circle cx="380" cy="238" r="27" fill="none" stroke="#ff7a9e" stroke-width="2" opacity=".6" />
+              <path d="M368 360 L374 262 Q375 246 386 246 Q397 246 397 262 L400 360 Z" fill="#f2b28c" stroke="#d98d63" stroke-width="2" />
+              <ellipse cx="386" cy="258" rx="7" ry="10" fill="#ffd9c4" />
+            </svg>
+            <figcaption>Toca nos elementos e no coração ❤️‍🔥 pra celebrar em tela cheia — o coração faz parte dos elementos.</figcaption>
+          </figure>
           {me && (
             <div className="status">
               {access.state === 'dono' && <>Você é o <b>dono</b> da casa. As aprovações e permissões ficam no “Painel do dono”, ali no topo.</>}

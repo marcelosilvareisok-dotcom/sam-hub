@@ -73,6 +73,14 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px;font-wei
 .error{background:rgba(255,110,110,.13);border:1px solid rgba(255,110,110,.4);color:#ffb4b4;padding:11px 14px;border-radius:13px;font-size:14px;margin-bottom:14px}
 .ok{background:rgba(123,196,127,.13);border:1px solid rgba(123,196,127,.4);color:#b7e4ba;padding:11px 14px;border-radius:13px;font-size:14px;margin-bottom:14px}
 .switch{background:none;border:none;color:var(--gold);font:600 14px Inter,sans-serif;cursor:pointer;padding:0}
+/* Campo de senha com olhinho mostrar/ocultar */
+.password-field{position:relative}
+.password-field input{padding-right:52px}
+.password-eye{position:absolute;right:6px;top:2px;width:42px;height:42px;border:none;background:none;
+  font-size:19px;cursor:pointer;border-radius:11px;line-height:1}
+.password-eye:hover{background:rgba(255,255,255,.08)}
+.reset-code{background:rgba(232,196,118,.1);border:1px dashed rgba(232,196,118,.55);border-radius:13px;
+  padding:11px 14px;font-size:13.5px;line-height:1.6;word-break:break-all;margin-top:10px}
 footer{text-align:center;color:var(--muted);padding:44px 18px 10px;font-size:14px;line-height:1.8}
 footer .sig{font-family:Fraunces,serif;color:var(--text);font-size:17px}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}

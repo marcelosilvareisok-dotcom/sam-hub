@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Social from './social';
 import ShareCorner from './share-corner';
+import PasswordInput from './password-input';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
@@ -32,7 +33,7 @@ function toLocalInput(v) {
 }
 
 // Editor de permissões de um membro (só aparece no painel do dono).
-function MemberAdmin({ member, onSave, onRemove }) {
+function MemberAdmin({ member, onSave, onRemove, onResetPassword }) {
   const [canSuggest, setCanSuggest] = useState(member.can_suggest);
   const [canAccessBoxes, setCanAccessBoxes] = useState(member.can_access_boxes);
   const [canSocial, setCanSocial] = useState(member.can_social !== false);
@@ -41,6 +42,7 @@ function MemberAdmin({ member, onSave, onRemove }) {
   const [hoursStart, setHoursStart] = useState(member.allowed_hours_start ?? '');
   const [hoursEnd, setHoursEnd] = useState(member.allowed_hours_end ?? '');
   const [saved, setSaved] = useState(false);
+  const [reset, setReset] = useState(null); // código de recuperação gerado (mostrado uma vez)
   async function save() {
     await onSave({
       id: member.id, canSuggest, canAccessBoxes, canSocial,
@@ -55,6 +57,7 @@ function MemberAdmin({ member, onSave, onRemove }) {
     <div className="item">
       <div className="grow">
         <b>{member.display_name}</b> <span className="pill">@{member.nickname}</span>
+        <span className="pill">{member.has_email ? '✉️ tem e-mail de recuperação' : 'sem e-mail de recuperação'}</span>
         {member.neverEntered && <span className="pill rejeitada">nunca entrou</span>}
         <small>
           Último acesso: {fmtDateTime(member.last_login_at)} · {member.login_count} entrada(s) ·
@@ -76,8 +79,21 @@ function MemberAdmin({ member, onSave, onRemove }) {
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn small gold" onClick={save}>{saved ? 'Salvo ✓' : 'Salvar permissões'}</button>
+          <button className="btn small ghost" onClick={async () => {
+            if (!confirm(`Gerar código de recuperação de senha para @${member.nickname}? O código anterior dele para de valer.`)) return;
+            const d = await onResetPassword(member.id);
+            if (d) setReset(d);
+          }}>🔑 Gerar código de recuperação</button>
           <button className="btn small ghost" onClick={onRemove}>Remover membro</button>
         </div>
+        {reset && (
+          <div className="reset-code">
+            🔑 Código para <b>@{reset.nickname}</b> (vale {reset.ttlHours}h, uso único — copie agora, ele não aparece de novo):<br />
+            <b>{reset.resetCode}</b><br />
+            Passe para a pessoa e peça para ela abrir <b>{typeof window !== 'undefined' ? window.location.origin : ''}{reset.resetLink}</b> ou
+            entrar em “Esqueci minha senha” → já tenho um código. Depois de usar, oriente cadastrar um e-mail em Meu perfil.
+          </div>
+        )}
       </div>
     </div>
   );
@@ -90,7 +106,8 @@ export default function Home() {
   const [me, setMe] = useState(null);
   const [access, setAccess] = useState({ state: 'visitante' });
   const [permissions, setPermissions] = useState(null);
-  const [modal, setModal] = useState(null); // 'login' | 'register'
+  const [modal, setModal] = useState(null); // 'login' | 'register' | 'forgot'
+  const [forgotMsg, setForgotMsg] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [suggestions, setSuggestions] = useState([]);
@@ -177,10 +194,27 @@ export default function Home() {
     e.preventDefault(); setError('');
     const f = new FormData(e.target);
     try {
-      await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: mode, nickname: f.get('nickname'), displayName: f.get('displayName'), password: f.get('password'), termsAccepted: f.get('terms') === 'on' }) });
+      await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: mode, nickname: f.get('nickname'), identifier: f.get('nickname'), displayName: f.get('displayName'), email: f.get('email'), password: f.get('password'), termsAccepted: f.get('terms') === 'on' }) });
       setModal(null); setNotice(mode === 'register' ? 'Conta criada! Tudo aqui é 100% grátis para usar. 🎉' : 'Bem-vindo de volta!');
       await load();
     } catch (err) { setError(err.message); }
+  }
+
+  async function forgotSubmit(e) {
+    e.preventDefault(); setError(''); setForgotMsg('');
+    const f = new FormData(e.target);
+    try {
+      const d = await api('/api/password-reset', { method: 'POST', body: JSON.stringify({ identifier: f.get('identifier') }) });
+      setForgotMsg(d.message);
+    } catch (err) { setError(err.message); }
+  }
+
+  async function resetMemberPassword(id) {
+    try {
+      const d = await api('/api/admin', { method: 'PATCH', body: JSON.stringify({ id, action: 'reset-password' }) });
+      setNotice('Código de recuperação gerado! Copie e passe para a pessoa. 🔑');
+      return d;
+    } catch (err) { setError(err.message); return null; }
   }
 
   async function suggestSubmit(e) {
@@ -417,7 +451,7 @@ export default function Home() {
             <h2 style={{ marginTop: 30 }}>👥 Membros e permissões ({members.length})</h2>
             <p className="sub">Ative/desative recursos e defina janelas de data e horário por usuário. Campos vazios = sem limite. Horário de Belém.</p>
             {members.filter((m) => !m.is_admin).map((m) => (
-              <MemberAdmin key={m.id} member={m} onSave={savePermissions}
+              <MemberAdmin key={m.id} member={m} onSave={savePermissions} onResetPassword={resetMemberPassword}
                 onRemove={async () => { if (confirm(`Remover @${m.nickname}?`)) { await api('/api/members', { method: 'DELETE', body: JSON.stringify({ id: m.id }) }); load(); } }} />
             ))}
             {members.filter((m) => !m.is_admin).length === 0 && <p className="sub">Nenhum membro ainda além de você.</p>}
@@ -527,14 +561,46 @@ export default function Home() {
       {modal && (
         <div className="modal-bg" onClick={() => setModal(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <>
+            {modal === 'forgot' ? (
+              <>
+                <h2>Esqueci minha senha 🔑</h2>
+                <p className="sub">Informe seu <b>apelido ou e-mail</b>. Se sua conta tiver um e-mail
+                  cadastrado, enviamos um link para criar uma senha nova (vale 30 minutos, uso único).
+                  Sem e-mail cadastrado, fale com o dono do HUB, que ele gera um código para você.</p>
+                {error && <div className="error">{error}</div>}
+                {forgotMsg && <div className="ok">{forgotMsg}</div>}
+                <form onSubmit={forgotSubmit}>
+                  <label>Apelido ou e-mail</label>
+                  <input name="identifier" required placeholder="ex.: maria.silva ou maria@email.com" autoCapitalize="none" autoComplete="username" />
+                  <button className="btn gold" style={{ width: '100%', justifyContent: 'center' }} type="submit">
+                    Enviar link de recuperação
+                  </button>
+                </form>
+                <p className="sub" style={{ marginTop: 16 }}>
+                  Já tem um código? <a className="switch" href="/recuperar-senha">Criar senha nova com o código</a>
+                </p>
+                <p className="sub">
+                  Lembrou a senha? <button className="switch" onClick={() => { setError(''); setForgotMsg(''); setModal('login'); }}>Entrar</button>
+                </p>
+              </>
+            ) : (
+              <>
                 <h2>{modal === 'register' ? 'Criar conta grátis' : 'Entrar'}</h2>
-                <p className="sub">{modal === 'register' ? 'Usuário e senha, sem e-mail. Tudo aqui é 100% grátis, sem planos e sem cobrança.' : 'Que bom te ver de novo!'}</p>
+                <p className="sub">{modal === 'register'
+                  ? 'Apelido e senha. O e-mail é opcional e serve só para recuperar a senha se esquecer — nunca fica público. Tudo 100% grátis.'
+                  : 'Que bom te ver de novo! Entre com seu apelido ou e-mail.'}</p>
                 {error && <div className="error">{error}</div>}
                 <form onSubmit={(e) => authSubmit(e, modal)}>
                   {modal === 'register' && <><label>Seu nome</label><input name="displayName" maxLength="60" placeholder="Como quer ser chamado?" /></>}
-                  <label>Apelido (usuário)</label><input name="nickname" required placeholder="ex.: maria.silva" autoCapitalize="none" />
-                  <label>Senha</label><input name="password" type="password" required minLength="6" placeholder="Mínimo 6 caracteres" />
+                  <label>{modal === 'register' ? 'Apelido (usuário)' : 'Apelido ou e-mail'}</label>
+                  <input name="nickname" required placeholder={modal === 'register' ? 'ex.: maria.silva' : 'ex.: maria.silva ou maria@email.com'} autoCapitalize="none" autoComplete="username" />
+                  {modal === 'register' && (
+                    <><label>E-mail (opcional, só para recuperar a senha)</label>
+                    <input name="email" type="email" placeholder="ex.: maria@email.com" autoCapitalize="none" autoComplete="email" /></>
+                  )}
+                  <label>Senha</label>
+                  <PasswordInput name="password" placeholder="Mínimo 6 caracteres"
+                    autoComplete={modal === 'register' ? 'new-password' : 'current-password'} />
                   {modal === 'register' && (
                     <div className="terms-accept">
                       <input id="terms-accept" name="terms" type="checkbox" required />
@@ -546,12 +612,18 @@ export default function Home() {
                     {modal === 'register' ? 'Criar conta grátis' : 'Entrar'}
                   </button>
                 </form>
+                {modal === 'login' && (
+                  <p className="sub" style={{ marginTop: 14 }}>
+                    <button className="switch" onClick={() => { setError(''); setForgotMsg(''); setModal('forgot'); }}>Esqueci minha senha</button>
+                  </p>
+                )}
                 <p className="sub" style={{ marginTop: 16 }}>
                   {modal === 'register'
                     ? <>Já tem conta? <button className="switch" onClick={() => { setError(''); setModal('login'); }}>Entrar</button></>
                     : <>Ainda não tem conta? <button className="switch" onClick={() => { setError(''); setModal('register'); }}>Criar grátis</button></>}
                 </p>
               </>
+            )}
           </div>
         </div>
       )}

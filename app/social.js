@@ -607,6 +607,8 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                 e.preventDefault();
                 const fd = new FormData(e.target);
                 const bio = fd.get('bio');
+                const email = fd.get('email') || '';
+                const phone = fd.get('phone') || '';
                 const links = Object.fromEntries(LINK_FIELDS_UI.map(([k]) => [k, fd.get(`link_${k}`) || '']));
                 const pageTheme = fd.get('pageTheme');
                 const orderPresets = {
@@ -624,14 +626,22 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
                   order: orderPresets[fd.get('orderPreset')] || orderPresets.projetos,
                 };
                 guard(async () => {
-                  const d = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ bio, links, pageTheme, sections }) });
+                  const d = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ bio, email, phone, links, pageTheme, sections }) });
                   onNotice('Perfil salvo! ✅');
-                  setProfile({ ...profile, bio, links: d.links, linkValues: links, pageTheme: d.pageTheme, sections: d.sections });
+                  setProfile({ ...profile, bio, email: d.email, phone: d.phone, links: d.links, linkValues: links, pageTheme: d.pageTheme, sections: d.sections });
                   loadSocial(); reloadHub?.();
                 });
               }}>
                 <label>Sua bio</label>
                 <textarea name="bio" rows="2" maxLength="300" defaultValue={profile.bio || ''} placeholder="Conta um pouquinho de você…" />
+                <h3 className="social-h">🔑 Recuperação de senha (privado)</h3>
+                <p className="sub">E-mail e telefone ficam <b>só para você</b> — nunca aparecem na sua página.
+                  O e-mail serve para recuperar a senha se esquecer. O telefone é só contato:
+                  <b> não enviamos código por SMS</b>.</p>
+                <label>E-mail de recuperação (opcional)</label>
+                <input name="email" type="email" defaultValue={profile.email || ''} placeholder="ex.: maria@email.com" autoCapitalize="none" autoComplete="email" />
+                <label>Telefone de contato (opcional, sem SMS)</label>
+                <input name="phone" type="tel" defaultValue={profile.phone || ''} placeholder="ex.: (94) 99999-9999" autoComplete="tel" />
                 <h3 className="social-h">Minhas redes (opcional)</h3>
                 <p className="sub">Cole os links das suas redes: eles aparecem como botões no seu perfil, para as pessoas te encontrarem e a rede crescer junto.</p>
                 {LINK_FIELDS_UI.map(([k, label, ph]) => (

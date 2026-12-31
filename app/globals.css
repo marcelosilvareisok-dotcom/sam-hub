@@ -50,6 +50,10 @@ button.heart-mark.partying{animation:heart-pop .48s ease both}
 .support-hub{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
 .support-hub h3{font-family:Georgia,'Times New Roman',serif;font-size:22px;margin:0 0 6px}
 .support-hub .sub{margin-bottom:4px}
+.muse-invite{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.muse-invite h3{font-family:Georgia,'Times New Roman',serif;font-size:22px;margin:0 0 6px}
+.muse-invite .sub{margin-bottom:4px}
+.muse-invite .sub b{color:var(--text)}
 .pix-key{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 8px 7px 14px;
   border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:14px}
 .pix-key b{color:var(--text)}

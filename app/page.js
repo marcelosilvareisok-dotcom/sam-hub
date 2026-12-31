@@ -8,6 +8,7 @@ import HeartParty from './heart-party';
 import ElementParty from './element-party';
 import OwnerContact from './owner-contact';
 import SupportHub from './support-hub';
+import MuseInvite from './muse-invite';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
@@ -494,6 +495,7 @@ export default function Home() {
           </div>
           <OwnerContact />
           <SupportHub />
+          <MuseInvite />
         </section>
 
         {me?.isAdmin && (

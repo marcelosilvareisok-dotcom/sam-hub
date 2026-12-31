@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { currentUser, permissionState } from '@/lib/auth';
+import { createResetToken, OWNER_RESET_TTL_MINUTES } from '@/lib/recovery';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
@@ -11,6 +12,7 @@ export async function GET() {
     const me = await currentUser();
     if (!me?.isAdmin) return fail('Painel exclusivo do dono.', 403);
     const members = await query(`SELECT id,nickname,display_name,is_admin,created_at,last_login_at,login_count,
+      (email IS NOT NULL AND email <> '') AS has_email,
       can_suggest,can_access_boxes,can_social,access_start,access_end,allowed_hours_start,allowed_hours_end
       FROM users ORDER BY created_at ASC`);
     const logs = await query(`SELECT l.id,l.event,l.created_at,u.nickname,u.display_name
@@ -76,6 +78,18 @@ export async function PATCH(request) {
     if (!me?.isAdmin) return fail('Painel exclusivo do dono.', 403);
     const d = await request.json().catch(() => ({}));
     if (!d.id) return fail('Informe o membro.');
+    // Dono ajuda quem esqueceu a senha (com ou sem e-mail): gera um código
+    // de recuperação de uso único, mostrado uma vez para ele passar à pessoa.
+    if (d.action === 'reset-password') {
+      const { rows: target } = await query('SELECT id, nickname FROM users WHERE id = $1', [d.id]);
+      if (!target[0]) return fail('Membro não encontrado.', 404);
+      const { token, expiresAt } = await createResetToken(target[0].id, OWNER_RESET_TTL_MINUTES);
+      return NextResponse.json({
+        ok: true, nickname: target[0].nickname, resetCode: token,
+        resetLink: `/recuperar-senha?token=${encodeURIComponent(token)}`,
+        expiresAt: expiresAt.toISOString(), ttlHours: OWNER_RESET_TTL_MINUTES / 60,
+      });
+    }
     const accessStart = parseDate(d.accessStart);
     const accessEnd = parseDate(d.accessEnd);
     const hoursStart = parseHour(d.hoursStart, 23);

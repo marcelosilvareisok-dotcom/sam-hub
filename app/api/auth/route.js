@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { query } from '@/lib/db';
 import { createSession, destroySession, currentUser, isAdminNickname, accessState, permissionState } from '@/lib/auth';
 import { TERMS_VERSION } from '@/lib/terms';
+import { cleanEmail } from '@/lib/recovery';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
@@ -14,7 +15,7 @@ async function mePayload() {
   const row = rows[0];
   if (!row) return { user: null, access: { state: 'visitante' }, permissions: permissionState(null) };
   return {
-    user: { id: row.id, nickname: row.nickname, displayName: row.display_name, isAdmin: row.is_admin, welcomeSeen: !!row.welcome_seen, termsAcceptedAt: row.terms_accepted_at || null, termsVersion: row.terms_version || '' },
+    user: { id: row.id, nickname: row.nickname, displayName: row.display_name, isAdmin: row.is_admin, email: row.email || '', welcomeSeen: !!row.welcome_seen, termsAcceptedAt: row.terms_accepted_at || null, termsVersion: row.terms_version || '' },
     access: accessState(row),
     permissions: permissionState(row),
   };
@@ -37,33 +38,44 @@ export async function POST(request) {
     if (data.action === 'logout') { await destroySession(); return NextResponse.json({ ok: true }); }
     const nickname = String(data.nickname || '').trim().toLowerCase();
     const password = String(data.password || '');
-    if (!/^[a-z0-9_.-]{3,30}$/.test(nickname)) return fail('Apelido: 3 a 30 letras minúsculas, números, ponto, hífen ou underline.');
     if (password.length < 6) return fail('A senha precisa ter pelo menos 6 caracteres.');
 
     if (data.action === 'register') {
+      if (!/^[a-z0-9_.-]{3,30}$/.test(nickname)) return fail('Apelido: 3 a 30 letras minúsculas, números, ponto, hífen ou underline.');
       const accepted = data.termsAccepted === true || data.termsAccepted === 'on' || data.termsAccepted === 'true';
       if (!accepted) return fail('Para criar a conta, marque que leu e aceita os Termos de Uso e Privacidade.');
+      // E-mail é opcional: serve só para recuperar a senha, nunca fica público.
+      const cleaned = cleanEmail(data.email);
+      if (cleaned.error) return fail(cleaned.error);
       const displayName = String(data.displayName || '').trim().slice(0, 60) || nickname;
       const hash = await bcrypt.hash(password, 10);
       try {
         const { rows } = await query(
-          'INSERT INTO users (nickname, display_name, password_hash, is_admin, terms_accepted_at, terms_version) VALUES ($1,$2,$3,$4,now(),$5) RETURNING *',
-          [nickname, displayName, hash, isAdminNickname(nickname), TERMS_VERSION],
+          'INSERT INTO users (nickname, display_name, password_hash, is_admin, email, terms_accepted_at, terms_version) VALUES ($1,$2,$3,$4,$5,now(),$6) RETURNING *',
+          [nickname, displayName, hash, isAdminNickname(nickname), cleaned.email, TERMS_VERSION],
         );
         await logAccess(rows[0].id, 'cadastro');
         await createSession(rows[0]);
         return NextResponse.json({ ok: true });
       } catch (e) {
-        if (e.code === '23505') return fail('Esse apelido já existe. Escolha outro ou faça login.');
+        if (e.code === '23505') {
+          return fail(String(e.constraint || '').includes('email')
+            ? 'Esse e-mail já está em outra conta. Use outro e-mail ou deixe vazio.'
+            : 'Esse apelido já existe. Escolha outro ou faça login.');
+        }
         throw e;
       }
     }
     if (data.action === 'login') {
-      const { rows } = await query('SELECT * FROM users WHERE nickname = $1', [nickname]);
+      // Entra com apelido ou com o e-mail cadastrado.
+      const identifier = String(data.identifier || data.nickname || '').trim().toLowerCase();
+      const { rows } = identifier.includes('@')
+        ? await query('SELECT * FROM users WHERE lower(email) = $1', [identifier])
+        : await query('SELECT * FROM users WHERE nickname = $1', [identifier]);
       const user = rows[0];
-      if (!user || !(await bcrypt.compare(password, user.password_hash))) return fail('Apelido ou senha incorretos.', 401);
+      if (!user || !(await bcrypt.compare(password, user.password_hash))) return fail('Apelido/e-mail ou senha incorretos.', 401);
       let logged = user;
-      if (!user.is_admin && isAdminNickname(nickname)) {
+      if (!user.is_admin && isAdminNickname(user.nickname)) {
         const upd = await query('UPDATE users SET is_admin = TRUE WHERE id = $1 RETURNING *', [user.id]);
         logged = upd.rows[0];
       }

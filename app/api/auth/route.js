@@ -18,7 +18,7 @@ async function mePayload() {
   if (!row) return { user: null, access: { state: 'visitante' }, permissions: permissionState(null), googleEnabled: googleEnabled() };
   return {
     googleEnabled: googleEnabled(),
-    user: { id: row.id, nickname: row.nickname, displayName: row.display_name, isAdmin: row.is_admin, email: row.email || '', welcomeSeen: !!row.welcome_seen, termsAcceptedAt: row.terms_accepted_at || null, termsVersion: row.terms_version || '' },
+    user: { id: row.id, nickname: row.nickname, displayName: row.display_name, isAdmin: row.is_admin, email: row.email || '', welcomeSeen: !!row.welcome_seen, celebrationSeen: row.celebration_seen !== false, termsAcceptedAt: row.terms_accepted_at || null, termsVersion: row.terms_version || '' },
     access: accessState(row),
     permissions: permissionState(row),
   };
@@ -39,6 +39,14 @@ export async function POST(request) {
   try {
     const data = await request.json().catch(() => ({}));
     if (data.action === 'logout') { await destroySession(); return NextResponse.json({ ok: true }); }
+    // Comemoração de boas-vindas já apareceu: marca na conta pra não
+    // repetir a cada login (o aparelho também guarda a marca).
+    if (data.action === 'celebration-seen') {
+      const me = await currentUser();
+      if (!me) return fail('Entra na tua conta pra usar essa parte.', 401);
+      await query('UPDATE users SET celebration_seen = TRUE WHERE id = $1', [me.id]);
+      return NextResponse.json({ ok: true });
+    }
     const nickname = String(data.nickname || '').trim().toLowerCase();
     const password = String(data.password || '');
     if (password.length < 6) return fail('A senha precisa ter pelo menos 6 caracteres.');
@@ -54,12 +62,12 @@ export async function POST(request) {
       const hash = await bcrypt.hash(password, 10);
       try {
         const { rows } = await query(
-          'INSERT INTO users (nickname, display_name, password_hash, is_admin, email, terms_accepted_at, terms_version) VALUES ($1,$2,$3,$4,$5,now(),$6) RETURNING *',
+          'INSERT INTO users (nickname, display_name, password_hash, is_admin, email, terms_accepted_at, terms_version, celebration_seen) VALUES ($1,$2,$3,$4,$5,now(),$6,FALSE) RETURNING *',
           [nickname, displayName, hash, isAdminNickname(nickname), cleaned.email, TERMS_VERSION],
         );
         await logAccess(rows[0].id, 'cadastro');
         await createSession(rows[0]);
-        return NextResponse.json({ ok: true });
+        return NextResponse.json({ ok: true, isNew: true });
       } catch (e) {
         if (e.code === '23505') {
           return fail(String(e.constraint || '').includes('email')

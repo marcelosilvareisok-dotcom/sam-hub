@@ -4,17 +4,20 @@ import { query } from '@/lib/db';
 import { createSession, destroySession, currentUser, isAdminNickname, accessState, permissionState } from '@/lib/auth';
 import { TERMS_VERSION } from '@/lib/terms';
 import { cleanEmail } from '@/lib/recovery';
+import { googleEnabled } from '@/lib/google';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
 
 async function mePayload() {
   const me = await currentUser();
-  if (!me) return { user: null, access: { state: 'visitante' }, permissions: permissionState(null) };
+  // O botão "Entrar com Google" só aparece com as chaves ligadas na Vercel.
+  if (!me) return { user: null, access: { state: 'visitante' }, permissions: permissionState(null), googleEnabled: googleEnabled() };
   const { rows } = await query('SELECT * FROM users WHERE id = $1', [me.id]);
   const row = rows[0];
-  if (!row) return { user: null, access: { state: 'visitante' }, permissions: permissionState(null) };
+  if (!row) return { user: null, access: { state: 'visitante' }, permissions: permissionState(null), googleEnabled: googleEnabled() };
   return {
+    googleEnabled: googleEnabled(),
     user: { id: row.id, nickname: row.nickname, displayName: row.display_name, isAdmin: row.is_admin, email: row.email || '', welcomeSeen: !!row.welcome_seen, termsAcceptedAt: row.terms_accepted_at || null, termsVersion: row.terms_version || '' },
     access: accessState(row),
     permissions: permissionState(row),

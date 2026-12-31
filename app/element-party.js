@@ -5,19 +5,15 @@ import { useEffect, useRef, useState } from 'react';
 // Símbolos dos elementos no começo da página: tocar em cada um solta a
 // animação dele na tela toda por ~2 segundos — terra com pedrinhas e
 // poeira subindo, fogo com chamas e faíscas, ar com vento e folhas
-// girando, água com gotas e ondas, e o coraçãozinho celebrando de
-// verdade, com confete e fumacinha nas cores dos elementos. É só
-// diversão: a camada do desenho não recebe clique, então a tela
-// continua livre. Quem usa o aparelho com movimento reduzido não vê
-// a animação.
+// girando, água com gotas e ondas. É só diversão, igual ao coraçãozinho:
+// a camada do desenho não recebe clique, então a tela continua livre.
+// Quem usa o aparelho com movimento reduzido não vê a animação.
 const ELEMENTS = [
   { key: 'terra', icon: '🌍', label: 'Terra' },
   { key: 'fogo', icon: '☀️', label: 'Fogo' },
   { key: 'ar', icon: '☄️', label: 'Ar' },
   { key: 'agua', icon: '🌊', label: 'Água' },
-  { key: 'coracao', icon: '❤️‍🔥', label: 'Coração' },
 ];
-const HEART_COLORS = ['#7bc47f', '#ffb347', '#c9b8ff', '#6ec3ff', '#ff7a9e'];
 const MAX_PARTICLES = 300;
 const rand = (min, max) => min + Math.random() * (max - min);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -80,6 +76,31 @@ function makeParticles(kind, width, height) {
         alpha: rand(0.08, 0.2), life: rand(1.4, 2.1), spin: 0,
       });
     }
+  } else if (kind === 'coracao') {
+    // Coração dos elementos: confete caindo, fumacinha subindo e faíscas
+    // nas cores dos quatro elementos + rosa do coração, tela toda.
+    const cores = ['#7bc47f', '#ffb347', '#c9b8ff', '#6ec3ff', '#ff7a9e'];
+    for (let i = 0; i < 130; i += 1) {
+      add({
+        shape: 'confetti', x: Math.random() * width, y: height * rand(-0.2, 0.45),
+        vx: rand(-70, 70), vy: rand(150, 360), radius: rand(3.5, 7),
+        color: pick(cores), alpha: rand(0.75, 1), life: rand(1.6, 2.4), spin: rand(-9, 9),
+      });
+    }
+    for (let i = 0; i < 70; i += 1) {
+      add({
+        shape: 'dust', x: Math.random() * width, y: height * rand(0.35, 1.08),
+        vx: rand(-35, 35), vy: rand(-170, -65), radius: rand(10, 32),
+        color: pick(cores), alpha: rand(0.16, 0.38), life: rand(1.6, 2.4), spin: 0,
+      });
+    }
+    for (let i = 0; i < 70; i += 1) {
+      add({
+        shape: 'spark', x: Math.random() * width, y: height * rand(0.15, 1.02),
+        vx: rand(-90, 90), vy: rand(-300, -90), radius: rand(1.5, 3.6),
+        color: pick([...cores, '#fff3d6']), alpha: rand(0.75, 1), life: rand(1.2, 2.2), spin: 0,
+      });
+    }
   } else if (kind === 'agua') {
     // Gotas caindo e ondinhas abrindo pela tela.
     for (let i = 0; i < 120; i += 1) {
@@ -96,33 +117,6 @@ function makeParticles(kind, width, height) {
         vx: 0, vy: rand(-14, 6), radius: rand(6, 16),
         color: pick(['#6ec3ff', '#a5ddff']),
         alpha: rand(0.35, 0.7), life: rand(1.5, 2.3), spin: 0,
-      });
-    }
-  } else if (kind === 'coracao') {
-    // Celebração de verdade em tela cheia: confete caindo e fumacinha
-    // subindo, nas cores dos quatro elementos e do coração.
-    for (let i = 0; i < 130; i += 1) {
-      add({
-        shape: 'confetti', x: Math.random() * width, y: height * rand(-0.2, 0.35),
-        vx: rand(-65, 65), vy: rand(120, 300), radius: rand(3.5, 7.5),
-        color: HEART_COLORS[i % HEART_COLORS.length],
-        alpha: rand(0.75, 1), life: rand(1.8, 2.6), spin: rand(-9, 9),
-      });
-    }
-    for (let i = 0; i < 85; i += 1) {
-      add({
-        shape: 'smoke', x: Math.random() * width, y: height * rand(0.35, 1.08),
-        vx: rand(-45, 45), vy: rand(-210, -70), radius: rand(10, 32),
-        color: HEART_COLORS[i % HEART_COLORS.length],
-        alpha: rand(0.16, 0.38), life: rand(1.7, 2.5), spin: 0,
-      });
-    }
-    for (let i = 0; i < 55; i += 1) {
-      add({
-        shape: 'spark', x: Math.random() * width, y: Math.random() * height,
-        vx: rand(-80, 80), vy: rand(-160, -40), radius: rand(1.6, 3.8),
-        color: pick([...HEART_COLORS, '#fff8e7']),
-        alpha: rand(0.75, 1), life: rand(1.4, 2.3), spin: 0,
       });
     }
   }
@@ -178,13 +172,12 @@ export default function ElementParty() {
         p.vy += 130 * dt; // pedrinha sobe e perde força
         p.x += (p.vx + Math.sin(p.age * 2.6 + p.phase) * 16) * dt;
         p.y += p.vy * dt;
+      } else if (p.shape === 'confetti') {
+        p.x += (p.vx + Math.sin(p.age * 5 + p.phase) * 75) * dt;
+        p.y += p.vy * dt;
       } else if (p.kind === 'fogo') {
         p.x += (p.vx + Math.sin(p.age * 6 + p.phase) * 42) * dt;
         p.y += p.vy * dt;
-      } else if (p.kind === 'coracao') {
-        p.x += (p.vx + Math.sin(p.age * 3.2 + p.phase) * 55) * dt;
-        p.y += p.vy * dt;
-        if (p.shape === 'confetti') p.vy += 55 * dt;
       } else {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
@@ -200,7 +193,12 @@ export default function ElementParty() {
       ctx.strokeStyle = p.color;
       ctx.shadowColor = p.color;
 
-      if (p.shape === 'ring') {
+      if (p.shape === 'confetti') {
+        ctx.shadowBlur = 7;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.phase + p.age * p.spin);
+        ctx.fillRect(-p.radius, -p.radius * 0.45, p.radius * 2, p.radius * 0.9);
+      } else if (p.shape === 'ring') {
         // Ondinha: círculo abrindo e afinando.
         ctx.shadowBlur = 8;
         ctx.lineWidth = Math.max(2.4 * (1 - progress), 0.6);
@@ -225,20 +223,6 @@ export default function ElementParty() {
         ctx.shadowBlur = 8;
         ctx.beginPath();
         ctx.ellipse(p.x, p.y, p.radius * 0.62, p.radius * 1.6, 0, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (p.shape === 'confetti') {
-        // Papelzinho virando no ar, como confete de verdade.
-        ctx.shadowBlur = 7;
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.phase + p.age * p.spin);
-        const flip = Math.abs(Math.cos(p.age * 7 + p.phase));
-        ctx.fillRect(-p.radius, -p.radius * 0.55, p.radius * 2 * Math.max(flip, 0.16), p.radius * 1.1);
-      } else if (p.shape === 'smoke') {
-        // Fumacinha colorida crescendo e sumindo.
-        const grow = 0.55 + progress * 2.1;
-        ctx.shadowBlur = 26;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius * grow, 0, Math.PI * 2);
         ctx.fill();
       } else if (p.shape === 'pebble') {
         ctx.shadowBlur = 4;
@@ -298,14 +282,21 @@ export default function ElementParty() {
           type="button"
           className={`element-btn${popping === el.key ? ' popping' : ''}`}
           onClick={() => party(el.key)}
-          aria-label={el.key === 'coracao'
-            ? 'Coração — tocar para celebrar com confete e fumacinha nas cores dos elementos'
-            : `${el.label} — tocar para soltar a animação`}
+          aria-label={`${el.label} — tocar para soltar a animação`}
           title={`Toca aqui: ${el.label}`}
         >
           {el.icon}
         </button>
       ))}
+      <button
+        type="button"
+        className={`element-btn${popping === 'coracao' ? ' popping' : ''}`}
+        onClick={() => party('coracao')}
+        aria-label="Coração — tocar para celebrar com as cores dos elementos"
+        title="Toca aqui: Coração"
+      >
+        ❤️‍🔥
+      </button>
       <canvas ref={canvasRef} className="element-party-canvas" aria-hidden="true" />
     </div>
   );

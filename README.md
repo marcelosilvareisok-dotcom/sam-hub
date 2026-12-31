@@ -237,6 +237,60 @@ acaba, o site avisa com uma mensagem simples e a pessoa publica a ideia do
 jeito dela mesmo. **A chave fica só no servidor** — nunca aparece no
 navegador de quem visita, e você não deve colá-la em chat, grupo ou print.
 
+## Etapa 4.2 — Esqueci minha senha: e-mail, telefone e Google
+
+Quem esquece a senha toca em **Entrar → Esqueci minha senha** e informa o
+**apelido ou o e-mail**. São três caminhos possíveis — hoje o primeiro é o
+que funciona; os outros dois estão explicados para não prometer o que ainda
+não existe:
+
+### 1. E-mail (funcionando, falta só ligar o envio grátis) ✅
+
+- No cadastro, o **e-mail é opcional** (também dá para adicionar/trocar
+  depois em **Meu perfil**). Ele fica privado, nunca aparece na página da
+  pessoa, e serve só para recuperar a senha. Dá até para **entrar com o
+  e-mail** no lugar do apelido.
+- Pedindo a recuperação, o HUB envia um **link/código de uso único, válido
+  por 30 minutos** (guardado no banco só com criptografia/hash). A resposta
+  na tela é sempre genérica — nunca revela se a conta ou o e-mail existe.
+- **Para ligar o envio (grátis, ~5 minutos):** crie conta em
+  [resend.com](https://resend.com) (plano gratuito), crie uma API key em
+  **API Keys** e adicione na Vercel como `RESEND_API_KEY`
+  (Settings → Environment Variables, Production e Preview) + **Redeploy**.
+- **Atenção ao remetente:** sem domínio próprio verificado no Resend, o
+  remetente de teste (`onboarding@resend.dev`) só entrega para o e-mail da
+  sua própria conta Resend. Para enviar para todo mundo, verifique um
+  domínio seu no Resend (Domains → adicionar os registros DNS que ele
+  mostrar) e defina `EMAIL_FROM=HUB <recuperacao@seudominio.com.br>`.
+  Confira também `NEXT_PUBLIC_SITE_URL` com o endereço público do HUB,
+  para o link do e-mail apontar para o lugar certo.
+- **Sem a chave**, nada quebra: a tela avisa que a recuperação por e-mail
+  ainda não está ligada e orienta falar com o dono. E quem **não cadastrou
+  e-mail** também resolve com o dono: no **Painel do dono → Membros**,
+  botão **🔑 Gerar código de recuperação** (vale 24h, uso único, mostrado
+  uma vez para você passar à pessoa; ela cria a senha nova em
+  `/recuperar-senha`). Aproveite e oriente a pessoa a cadastrar um e-mail
+  em Meu perfil para recuperar sozinha da próxima vez.
+
+### 2. Telefone / SMS (não implementado — custa por mensagem) 📵
+
+Existe um **campo opcional de telefone em Meu perfil**, privado, só como
+contato. **Não enviamos código por SMS**: cada SMS custa dinheiro por
+mensagem (provedores como Twilio cobram por envio), então isso só entra um
+dia se o HUB crescer e houver como custear — decisão sua, com calma. Quem
+só tem telefone cadastrado recupera a senha pelo código do dono (acima).
+
+### 3. Login com Google (próximo passo, preparado/documentado) 🔜
+
+Ainda **não** há botão “Entrar com Google”. Para existir, falta: criar um
+projeto no **Google Cloud Console**, configurar a tela de consentimento
+OAuth, criar credenciais **OAuth 2.0** (Client ID/Secret) com a URL de
+retorno do HUB, guardar `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` na
+Vercel e implementar o fluxo ligando a conta Google ao apelido existente
+(sem duplicar conta de quem já usa apelido/senha). Nenhuma conta nem
+credencial foi criada — quando quiser, é um passo guiado, sem custo no
+plano gratuito do Google.
+
 ## Etapa 5 — Publicar
 
 **Deploy** (ou **Deployments** → ⋯ → **Redeploy**). Em 1–2 minutos sai o
@@ -254,9 +308,12 @@ endereço, algo como `sam-hub.vercel.app`. Esse é o link para compartilhar! �
 ## Perguntas rápidas
 
 **Quanto custa?** Nada no plano gratuito (Vercel Hobby + Neon Free).
-**Esqueci a senha?** Não há recuperação automática (sem e-mail). Membro que
-esquecer: o dono remove o perfil no Painel do dono e ele se cadastra de novo.
-Guarde sua senha de dono no cofre seguro.
+**Esqueci a senha?** Em **Entrar → Esqueci minha senha**, com apelido ou
+e-mail: se a conta tiver e-mail e o envio estiver ligado (Etapa 4.2), chega
+um link de uso único válido por 30 minutos. Sem e-mail, o dono gera um
+código no Painel do dono (🔑, vale 24h). Telefone é só contato — sem código
+por SMS. Guarde sua senha de dono no cofre seguro e cadastre um e-mail de
+recuperação na sua conta.
 **Como adiciono um projeto novo?** Painel do dono → Caixinhas → preencher. Ou
 aprove uma sugestão de membro, que vira caixa sozinha.
 **Mudei o código no GitHub, e agora?** A Vercel publica a nova versão sozinha.
@@ -278,8 +335,11 @@ Estrutura: `app/page.js` (telas + painel + lançamento do dia), `app/u/[nickname
 perfil personalizável, meus projetos e conversa), `app/share-corner.js`
 (cantinho de compartilhar), `app/painel/` (rota isolada do dono),
 `app/api/` (auth, boxes, suggestions, members, admin, ideas, idea-comments,
-contributions, ranking, links, projects, friends, profile, messages, messages/file, blob-upload, ai), `lib/social.js` (permissão
+contributions, ranking, links, projects, friends, profile, messages, messages/file, blob-upload, ai, cinema, password-reset), `lib/social.js` (permissão
 social + limites de arquivo), `lib/ai.js` (IA Gemini/Groq, chave só no servidor),
+`lib/recovery.js` (e-mail opcional + código de recuperação com hash, envio
+Resend), `app/password-input.js` (olhinho mostrar/ocultar senha),
+`app/recuperar-senha/` (criar senha nova com o código),
 `app/opengraph-image.js` (imagem da prévia de compartilhamento),
 `lib/db.js` (banco + caixinhas iniciais), `lib/auth.js` (sessão e permissões).
 PWA/offline: `public/manifest.webmanifest` + `public/icons/` (ícones),

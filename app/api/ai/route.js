@@ -34,7 +34,7 @@ export async function POST(request) {
     if (s.error) return fail(s.error, s.status);
 
     if (!aiProvider()) {
-      return fail('IA em breve ✨ O dono ainda não ligou a IA gratuita. Sua ideia já pode ser publicada do seu jeito!', 503, { unavailable: true });
+      return fail('Essa ajuda ainda não está ligada. Pode publicar do teu jeito mesmo.', 503, { unavailable: true });
     }
 
     const d = await request.json().catch(() => ({}));
@@ -43,7 +43,7 @@ export async function POST(request) {
     const title = String(d.title || '').trim().slice(0, 100);
     const description = String(d.description || '').trim().slice(0, maxDescription);
     if (!title && !description) {
-      return fail('Escreva primeiro um título ou uma descrição, mesmo do seu jeito, que a IA ajuda a melhorar.');
+      return fail('Escreve primeiro um título ou uma descrição, mesmo do teu jeito.');
     }
 
     // Reserva 1 uso do dia (atômico): estourou o limite, nem chama o provedor.
@@ -57,7 +57,7 @@ export async function POST(request) {
       [s.me.id, day, limit],
     );
     if (reserved.rows.length === 0) {
-      return fail(`Você já usou a IA ${limit} vez(es) hoje, que é o limite grátis por pessoa. Amanhã libera de novo — e sua ideia pode ser publicada do seu jeito agora. 🙏`, 429, { remaining: 0, limit });
+      return fail(`Você já usou essa ajuda ${limit} vez(es) hoje, que é o limite grátis. Amanhã libera de novo — e pode publicar do teu jeito agora.`, 429, { remaining: 0, limit });
     }
     const uses = reserved.rows[0].uses;
 

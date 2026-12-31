@@ -3,7 +3,7 @@
 // nada de link inventado.
 export const OWNER_CONTACTS = [
   { key: 'call', label: '📞 Ligar pro Marcelo', detail: '(94) 99103-0406', url: 'tel:+5594991030406' },
-  { key: 'whatsapp', label: 'WhatsApp', detail: '(94) 99103-0406', url: 'https://wa.me/5594991030406' },
+  { key: 'whatsapp', label: '💬 WhatsApp do Marcelo', detail: 'abre a conversa; toca no telefone pra ligar', url: 'https://wa.me/5594991030406' },
   { key: 'instagram', label: 'Instagram', detail: '@kuidapromocoes', url: 'https://instagram.com/kuidapromocoes' },
   { key: 'tiktok', label: 'TikTok', detail: '@sam.os.quatro.ele', url: 'https://tiktok.com/@sam.os.quatro.ele' },
 ];

@@ -53,8 +53,8 @@ não doa.
   botão **Como funciona** no topo; ele some ao abrir a explicação, fechar as
   boas-vindas ou tocar no ✕ dele — sem atrapalhar a experiência.
 - **Organização intuitiva da página inicial**: menu principal **fixo no topo**
-  (rola junto no celular, com a seção atual destacada) — **Caixinhas, Ideias, Cinema, Contribua, Amigos e Minha página** — cada
-  item rola suavemente até a sua seção. A ordem para quem chega é:
+  (rola junto no celular, com a seção atual destacada) — **Caixinhas, Ideias, Cinema, Contribua, Amigos, Minha página e Por dentro do HUB** — cada
+  item rola suavemente até a sua seção (o último abre a página pública do projeto). A ordem para quem chega é:
   **Pergunte ao HUB** → boas-vindas curtas → **caixinhas** (com projetos da comunidade e o botão
   **Sugerir um projeto**) → **Destaque de hoje** → **ideias** →
   **cinema** → **contribua** → **amigos/conversa** → **minha página** →
@@ -77,6 +77,15 @@ não doa.
   obrigatória (conferido também no servidor) e o **aceite fica registrado na
   conta** (data + versão dos termos, em `lib/terms.js`). É um documento simples
   de projeto em evolução — não substitui advogado.
+- 🛠️ **Por dentro do HUB** (`/por-dentro`, link no menu principal e no
+  rodapé): página pública, sem precisar de conta, que conta em linguagem
+  simples a engenharia do projeto do começo ao fim — o que já foi feito
+  (caixinhas, comunidade, ideias, cinema, amigos, IA, PWA, contato,
+  animações e doação voluntária), como funciona por dentro (site na
+  Vercel, código no GitHub, banco Neon, arquivos no Blob, senha com hash e
+  IA com limite diário) e o que ainda pode melhorar (recuperação por
+  e-mail para todos, entrar com Google, domínio próprio etc.). No fim,
+  convida quem quiser ajudar a deixar uma ideia ou contribuição.
 - **O dono** (você) tem um **painel administrativo completo e isolado**
   (botão **Painel do dono** ou endereço `/painel`), com acesso exclusivo
   pelo seu login único (`ADMIN_NICKNAME`).
@@ -405,6 +414,8 @@ npm run dev                  # http://localhost:3000
 ```
 
 Estrutura: `app/page.js` (telas + painel + lançamento do dia),
+`app/por-dentro/page.js` (página pública “Por dentro do HUB”: o que já foi
+feito, como funciona e o que pode melhorar),
 `app/heart-party.js` (coraçãozinho clicável da marca, fumacinha nas cores
 dos elementos), `app/element-party.js` (símbolos dos elementos clicáveis,
 cada um com a sua animação), `app/owner-contact.js` (área “Fala comigo”

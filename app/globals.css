@@ -258,6 +258,21 @@ section.panel.terms{max-width:760px;margin-left:auto;margin-right:auto;text-alig
 .terms ul{margin:0 0 12px;padding-left:22px}
 .terms b{color:var(--text)}
 
+/* Por dentro do HUB: engenharia do projeto em linguagem simples */
+.inside-hub .inside-kicker{color:var(--gold);font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+.inside-hub h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(32px,6vw,44px);line-height:1.08;margin:0 0 12px}
+.inside-hub h3{scroll-margin-top:110px}
+.inside-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 4px}
+.inside-shortcuts a{border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:var(--text);font-size:14px;font-weight:700;background:rgba(255,255,255,.035)}
+.inside-shortcuts a:hover{border-color:rgba(232,196,118,.65);color:var(--gold)}
+.inside-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.inside-grid article{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(255,255,255,.03)}
+.inside-grid h4{font-family:Georgia,'Times New Roman',serif;font-size:19px;margin:0 0 7px}
+.inside-grid p{font-size:14.5px;margin:0}
+.inside-invite{margin-top:30px;border:1px solid rgba(232,196,118,.38);border-radius:18px;padding:22px;background:rgba(232,196,118,.055)}
+.inside-invite h3{margin-top:0}
+.inside-invite .link-row{margin-top:16px}
+
 /* Organização intuitiva da home: menu fixo, seções claras e formulários recolhidos */
 .topbar-in{padding-top:10px;padding-bottom:10px}
 .main-nav{border-top:1px solid var(--line);background:rgba(11,14,23,.38)}

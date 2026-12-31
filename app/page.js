@@ -312,6 +312,7 @@ export default function Home() {
               <a key={id} href={`#${id}`} className={activeSection === id ? 'active' : ''}
                 aria-current={activeSection === id ? 'true' : undefined}>{label}</a>
             ))}
+            <a href="/por-dentro">Por dentro do HUB</a>
           </div>
         </nav>
       </div>
@@ -622,6 +623,7 @@ export default function Home() {
           <nav className="footer-nav" aria-label="Atalhos do HUB">
             {NAV_ITEMS.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
             <a href="#redes">Redes sociais</a>
+            <a href="/por-dentro">Por dentro do HUB</a>
           </nav>
           <div><a className="footer-link" href="/termos">Termos de Uso e Privacidade</a></div>
         </footer>

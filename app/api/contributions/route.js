@@ -52,11 +52,11 @@ export async function POST(request) {
     const s = await socialUser();
     if (s.error) return fail(s.error, s.status);
     const form = await request.formData().catch(() => null);
-    if (!form) return fail('Envio inválido.');
+    if (!form) return fail('Não consegui ler esse envio. Tenta de novo.');
     const title = String(form.get('title') || '').trim().slice(0, 100);
     const description = String(form.get('description') || '').trim().slice(0, 1000);
-    if (!title) return fail('Dê um título para a sua contribuição.');
-    if (!description) return fail('Explique em texto o que você está compartilhando.');
+    if (!title) return fail('Falta um título pra tua contribuição.');
+    if (!description) return fail('Conta em texto o que você está compartilhando.');
     const link = cleanHttpUrl(form.get('url'), 'Link');
     if (link.error) return fail(link.error);
     const file = await readUploadedFile(form);
@@ -79,13 +79,13 @@ export async function PATCH(request) {
     const s = await socialUser();
     if (s.error) return fail(s.error, s.status);
     const d = await request.json().catch(() => ({}));
-    if (!d.id) return fail('Informe a contribuição.');
+    if (!d.id) return fail('Falta dizer qual contribuição.');
     const { rows } = await query('SELECT * FROM contributions WHERE id = $1', [d.id]);
     const c = rows[0];
-    if (!c) return fail('Contribuição não encontrada.', 404);
+    if (!c) return fail('Não achei essa contribuição.', 404);
 
     if (d.action === 'vote') {
-      if (c.status !== 'aprovada') return fail('Só dá para votar em contribuição aprovada.');
+      if (c.status !== 'aprovada') return fail('Só dá pra votar depois que a contribuição for aprovada.');
       const del = await query(
         'DELETE FROM contribution_votes WHERE contribution_id = $1 AND user_id = $2 RETURNING contribution_id',
         [c.id, s.me.id],
@@ -101,7 +101,7 @@ export async function PATCH(request) {
       await query('UPDATE contributions SET status = $1 WHERE id = $2', [status, c.id]);
       return NextResponse.json({ ok: true, status });
     }
-    return fail('Ação desconhecida.');
+    return fail('Não entendi esse pedido.');
   } catch (e) { return fail(e.message, 500); }
 }
 
@@ -111,10 +111,10 @@ export async function DELETE(request) {
     const s = await socialUser();
     if (s.error) return fail(s.error, s.status);
     const d = await request.json().catch(() => ({}));
-    if (!d.id) return fail('Informe a contribuição.');
+    if (!d.id) return fail('Falta dizer qual contribuição.');
     const { rows } = await query('SELECT * FROM contributions WHERE id = $1', [d.id]);
     const c = rows[0];
-    if (!c) return fail('Contribuição não encontrada.', 404);
+    if (!c) return fail('Não achei essa contribuição.', 404);
     if (!s.me.isAdmin && c.author_id !== s.me.id) {
       return fail('Só o dono ou quem contribuiu pode apagar.', 403);
     }

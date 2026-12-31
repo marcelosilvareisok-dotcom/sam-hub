@@ -9,6 +9,7 @@ export default function MusicBox({ me, onNotice, onError }) {
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [sending, setSending] = useState(false);
+  const [status, setStatus] = useState('');
   const audioRef = useRef(null);
   const fileRef = useRef(null);
 
@@ -49,24 +50,44 @@ export default function MusicBox({ me, onNotice, onError }) {
     event.target.value = '';
     if (!files.length) return;
     setSending(true);
+    const TYPES = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', opus: 'audio/opus', wav: 'audio/wav', flac: 'audio/flac', webm: 'audio/webm', amr: 'audio/amr', '3gp': 'audio/3gpp' };
     try {
       const { upload } = await import('@vercel/blob/client');
       for (const file of files) {
-        if (!file.type.startsWith('audio/')) throw new Error(`“${file.name}” não é música/áudio.`);
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        // Celular às vezes manda tipo vazio/estranho: vale a extensão.
+        const type = TYPES[ext] || (file.type.startsWith('audio/') ? file.type : '');
+        if (!type) throw new Error(`“${file.name}” não é música/áudio.`);
         if (file.size > 20 * 1024 * 1024) throw new Error(`“${file.name}” passa de 20 MB.`);
-        const blob = await upload(file.name, file, {
-          access: 'public', handleUploadUrl: '/api/blob-upload', contentType: file.type,
-        });
+        const safe = file.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '-');
+        setStatus(`Enviando “${file.name}”… 0%`);
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 120000);
+        let blob;
+        try {
+          blob = await upload(`musicas/${Date.now()}-${safe}`, file, {
+            access: 'public', handleUploadUrl: '/api/blob-upload', contentType: type,
+            abortSignal: ctrl.signal,
+            onUploadProgress: ({ percentage }) => setStatus(`Enviando “${file.name}”… ${Math.round(percentage)}%`),
+          });
+        } catch (e) {
+          throw new Error(ctrl.signal.aborted
+            ? 'O envio demorou demais e foi cancelado. Tenta de novo numa internet melhor.'
+            : `Não deu pra enviar “${file.name}”: ${e.message || 'erro no armazenamento'}`);
+        } finally { clearTimeout(timer); }
+        setStatus(`Guardando “${file.name}” na tua lista…`);
         const res = await fetch('/api/musics', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title: file.name.replace(/\.[^.]+$/, ''), url: blob.url, fileType: file.type, fileSize: file.size }),
+          body: JSON.stringify({ title: file.name.replace(/\.[^.]+$/, ''), url: blob.url, fileType: type, fileSize: file.size }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'Não deu pra guardar a música.');
       }
+      setStatus('Música guardada nas tuas Minhas Músicas. 🎵');
       onNotice?.('Música guardada nas tuas Minhas Músicas. 🎵');
       await load();
     } catch (err) {
+      setStatus(`⚠️ ${err.message || 'Não deu pra enviar a música agora.'}`);
       onError?.(err.message || 'Não deu pra enviar a música agora.');
     } finally { setSending(false); }
   }
@@ -102,6 +123,7 @@ export default function MusicBox({ me, onNotice, onError }) {
         )}
       </div>
 
+      {status && <p className="sub" role="status">{status}</p>}
       {!me && <p className="sub">Entra na tua conta pra enviar e ouvir tuas músicas aqui.</p>}
 
       {me && !musics.length && (

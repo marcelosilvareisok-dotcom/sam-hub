@@ -423,6 +423,13 @@ export default function Social({ me, permissions, onNotice, onError, onOpenRegis
             <button className="btn gold section-action" type="button" onClick={onOpenRegister}>Criar conta grátis</button>
           ) : null}
         </div>
+        <div className="item idea">
+          <div style={{ flex: 1 }}>
+            <b>😂 Vídeo engraçado do Marcelo</b>
+            <p className="sub">Pra rir um pouco na parte de entretenimento do HUB.</p>
+          </div>
+          <a className="btn gold" href="https://youtube.com/shorts/t13EQNcEu9A?si=UXjGBy6XZP0oxSI2" target="_blank" rel="noreferrer">Assistir</a>
+        </div>
         <p className="sub">Só entra indicação de lugar certo pra assistir. <b>O HUB não guarda filme nenhum</b> — o link te leva pra plataforma.</p>
         {me && !canSocial ? (
           <div className="status" style={{ margin: 0 }}>{permissions?.reason || 'O dono desativou a parte social para a sua conta. Fale com o Marcelo.'}</div>

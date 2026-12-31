@@ -14,9 +14,8 @@ export default async function PainelPage() {
     return (
       <main className="wrap">
         <header className="hero">
-          <div className="elements">👑</div>
           <h1>Painel do dono</h1>
-          <p>Esta área é exclusiva do dono do HUB. Faça login com a conta do dono na página inicial para acessar.</p>
+          <p>Esta parte é só do dono. Entra com a conta do dono na página inicial pra abrir.</p>
           <div className="cta"><a className="btn gold" href="/">Voltar ao HUB</a></div>
         </header>
       </main>

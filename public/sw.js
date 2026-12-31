@@ -3,7 +3,7 @@
    no que já carregou mesmo sem internet.
    NÃO guarda dados privados (login, painel, membros, sugestões):
    isso sempre vem da rede e precisa de internet. */
-const VERSION = 'sam-hub-v8';
+const VERSION = 'sam-hub-v9';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const DATA_CACHE = `${VERSION}-data`;

@@ -318,9 +318,9 @@ navegador de quem visita, e você não deve colá-la em chat, grupo ou print.
 ## Etapa 4.2 — Esqueci minha senha: e-mail, telefone e Google
 
 Quem esquece a senha toca em **Entrar → Esqueci minha senha** e informa o
-**apelido ou o e-mail**. São três caminhos possíveis — hoje o primeiro é o
-que funciona; os outros dois estão explicados para não prometer o que ainda
-não existe:
+**apelido ou o e-mail**. São três caminhos — o primeiro funciona (falta só
+ligar o envio), o segundo não existe de propósito e o terceiro, entrar com
+Google, já está pronto no código, faltando só a chave gratuita:
 
 ### 1. E-mail (funcionando, falta só ligar o envio grátis) ✅
 
@@ -358,16 +358,42 @@ mensagem (provedores como Twilio cobram por envio), então isso só entra um
 dia se o HUB crescer e houver como custear — decisão sua, com calma. Quem
 só tem telefone cadastrado recupera a senha pelo código do dono (acima).
 
-### 3. Login com Google (próximo passo, preparado/documentado) 🔜
+### 3. Entrar com Google (pronto no código, falta só a chave grátis) ✅
 
-Ainda **não** há botão “Entrar com Google”. Para existir, falta: criar um
-projeto no **Google Cloud Console**, configurar a tela de consentimento
-OAuth, criar credenciais **OAuth 2.0** (Client ID/Secret) com a URL de
-retorno do HUB, guardar `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` na
-Vercel e implementar o fluxo ligando a conta Google ao apelido existente
-(sem duplicar conta de quem já usa apelido/senha). Nenhuma conta nem
-credencial foi criada — quando quiser, é um passo guiado, sem custo no
-plano gratuito do Google.
+O botão **“Entrar com Google”** já existe nas telas de entrar e criar
+conta — ele só **aparece depois** que as duas chaves abaixo forem coladas
+na Vercel. Sem as chaves, aparece só um aviso simples (“chega em breve”)
+e nada quebra. Quem entra pelo Google:
+
+- se já tem conta no HUB com o **mesmo e-mail**, entra nela (o Google fica
+  ligado à conta, sem duplicar nada);
+- se é a primeira vez, a conta nasce na hora, com apelido gerado do nome
+  e o aceite dos Termos registrado — sem precisar criar outra senha.
+
+**Passo a passo pra criar a chave (grátis, ~10 minutos):**
+
+1. Abra [console.cloud.google.com](https://console.cloud.google.com) com
+   sua conta Google e crie um **projeto novo** (nome pode ser `HUB`).
+2. No menu, vá em **APIs e serviços → Tela de consentimento OAuth**:
+   tipo **Externo**, nome do app `HUB`, seu e-mail nos campos pedidos e
+   salve. Se aparecer status “Teste”, clique em **Publicar app** (sem
+   publicar, só e-mails de teste conseguem entrar).
+3. Vá em **APIs e serviços → Credenciais → Criar credenciais → ID do
+   cliente OAuth**, tipo **Aplicativo da Web**, nome `HUB`.
+4. Em **URIs de redirecionamento autorizados**, adicione os **dois**
+   endereços de retorno (um de cada vez):
+   - `https://hubcriadopormarcelo.vercel.app/api/auth/google/callback`
+   - `https://sam-hub-eight.vercel.app/api/auth/google/callback`
+5. Clique em **Criar**. O Google mostra o **ID do cliente** e a **chave
+   secreta do cliente** — copie os dois (não cole em chat, grupo ou print).
+6. Na **Vercel** (projeto `sam-hub` → Settings → Environment Variables),
+   adicione `GOOGLE_CLIENT_ID` com o ID e `GOOGLE_CLIENT_SECRET` com a
+   chave secreta, em **Production** (e Preview, se quiser), e salve.
+7. Vá em **Deployments → ⋯ → Redeploy**. Quando ficar pronto, abra o HUB,
+   toque em **Entrar** e o botão **Entrar com Google** já está lá.
+
+As chaves ficam **só no servidor** — nunca aparecem no navegador de quem
+visita. É tudo no plano gratuito do Google, sem cartão.
 
 ## Etapa 5 — Publicar
 
@@ -429,7 +455,9 @@ contributions, ranking, links, projects, friends, profile, messages, messages/fi
 social + limites de arquivo), `lib/ai.js` (IA Gemini/Groq, chave só no servidor),
 `lib/hub-guide.js` (mapa fixo do HUB + guia por palavras-chave do assistente),
 `lib/recovery.js` (e-mail opcional + código de recuperação com hash, envio
-Resend), `app/password-input.js` (olhinho mostrar/ocultar senha),
+Resend), `lib/google.js` + `app/api/auth/google/` (“Entrar com Google”,
+OAuth no servidor, chaves só na Vercel),
+`app/password-input.js` (olhinho mostrar/ocultar senha),
 `app/recuperar-senha/` (criar senha nova com o código),
 `app/opengraph-image.js` (imagem da prévia de compartilhamento),
 `lib/db.js` (banco + caixinhas iniciais), `lib/auth.js` (sessão e permissões).

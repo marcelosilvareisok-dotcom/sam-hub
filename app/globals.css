@@ -384,3 +384,6 @@ section.panel .section-head h2{font-size:clamp(25px,4vw,30px)}
 .celebrate-example{margin:26px auto 0;max-width:760px}
 .celebrate-example svg{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line)}
 .celebrate-example figcaption{margin-top:10px;color:var(--muted);font-size:14px}
+
+.party-close{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:95;width:52px;height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(11,14,23,.72);color:#fff;font-size:22px;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.party-close:active{transform:translate(-50%,-50%) scale(.94)}

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 // para usar, porque o desenho fica numa camada que não recebe clique e
 // some em ~2 segundos.
 const COLORS = ['#7bc47f', '#ffb347', '#c9b8ff', '#6ec3ff', '#ff7a9e'];
-const MAX_PARTICLES = 260;
+const MAX_PARTICLES = 90;
 
 export default function HeartParty() {
   const canvasRef = useRef(null);
@@ -16,6 +16,8 @@ export default function HeartParty() {
   const lastTimeRef = useRef(0);
   const popTimerRef = useRef(null);
   const [popping, setPopping] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
+  const closeTimerRef = useRef(null);
 
   useEffect(() => () => {
     if (frameRef.current) cancelAnimationFrame(frameRef.current);
@@ -24,7 +26,7 @@ export default function HeartParty() {
   }, []);
 
   function resizeCanvas(canvas) {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = Math.round(window.innerWidth * ratio);
     canvas.height = Math.round(window.innerHeight * ratio);
     canvas.style.width = `${window.innerWidth}px`;
@@ -38,7 +40,7 @@ export default function HeartParty() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.25);
     const dt = Math.min((now - (lastTimeRef.current || now)) / 1000, 0.05);
     lastTimeRef.current = now;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -63,7 +65,7 @@ export default function HeartParty() {
       ctx.globalAlpha = alpha;
       ctx.globalCompositeOperation = 'lighter';
       ctx.shadowColor = particle.color;
-      ctx.shadowBlur = particle.sparkle ? 16 : 24;
+      ctx.shadowBlur = 0;
       ctx.fillStyle = particle.color;
       ctx.beginPath();
       ctx.arc(particle.x, particle.y, radius, 0, Math.PI * 2);
@@ -89,7 +91,19 @@ export default function HeartParty() {
     }
   }
 
+  function closeParty() {
+    particlesRef.current = [];
+    if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    frameRef.current = null;
+    const canvas = canvasRef.current;
+    if (canvas) canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+    setCelebrating(false);
+  }
+
   function party(event) {
+    setCelebrating(true);
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => setCelebrating(false), 2800);
     setPopping(false);
     if (popTimerRef.current) clearTimeout(popTimerRef.current);
     // Reinicia a pulsada mesmo em toques seguidos.
@@ -108,7 +122,7 @@ export default function HeartParty() {
     const width = window.innerWidth;
     const height = window.innerHeight;
     const room = Math.max(MAX_PARTICLES - particlesRef.current.length, 0);
-    const amount = Math.min(170, room);
+    const amount = Math.min(70, room);
 
     for (let i = 0; i < amount; i += 1) {
       const sparkle = Math.random() < 0.24;
@@ -155,6 +169,9 @@ export default function HeartParty() {
         ❤️‍🔥
       </button>
       <canvas ref={canvasRef} className="heart-party-canvas" aria-hidden="true" />
+      {celebrating && (
+        <button type="button" className="party-close" onClick={closeParty} aria-label="Fechar a animação">✕</button>
+      )}
     </>
   );
 }

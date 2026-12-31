@@ -14,7 +14,7 @@ const ELEMENTS = [
   { key: 'ar', icon: '☄️', label: 'Ar' },
   { key: 'agua', icon: '🌊', label: 'Água' },
 ];
-const MAX_PARTICLES = 300;
+const MAX_PARTICLES = 110;
 const rand = (min, max) => min + Math.random() * (max - min);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -24,7 +24,7 @@ function makeParticles(kind, width, height) {
 
   if (kind === 'terra') {
     // Pedrinhas subindo do chão + poeira marrom/verde espalhada.
-    for (let i = 0; i < 90; i += 1) {
+    for (let i = 0; i < 30; i += 1) {
       add({
         shape: 'pebble', x: Math.random() * width, y: height * rand(0.55, 1.05),
         vx: rand(-35, 35), vy: rand(-190, -70), radius: rand(2, 6),
@@ -32,7 +32,7 @@ function makeParticles(kind, width, height) {
         alpha: rand(0.55, 0.95), life: rand(1.5, 2.2), spin: rand(-4, 4),
       });
     }
-    for (let i = 0; i < 55; i += 1) {
+    for (let i = 0; i < 18; i += 1) {
       add({
         shape: 'dust', x: Math.random() * width, y: height * rand(0.35, 1.05),
         vx: rand(-25, 25), vy: rand(-95, -35), radius: rand(12, 34),
@@ -42,7 +42,7 @@ function makeParticles(kind, width, height) {
     }
   } else if (kind === 'fogo') {
     // Chamas subindo rápido e faíscas brilhando.
-    for (let i = 0; i < 95; i += 1) {
+    for (let i = 0; i < 31; i += 1) {
       add({
         shape: 'flame', x: Math.random() * width, y: height * rand(0.5, 1.08),
         vx: rand(-30, 30), vy: rand(-330, -150), radius: rand(8, 24),
@@ -50,7 +50,7 @@ function makeParticles(kind, width, height) {
         alpha: rand(0.3, 0.62), life: rand(1.2, 2), spin: 0,
       });
     }
-    for (let i = 0; i < 70; i += 1) {
+    for (let i = 0; i < 23; i += 1) {
       add({
         shape: 'spark', x: Math.random() * width, y: height * rand(0.4, 1.05),
         vx: rand(-70, 70), vy: rand(-420, -180), radius: rand(1.4, 3.4),
@@ -60,7 +60,7 @@ function makeParticles(kind, width, height) {
     }
   } else if (kind === 'ar') {
     // Vento atravessando a tela com folhas girando no redemoinho.
-    for (let i = 0; i < 80; i += 1) {
+    for (let i = 0; i < 26; i += 1) {
       add({
         shape: 'leaf', x: rand(-0.1, 0.75) * width, y: Math.random() * height,
         vx: rand(120, 300), vy: rand(-45, 25), radius: rand(4, 9),
@@ -68,7 +68,7 @@ function makeParticles(kind, width, height) {
         alpha: rand(0.5, 0.95), life: rand(1.6, 2.3), spin: rand(-7, 7),
       });
     }
-    for (let i = 0; i < 45; i += 1) {
+    for (let i = 0; i < 15; i += 1) {
       add({
         shape: 'gust', x: rand(-0.1, 0.6) * width, y: Math.random() * height,
         vx: rand(190, 380), vy: rand(-20, 20), radius: rand(16, 42),
@@ -80,21 +80,21 @@ function makeParticles(kind, width, height) {
     // Coração dos elementos: confete caindo, fumacinha subindo e faíscas
     // nas cores dos quatro elementos + rosa do coração, tela toda.
     const cores = ['#7bc47f', '#ffb347', '#c9b8ff', '#6ec3ff', '#ff7a9e'];
-    for (let i = 0; i < 130; i += 1) {
+    for (let i = 0; i < 43; i += 1) {
       add({
         shape: 'confetti', x: Math.random() * width, y: height * rand(-0.2, 0.45),
         vx: rand(-70, 70), vy: rand(150, 360), radius: rand(3.5, 7),
         color: pick(cores), alpha: rand(0.75, 1), life: rand(1.6, 2.4), spin: rand(-9, 9),
       });
     }
-    for (let i = 0; i < 70; i += 1) {
+    for (let i = 0; i < 23; i += 1) {
       add({
         shape: 'dust', x: Math.random() * width, y: height * rand(0.35, 1.08),
         vx: rand(-35, 35), vy: rand(-170, -65), radius: rand(10, 32),
         color: pick(cores), alpha: rand(0.16, 0.38), life: rand(1.6, 2.4), spin: 0,
       });
     }
-    for (let i = 0; i < 70; i += 1) {
+    for (let i = 0; i < 23; i += 1) {
       add({
         shape: 'spark', x: Math.random() * width, y: height * rand(0.15, 1.02),
         vx: rand(-90, 90), vy: rand(-300, -90), radius: rand(1.5, 3.6),
@@ -103,7 +103,7 @@ function makeParticles(kind, width, height) {
     }
   } else if (kind === 'agua') {
     // Gotas caindo e ondinhas abrindo pela tela.
-    for (let i = 0; i < 120; i += 1) {
+    for (let i = 0; i < 40; i += 1) {
       add({
         shape: 'drop', x: Math.random() * width, y: height * rand(-0.15, 0.55),
         vx: rand(-18, 18), vy: rand(190, 380), radius: rand(2, 5),
@@ -111,7 +111,7 @@ function makeParticles(kind, width, height) {
         alpha: rand(0.55, 0.95), life: rand(1.3, 2.1), spin: 0,
       });
     }
-    for (let i = 0; i < 34; i += 1) {
+    for (let i = 0; i < 12; i += 1) {
       add({
         shape: 'ring', x: Math.random() * width, y: height * rand(0.25, 0.98),
         vx: 0, vy: rand(-14, 6), radius: rand(6, 16),
@@ -130,6 +130,8 @@ export default function ElementParty() {
   const lastTimeRef = useRef(0);
   const popTimerRef = useRef(null);
   const [popping, setPopping] = useState('');
+  const [celebrating, setCelebrating] = useState(false);
+  const closeTimerRef = useRef(null);
 
   useEffect(() => () => {
     if (frameRef.current) cancelAnimationFrame(frameRef.current);
@@ -138,7 +140,7 @@ export default function ElementParty() {
   }, []);
 
   function resizeCanvas(canvas) {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = Math.round(window.innerWidth * ratio);
     canvas.height = Math.round(window.innerHeight * ratio);
     canvas.style.width = `${window.innerWidth}px`;
@@ -152,7 +154,7 @@ export default function ElementParty() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.25);
     const dt = Math.min((now - (lastTimeRef.current || now)) / 1000, 0.05);
     lastTimeRef.current = now;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -194,19 +196,19 @@ export default function ElementParty() {
       ctx.shadowColor = p.color;
 
       if (p.shape === 'confetti') {
-        ctx.shadowBlur = 7;
+        ctx.shadowBlur = 0;
         ctx.translate(p.x, p.y);
         ctx.rotate(p.phase + p.age * p.spin);
         ctx.fillRect(-p.radius, -p.radius * 0.45, p.radius * 2, p.radius * 0.9);
       } else if (p.shape === 'ring') {
         // Ondinha: círculo abrindo e afinando.
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 0;
         ctx.lineWidth = Math.max(2.4 * (1 - progress), 0.6);
         ctx.beginPath();
         ctx.ellipse(p.x, p.y, p.radius * (1 + progress * 4.2), p.radius * 0.42 * (1 + progress * 4.2), 0, 0, Math.PI * 2);
         ctx.stroke();
       } else if (p.shape === 'leaf') {
-        ctx.shadowBlur = 6;
+        ctx.shadowBlur = 0;
         ctx.translate(p.x, p.y);
         ctx.rotate(p.phase + p.age * p.spin);
         ctx.beginPath();
@@ -215,17 +217,17 @@ export default function ElementParty() {
       } else if (p.shape === 'flame') {
         // Chama: gota esticada pra cima, encolhendo no caminho.
         const r = p.radius * (1 - progress * 0.65);
-        ctx.shadowBlur = 22;
+        ctx.shadowBlur = 0;
         ctx.beginPath();
         ctx.ellipse(p.x, p.y, r * 0.62, r * 1.45, 0, 0, Math.PI * 2);
         ctx.fill();
       } else if (p.shape === 'drop') {
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 0;
         ctx.beginPath();
         ctx.ellipse(p.x, p.y, p.radius * 0.62, p.radius * 1.6, 0, 0, Math.PI * 2);
         ctx.fill();
       } else if (p.shape === 'pebble') {
-        ctx.shadowBlur = 4;
+        ctx.shadowBlur = 0;
         ctx.translate(p.x, p.y);
         ctx.rotate(p.phase + p.age * p.spin);
         ctx.beginPath();
@@ -234,7 +236,7 @@ export default function ElementParty() {
       } else {
         // Poeira, vento e faísca: bolinha macia (vento esticado de lado).
         const grow = p.shape === 'spark' ? 1 - progress * 0.5 : 0.6 + progress * 1.7;
-        ctx.shadowBlur = p.shape === 'spark' ? 14 : 20;
+        ctx.shadowBlur = 0;
         ctx.beginPath();
         ctx.ellipse(p.x, p.y, p.radius * grow * (p.shape === 'gust' ? 2.1 : 1), p.radius * grow, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -252,7 +254,19 @@ export default function ElementParty() {
     }
   }
 
+  function closeParty() {
+    particlesRef.current = [];
+    if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    frameRef.current = null;
+    const canvas = canvasRef.current;
+    if (canvas) canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+    setCelebrating(false);
+  }
+
   function party(kind) {
+    setCelebrating(true);
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => setCelebrating(false), 2800);
     setPopping('');
     if (popTimerRef.current) clearTimeout(popTimerRef.current);
     requestAnimationFrame(() => setPopping(kind));
@@ -298,6 +312,9 @@ export default function ElementParty() {
         ❤️‍🔥
       </button>
       <canvas ref={canvasRef} className="element-party-canvas" aria-hidden="true" />
+      {celebrating && (
+        <button type="button" className="party-close" onClick={closeParty} aria-label="Fechar a animação">✕</button>
+      )}
     </div>
   );
 }

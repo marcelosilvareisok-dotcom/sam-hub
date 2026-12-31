@@ -45,7 +45,10 @@ export default function Termos() {
           <h3>3. Sua conta, sua responsabilidade</h3>
           <p>
             Para participar (deixar ideias, votar, fazer amigos, conversar, contribuir e montar
-            sua página), você cria uma conta com apelido e senha. O e-mail é
+            sua página), você cria uma conta com apelido e senha — ou entra
+            com a sua conta do Google, sem criar outra senha (nesse caso, o
+            HUB recebe do Google só seu nome e seu e-mail confirmado, e entrar
+            pelo Google vale como aceite destes termos). O e-mail é
             <b> opcional</b> e serve só para recuperar a senha se você esquecer.
             Guarde sua senha só para você: <b>você é responsável pelo que for publicado
             usando a sua conta</b> (ideias, comentários, projetos, links, mensagens e arquivos).
@@ -77,6 +80,9 @@ export default function Termos() {
           <p>O HUB guarda só o necessário para funcionar:</p>
           <ul>
             <li><b>Apelido e nome</b> — para identificar você na comunidade e na sua página;</li>
+            <li><b>Conta do Google (se você entrar por ela)</b> — guardamos um código
+              de identificação do Google ligado à sua conta, para reconhecer você
+              na próxima entrada. Sua senha do Google nunca passa pelo HUB;</li>
             <li><b>E-mail de recuperação (opcional) e telefone de contato (opcional)</b> —
               ficam privados, nunca aparecem na sua página. O e-mail serve só para
               recuperar a senha; o telefone é só contato, <b>não enviamos código por SMS</b>;</li>

@@ -20,7 +20,7 @@ export async function DELETE(request) {
     const me = await currentUser();
     if (!me?.isAdmin) return NextResponse.json({ error: 'Só o dono remove membros.' }, { status: 403 });
     const d = await request.json().catch(() => ({}));
-    if (!d.id || d.id === me.id) return NextResponse.json({ error: 'Informe o membro (não pode ser você).' }, { status: 400 });
+    if (!d.id || d.id === me.id) return NextResponse.json({ error: 'Falta dizer qual membro (não pode ser você).' }, { status: 400 });
     await query('DELETE FROM users WHERE id = $1', [d.id]);
     return NextResponse.json({ ok: true });
   } catch (e) { return NextResponse.json({ error: e.message }, { status: 500 }); }

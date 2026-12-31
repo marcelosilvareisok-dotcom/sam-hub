@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import Social from './social';
+import HubAssistant from './hub-assistant';
 import ShareCorner from './share-corner';
 import PasswordInput from './password-input';
 
@@ -276,7 +277,7 @@ export default function Home() {
 
   return (
     <>
-      <div className="topbar">
+      <div className="topbar" id="topo">
         <div className="topbar-in">
           <div className="brand"><div className="mark">❤️‍🔥</div>
             <div><b>HUB</b><small>criado por Marcelo da Silva Reis</small></div>
@@ -331,6 +332,8 @@ export default function Home() {
           {notice && <div className="status">{notice}</div>}
           {error && !modal && <div className="status" style={{ color: '#ffb4b4' }}>{error}</div>}
         </header>
+
+        <HubAssistant />
 
         {welcome && (
           <section className="welcome" aria-label="Boas-vindas ao HUB">

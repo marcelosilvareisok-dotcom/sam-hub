@@ -3,6 +3,7 @@ import { query } from '@/lib/db';
 import { linksFromRow, PAGE_THEMES, cleanPageTheme, sectionsFromRow } from '@/lib/social';
 import ShareButton from './share-button';
 import ShareCorner from '../../share-corner';
+import OwnerContact from '../../owner-contact';
 
 export const dynamic = 'force-dynamic';
 
@@ -147,6 +148,8 @@ export default async function LinkPage({ params }) {
         <h1>{user.display_name}</h1>
         <p className="link-page-nick">@{user.nickname}{user.is_admin ? ' · dono do HUB' : ''}</p>
         {user.bio && <p className="link-page-bio">{user.bio}</p>}
+
+        {user.is_admin && <OwnerContact variant="page" />}
 
         {visible.length > 0 ? visible : (
           <p className="sub" style={{ textAlign: 'center', marginTop: 22 }}>

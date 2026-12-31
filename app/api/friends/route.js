@@ -54,9 +54,9 @@ export async function POST(request) {
     if (s.error) return fail(s.error, s.status);
     const d = await request.json().catch(() => ({}));
     const otherId = Number(d.userId);
-    if (!otherId || otherId === s.me.id) return fail('Informe a pessoa.');
+    if (!otherId || otherId === s.me.id) return fail('Falta dizer qual pessoa.');
     const { rows: target } = await query('SELECT id FROM users WHERE id = $1', [otherId]);
-    if (!target[0]) return fail('Pessoa não encontrada.', 404);
+    if (!target[0]) return fail('Não achei essa pessoa.', 404);
     const { rows: rel } = await query(
       `SELECT * FROM friendships
        WHERE (requester_id = $1 AND addressee_id = $2)
@@ -73,7 +73,7 @@ export async function POST(request) {
           await query("UPDATE friendships SET status = 'aceita' WHERE id = $1", [current.id]);
           return NextResponse.json({ ok: true, relation: 'amigos' });
         }
-        return fail('Pedido já enviado. Aguardando a pessoa aceitar.');
+        return fail('Pedido já enviado. Agora é esperar a pessoa aceitar.');
       }
       await query(
         "INSERT INTO friendships (requester_id, addressee_id, status) VALUES ($1,$2,'pendente')",
@@ -83,16 +83,16 @@ export async function POST(request) {
     }
     if (d.action === 'accept') {
       if (!current || current.status !== 'pendente' || current.addressee_id !== s.me.id) {
-        return fail('Nenhum pedido dessa pessoa para aceitar.');
+        return fail('Essa pessoa não te mandou pedido.');
       }
       await query("UPDATE friendships SET status = 'aceita' WHERE id = $1", [current.id]);
       return NextResponse.json({ ok: true, relation: 'amigos' });
     }
     if (d.action === 'decline' || d.action === 'remove') {
-      if (!current) return fail('Nenhuma relação com essa pessoa.');
+      if (!current) return fail('Vocês não têm pedido nem amizade aqui.');
       await query('DELETE FROM friendships WHERE id = $1', [current.id]);
       return NextResponse.json({ ok: true, relation: 'nenhuma' });
     }
-    return fail('Ação desconhecida.');
+    return fail('Não entendi esse pedido.');
   } catch (e) { return fail(e.message, 500); }
 }

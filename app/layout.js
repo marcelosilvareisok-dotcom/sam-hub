@@ -1,7 +1,7 @@
 import './globals.css';
 import Pwa from './pwa';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sam-hub.vercel.app';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://hubcriadopormarcelo.vercel.app';
 const TITLE = 'HUB — criado por Marcelo da Silva Reis';
 const DESCRIPTION = 'Um lugar pra juntar projetos, ideias e gente boa num canto só. Olha à vontade; pra participar, cria tua conta. Não custa nada.';
 
@@ -17,11 +17,13 @@ export const metadata = {
     siteName: 'HUB',
     locale: 'pt_BR',
     type: 'website',
+    images: [{ url: 'https://hubcriadopormarcelo.vercel.app/opengraph-image', width: 1200, height: 630, alt: 'HUB — coração em chamas e os quatro elementos' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: TITLE,
     description: DESCRIPTION,
+    images: ['https://hubcriadopormarcelo.vercel.app/opengraph-image'],
   },
   // PWA: instalar no celular como aplicativo (tela cheia, ícone próprio).
   manifest: '/manifest.webmanifest',

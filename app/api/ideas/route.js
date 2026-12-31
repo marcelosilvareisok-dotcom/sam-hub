@@ -41,7 +41,7 @@ export async function POST(request) {
     const d = await request.json().catch(() => ({}));
     const title = String(d.title || '').trim().slice(0, 100);
     const description = String(d.description || '').trim().slice(0, 500);
-    if (!title) return fail('Dê um título para a sua ideia.');
+    if (!title) return fail('Falta um título pra tua ideia.');
     const { rows } = await query(
       'INSERT INTO ideas (author_id, title, description) VALUES ($1,$2,$3) RETURNING id',
       [s.me.id, title, description],
@@ -57,10 +57,10 @@ export async function PATCH(request) {
     const s = await socialUser();
     if (s.error) return fail(s.error, s.status);
     const d = await request.json().catch(() => ({}));
-    if (!d.id) return fail('Informe a ideia.');
+    if (!d.id) return fail('Falta dizer qual ideia.');
     const { rows } = await query('SELECT * FROM ideas WHERE id = $1', [d.id]);
     const idea = rows[0];
-    if (!idea) return fail('Ideia não encontrada.', 404);
+    if (!idea) return fail('Não achei essa ideia.', 404);
 
     if (d.action === 'vote') {
       const del = await query(
@@ -83,7 +83,7 @@ export async function PATCH(request) {
       await query('UPDATE ideas SET box_id = $1 WHERE id = $2', [box.rows[0].id, idea.id]);
       return NextResponse.json({ ok: true, boxId: box.rows[0].id });
     }
-    return fail('Ação desconhecida.');
+    return fail('Não entendi esse pedido.');
   } catch (e) { return fail(e.message, 500); }
 }
 
@@ -93,10 +93,10 @@ export async function DELETE(request) {
     const s = await socialUser();
     if (s.error) return fail(s.error, s.status);
     const d = await request.json().catch(() => ({}));
-    if (!d.id) return fail('Informe a ideia.');
+    if (!d.id) return fail('Falta dizer qual ideia.');
     const { rows } = await query('SELECT * FROM ideas WHERE id = $1', [d.id]);
     const idea = rows[0];
-    if (!idea) return fail('Ideia não encontrada.', 404);
+    if (!idea) return fail('Não achei essa ideia.', 404);
     if (!s.me.isAdmin && idea.author_id !== s.me.id) {
       return fail('Só o dono ou quem escreveu pode apagar essa ideia.', 403);
     }

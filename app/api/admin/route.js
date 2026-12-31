@@ -77,12 +77,12 @@ export async function PATCH(request) {
     const me = await currentUser();
     if (!me?.isAdmin) return fail('Painel exclusivo do dono.', 403);
     const d = await request.json().catch(() => ({}));
-    if (!d.id) return fail('Informe o membro.');
+    if (!d.id) return fail('Falta dizer qual membro.');
     // Dono ajuda quem esqueceu a senha (com ou sem e-mail): gera um código
     // de recuperação de uso único, mostrado uma vez para ele passar à pessoa.
     if (d.action === 'reset-password') {
       const { rows: target } = await query('SELECT id, nickname FROM users WHERE id = $1', [d.id]);
-      if (!target[0]) return fail('Membro não encontrado.', 404);
+      if (!target[0]) return fail('Não achei esse membro.', 404);
       const { token, expiresAt } = await createResetToken(target[0].id, OWNER_RESET_TTL_MINUTES);
       return NextResponse.json({
         ok: true, nickname: target[0].nickname, resetCode: token,
@@ -105,7 +105,7 @@ export async function PATCH(request) {
        can_suggest,can_access_boxes,can_social,access_start,access_end,allowed_hours_start,allowed_hours_end`,
       [!!d.canSuggest, !!d.canAccessBoxes, d.canSocial !== false, accessStart, accessEnd, hoursStart, hoursEnd, d.id],
     );
-    if (!rows[0]) return fail('Membro não encontrado.', 404);
+    if (!rows[0]) return fail('Não achei esse membro.', 404);
     return NextResponse.json({ member: { ...rows[0], permissions: permissionState(rows[0]), neverEntered: !rows[0].last_login_at } });
   } catch (e) { return fail(e.message, 500); }
 }

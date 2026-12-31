@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Social from './social';
 import HubAssistant from './hub-assistant';
 import ShareCorner from './share-corner';
@@ -9,6 +9,7 @@ import ElementParty from './element-party';
 import OwnerContact from './owner-contact';
 import SupportHub from './support-hub';
 import MuseInvite from './muse-invite';
+import WelcomeCelebration from './welcome-celebration';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
@@ -132,6 +133,8 @@ export default function Home() {
   const [launch, setLaunch] = useState(null); // 🏆 lançamento do dia
   const [memberProjects, setMemberProjects] = useState([]);
   const [welcome, setWelcome] = useState(false); // painel de boas-vindas
+  const [celebration, setCelebration] = useState(false); // comemoração de conta nova ❤️‍🔥🎊
+  const celebratedForRef = useRef(null); // conta que já comemorou nesta visita
   const [howHint, setHowHint] = useState(false); // indicador "comece por aqui" (1ª visita)
   const [showSuggest, setShowSuggest] = useState(false); // formulário recolhido
   const [activeSection, setActiveSection] = useState('caixinhas');
@@ -171,6 +174,7 @@ export default function Home() {
     const param = new URLSearchParams(window.location.search).get('google');
     if (!param) return;
     if (param === 'ok') setNotice('Entrou pelo Google. Que bom te ver por aqui.');
+    else if (param === 'novo') setNotice('Conta criada pelo Google.');
     else if (param === 'em-breve') setNotice('Entrar com Google chega em breve. Por enquanto, entra com apelido e senha.');
     else setNotice('Não deu pra entrar pelo Google dessa vez. Tenta de novo ou entra com apelido e senha.');
     window.history.replaceState(null, '', window.location.pathname + window.location.hash);
@@ -205,6 +209,28 @@ export default function Home() {
     setHowHint(false);
     try { localStorage.setItem('hub-dica-como-funciona', 'visto'); } catch { /* sem problema */ }
   }
+  // Comemoração de conta nova: só na primeira vez. A conta nova nasce com
+  // celebrationSeen=false no servidor; quando a comemoração aparece, marca
+  // no aparelho e na conta — nos próximos logins, não repete.
+  useEffect(() => {
+    if (!me || me.celebrationSeen !== false) return;
+    if (celebratedForRef.current === me.id) return;
+    let seenOnDevice = false;
+    try { seenOnDevice = localStorage.getItem(`hub-comemoracao-${me.id}`) === 'visto'; } catch { /* sem problema */ }
+    celebratedForRef.current = me.id;
+    if (seenOnDevice) {
+      // Já comemorou neste aparelho: só acerta a marca na conta.
+      api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'celebration-seen' }) }).catch(() => {});
+      return;
+    }
+    setCelebration(true);
+  }, [me?.id, me?.celebrationSeen]);
+  function markCelebrationSeen() {
+    if (!me) return;
+    try { localStorage.setItem(`hub-comemoracao-${me.id}`, 'visto'); } catch { /* sem problema */ }
+    api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'celebration-seen' }) }).catch(() => {});
+  }
+
   function openWelcome() { setWelcome(true); dismissHowHint(); }
   function closeWelcome() {
     setWelcome(false);
@@ -293,6 +319,13 @@ export default function Home() {
 
   return (
     <>
+      {celebration && me && (
+        <WelcomeCelebration
+          name={me.displayName}
+          onShown={markCelebrationSeen}
+          onClose={() => setCelebration(false)}
+        />
+      )}
       <div className="topbar" id="topo">
         <div className="topbar-in">
           <div className="brand"><HeartParty />
@@ -511,6 +544,7 @@ export default function Home() {
             {admin?.stats && (
               <div className="stats">
                 <div className="stat"><b>{admin.stats.members}</b><small>membros</small></div>
+                <div className="stat"><b>{admin.stats.new_members_7d ?? 0}</b><small>novos membros (7 dias)</small></div>
                 <div className="stat"><b>{admin.stats.logins_7d}</b><small>entradas (7 dias)</small></div>
                 <div className="stat"><b>{admin.stats.never_entered}</b><small>nunca entraram</small></div>
                 <div className="stat"><b>{admin.stats.boxes}</b><small>caixinhas</small></div>
@@ -521,11 +555,27 @@ export default function Home() {
               </div>
             )}
 
+            <h2 style={{ marginTop: 30 }}>Novos membros ❤️‍🔥</h2>
+            <p className="sub">Quem chegou por último, pra você saber logo que entrou gente nova.</p>
+            {admin?.newMembers?.length ? admin.newMembers.map((m) => (
+              <div className="item" key={m.id}>
+                <div className="grow"><b>{m.display_name}</b> <span className="pill">@{m.nickname}</span>
+                  {m.is_recent && <span className="pill novo">novo 🎊</span>}
+                  {m.via_google && <span className="pill">pelo Google</span>}
+                  {m.is_admin && <span className="pill">dono</span>}
+                  <small>criou a conta em {fmtDateTime(m.created_at)} · {m.login_count} entrada(s)</small></div>
+              </div>
+            )) : <p className="sub">Nenhum membro ainda.</p>}
+
             <h2 style={{ marginTop: 30 }}>Últimos acessos</h2>
             {admin?.logs?.length ? admin.logs.slice(0, 20).map((l) => (
               <div className="item" key={l.id}>
                 <div className="grow"><b>{l.display_name}</b> <span className="pill">@{l.nickname}</span>
-                  <small>{l.event === 'cadastro' ? 'criou a conta e entrou' : 'entrou'} · {fmtDateTime(l.created_at)}</small></div>
+                  <small>{{
+                    cadastro: 'criou a conta e entrou',
+                    'cadastro-google': 'criou a conta pelo Google ❤️‍🔥',
+                    'login-google': 'entrou pelo Google',
+                  }[l.event] || 'entrou'} · {fmtDateTime(l.created_at)}</small></div>
               </div>
             )) : <p className="sub">Nenhum acesso registrado ainda.</p>}
 

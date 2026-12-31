@@ -3,7 +3,7 @@ import Pwa from './pwa';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sam-hub.vercel.app';
 const TITLE = 'HUB — criado por Marcelo da Silva Reis';
-const DESCRIPTION = 'Tudo num só lugar, pra todo mundo: comunidade, ideias, amigos e projetos que resolvem problemas reais. 100% grátis — entre para ver e crie sua conta para usar.';
+const DESCRIPTION = 'Um lugar pra juntar projetos, ideias e gente boa num canto só. Olha à vontade; pra participar, cria tua conta. Não custa nada.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -40,11 +40,6 @@ export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#
 export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      </head>
       <body>{children}<Pwa /></body>
     </html>
   );

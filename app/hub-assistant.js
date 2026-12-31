@@ -28,10 +28,10 @@ export default function HubAssistant() {
         body: JSON.stringify({ question: q }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Não consegui responder agora. Tente de novo.');
+      if (!res.ok) throw new Error(data.error || 'Não consegui responder agora. Tenta de novo daqui a pouco.');
       setAnswer(data);
     } catch (err) {
-      setError(err.message || 'Sem internet agora. Tente de novo quando a conexão voltar.');
+      setError(err.message || 'Sem internet agora. Tenta de novo quando a conexão voltar.');
     } finally {
       setSending(false);
     }
@@ -41,13 +41,12 @@ export default function HubAssistant() {
     <section className="hub-assistant" id="pergunte-ao-hub" aria-labelledby="pergunte-ao-hub-title">
       <div className="hub-assistant-head">
         <div>
-          <h2 id="pergunte-ao-hub-title">✨ Pergunte ao HUB</h2>
+          <h2 id="pergunte-ao-hub-title">Pergunte ao HUB</h2>
           <p>
-            Não sabe onde fica alguma coisa ou travou em algum problema? Pergunte do seu jeito —
-            eu indico a caixinha ou seção certa. Não envie senha nem código aqui.
+            Não achou alguma coisa ou travou em algum ponto? Escreve do teu jeito
+            que eu te mostro onde fica. Só não manda senha nem código aqui.
           </p>
         </div>
-        <span className="pill pendente">ajuda grátis</span>
       </div>
 
       <form
@@ -64,7 +63,7 @@ export default function HubAssistant() {
           autoComplete="off"
         />
         <button className="btn gold" type="submit" disabled={sending || !question.trim()}>
-          {sending ? 'Pensando…' : 'Perguntar'}
+          {sending ? 'Procurando…' : 'Perguntar'}
         </button>
       </form>
 
@@ -105,7 +104,7 @@ export default function HubAssistant() {
             <small>
               {answer.note ? `${answer.note} ` : ''}
               {answer.remaining != null && answer.limit
-                ? `Restam ${answer.remaining} uso(s) de IA hoje (limite grátis de ${answer.limit}/dia).`
+                ? `Ainda dá pra perguntar ${answer.remaining} vez(es) hoje.`
                 : ''}
             </small>
           )}

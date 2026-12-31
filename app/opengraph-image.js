@@ -12,16 +12,16 @@ export default function OpengraphImage() {
       <div style={{
         width: '100%', height: '100%', display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'center', textAlign: 'center',
-        background: 'linear-gradient(135deg,#0b0e17 0%,#171e36 55%,#101527 100%)',
+        background: '#0d1017',
         color: '#f4f1ea', fontFamily: 'sans-serif', padding: 60,
       }}>
-        <div style={{ fontSize: 44, letterSpacing: 14, marginBottom: 26 }}>🌍 ☀️ ☄️ 🌊 ❤️‍🔥</div>
+        <div style={{ fontSize: 30, letterSpacing: 10, marginBottom: 26, color: '#a7adc2' }}>Terra · Fogo · Ar · Água · Coração</div>
         <div style={{ fontSize: 110, fontWeight: 700, lineHeight: 1.05 }}>HUB</div>
         <div style={{ fontSize: 40, color: '#e8c476', marginTop: 18 }}>
-          Tudo num só lugar, pra todo mundo — 100% grátis
+          Tudo num só lugar, pra todo mundo
         </div>
         <div style={{ fontSize: 30, color: '#a7adc2', marginTop: 22 }}>
-          Comunidade · Mídia · Jogos · Estudos · Negócios
+          Projetos, ideias e gente boa num canto só
         </div>
         <div style={{ fontSize: 26, color: '#a7adc2', marginTop: 34, letterSpacing: 3 }}>
           CRIADO POR MARCELO DA SILVA REIS

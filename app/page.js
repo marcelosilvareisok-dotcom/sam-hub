@@ -7,14 +7,14 @@ import PasswordInput from './password-input';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
-const SHARE_MESSAGE = 'Conheça o HUB 🙏 Tudo num só lugar, pra todo mundo: comunidade, ideias, amigos e projetos que resolvem problemas reais — 100% grátis. Entra pra ver: ';
+const SHARE_MESSAGE = 'Oi! Te mando o HUB, um lugar que estou montando pra juntar projetos, ideias e gente boa num canto só. Dá uma olhada, é grátis: ';
 const NAV_ITEMS = [
-  ['caixinhas', '📦 Caixinhas'],
-  ['ideias', '💡 Ideias'],
-  ['cinema', '🎬 Cinema'],
-  ['contribua', '🤲 Contribua'],
-  ['amigos', '👥 Amigos'],
-  ['minha-pagina', '🔗 Minha página'],
+  ['caixinhas', 'Caixinhas'],
+  ['ideias', 'Ideias'],
+  ['cinema', 'Cinema'],
+  ['contribua', 'Contribua'],
+  ['amigos', 'Amigos'],
+  ['minha-pagina', 'Minha página'],
 ];
 
 async function api(path, options = {}) {
@@ -22,10 +22,10 @@ async function api(path, options = {}) {
   try {
     res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...options });
   } catch {
-    throw new Error('Sem internet agora. Entrar na conta e enviar dados precisa de internet — o que já foi visto continua salvo no celular.');
+    throw new Error('Sem internet agora. Pra entrar e enviar coisas precisa de conexão — o que você já viu continua salvo no celular.');
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Algo deu errado. Tente de novo.');
+  if (!res.ok) throw new Error(data.error || 'Não deu certo agora. Tente de novo daqui a pouco.');
   return data;
 }
 
@@ -66,7 +66,7 @@ function MemberAdmin({ member, onSave, onRemove, onResetPassword }) {
     <div className="item">
       <div className="grow">
         <b>{member.display_name}</b> <span className="pill">@{member.nickname}</span>
-        <span className="pill">{member.has_email ? '✉️ tem e-mail de recuperação' : 'sem e-mail de recuperação'}</span>
+        <span className="pill">{member.has_email ? 'tem e-mail de recuperação' : 'sem e-mail de recuperação'}</span>
         {member.neverEntered && <span className="pill rejeitada">nunca entrou</span>}
         <small>
           Último acesso: {fmtDateTime(member.last_login_at)} · {member.login_count} entrada(s) ·
@@ -87,17 +87,17 @@ function MemberAdmin({ member, onSave, onRemove, onResetPassword }) {
             <input type="number" min="1" max="24" value={hoursEnd} onChange={(e) => setHoursEnd(e.target.value)} placeholder="ex.: 22" /></div>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button className="btn small gold" onClick={save}>{saved ? 'Salvo ✓' : 'Salvar permissões'}</button>
+          <button className="btn small gold" onClick={save}>{saved ? 'Salvo' : 'Salvar permissões'}</button>
           <button className="btn small ghost" onClick={async () => {
             if (!confirm(`Gerar código de recuperação de senha para @${member.nickname}? O código anterior dele para de valer.`)) return;
             const d = await onResetPassword(member.id);
             if (d) setReset(d);
-          }}>🔑 Gerar código de recuperação</button>
+          }}>Gerar código de recuperação</button>
           <button className="btn small ghost" onClick={onRemove}>Remover membro</button>
         </div>
         {reset && (
           <div className="reset-code">
-            🔑 Código para <b>@{reset.nickname}</b> (vale {reset.ttlHours}h, uso único — copie agora, ele não aparece de novo):<br />
+            Código para <b>@{reset.nickname}</b> (vale {reset.ttlHours}h, uso único — copie agora, ele não aparece de novo):<br />
             <b>{reset.resetCode}</b><br />
             Passe para a pessoa e peça para ela abrir <b>{typeof window !== 'undefined' ? window.location.origin : ''}{reset.resetLink}</b> ou
             entrar em “Esqueci minha senha” → já tenho um código. Depois de usar, oriente cadastrar um e-mail em Meu perfil.
@@ -142,7 +142,7 @@ export default function Home() {
       try { saved = JSON.parse(localStorage.getItem('sam-hub-caixinhas') || 'null'); } catch { /* sem problema */ }
       if (!saved) throw err;
       b = { boxes: saved };
-      setNotice('📴 Sem internet: mostrando as caixinhas já salvas no seu celular. Entrar na conta e dados novos precisam de internet.');
+      setNotice('Sem internet: estou mostrando as caixinhas que já ficaram salvas no seu celular. Pra entrar e ver coisa nova, precisa de conexão.');
     }
     const a = await api('/api/auth').catch(() => ({ user: null, access: { state: 'visitante' }, permissions: null }));
     const r = await api('/api/ranking').catch(() => ({ launch: null }));
@@ -203,11 +203,11 @@ export default function Home() {
   }
 
   function openBox(box) {
-    if (box.badge === 'em-breve') { setNotice(`“${box.title}” está em breve. Crie sua conta grátis e a gente te avisa por aqui quando abrir.`); return; }
+    if (box.badge === 'em-breve') { setNotice(`“${box.title}” ainda não abriu. Quando estiver pronto, aparece aqui.`); return; }
     if (!me) { setModal('register'); return; }
     // 100% gratuito: só a permissão definida pelo dono pode limitar o acesso.
     if (permissions && !permissions.canAccessBoxes) {
-      setNotice(permissions.reason || 'O dono desativou o acesso às caixinhas para a sua conta. Fale com o Marcelo.');
+      setNotice(permissions.reason || 'O acesso às caixinhas está desligado na sua conta. Fala com o Marcelo pra resolver.');
       return;
     }
     if (!box.url) { setNotice(`“${box.title}” está em breve.`); return; }
@@ -219,7 +219,7 @@ export default function Home() {
     const f = new FormData(e.target);
     try {
       await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: mode, nickname: f.get('nickname'), identifier: f.get('nickname'), displayName: f.get('displayName'), email: f.get('email'), password: f.get('password'), termsAccepted: f.get('terms') === 'on' }) });
-      setModal(null); setNotice(mode === 'register' ? 'Conta criada! Tudo aqui é 100% grátis para usar. 🎉' : 'Bem-vindo de volta!');
+      setModal(null); setNotice(mode === 'register' ? 'Conta criada. Pode usar à vontade, não custa nada.' : 'Que bom te ver de novo.');
       await load();
     } catch (err) { setError(err.message); }
   }
@@ -236,7 +236,7 @@ export default function Home() {
   async function resetMemberPassword(id) {
     try {
       const d = await api('/api/admin', { method: 'PATCH', body: JSON.stringify({ id, action: 'reset-password' }) });
-      setNotice('Código de recuperação gerado! Copie e passe para a pessoa. 🔑');
+      setNotice('Código gerado. Copia e passa pra pessoa.');
       return d;
     } catch (err) { setError(err.message); return null; }
   }
@@ -246,7 +246,7 @@ export default function Home() {
     const f = new FormData(e.target);
     try {
       await api('/api/suggestions', { method: 'POST', body: JSON.stringify({ title: f.get('title'), description: f.get('description'), url: f.get('url'), category: f.get('category') }) });
-      e.target.reset(); setShowSuggest(false); setNotice('Sugestão enviada! Ela entra como caixa depois da aprovação do dono. 🙏');
+      e.target.reset(); setShowSuggest(false); setNotice('Sugestão enviada. Se o dono aprovar, ela vira caixinha aqui.');
       await load();
     } catch (err) { setError(err.message); }
   }
@@ -258,7 +258,7 @@ export default function Home() {
     try {
       if (editing) await api('/api/boxes', { method: 'PATCH', body: JSON.stringify({ id: editing.id, ...payload }) });
       else await api('/api/boxes', { method: 'POST', body: JSON.stringify(payload) });
-      setEditing(null); e.target.reset(); setNotice('Caixa salva!'); await load();
+      setEditing(null); e.target.reset(); setNotice('Caixa salva.'); await load();
     } catch (err) { setError(err.message); }
   }
 
@@ -270,7 +270,7 @@ export default function Home() {
   async function savePermissions(payload) {
     try {
       await api('/api/admin', { method: 'PATCH', body: JSON.stringify(payload) });
-      setNotice('Permissões atualizadas. ✅');
+      setNotice('Permissões salvas.');
       await load();
     } catch (err) { setError(err.message); throw err; }
   }
@@ -283,22 +283,22 @@ export default function Home() {
             <div><b>HUB</b><small>criado por Marcelo da Silva Reis</small></div>
           </div>
           {howHint && (
-            <span className="how-hint">comece por aqui 👉
+            <span className="how-hint">comece por aqui
               <button type="button" aria-label="Fechar dica" onClick={dismissHowHint}>✕</button>
             </span>
           )}
-          <button className="btn ghost" onClick={openWelcome} aria-label="Como funciona">❓ <span className="hide-mobile">Como funciona</span></button>
-          <button className="btn whats topbar-share" onClick={share}>📲 <span className="hide-mobile">Compartilhar</span></button>
+          <button className="btn ghost" onClick={openWelcome} aria-label="Como funciona"><span className="hide-mobile">Como funciona</span><span aria-hidden="true">?</span></button>
+          <button className="btn whats topbar-share" onClick={share}><span className="hide-mobile">Compartilhar</span></button>
           {me ? (
             <>
-              {me.isAdmin && <a className="btn gold" href="/painel">👑 <span className="hide-mobile">Painel do dono</span></a>}
-              <span className="pill topbar-nick">{me.isAdmin ? '👑 ' : ''}@{me.nickname}</span>
+              {me.isAdmin && <a className="btn gold" href="/painel"><span className="hide-mobile">Painel do dono</span><span className="only-mobile">Painel</span></a>}
+              <span className="pill topbar-nick">@{me.nickname}{me.isAdmin ? ' · dono' : ''}</span>
               <button className="btn ghost" onClick={async () => { await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'logout' }) }); load(); }}>Sair</button>
             </>
           ) : (
             <>
               <button className="btn ghost" onClick={() => { setError(''); setModal('login'); }}>Entrar</button>
-              <button className="btn gold" onClick={() => { setError(''); setModal('register'); }}>Criar conta <span className="hide-mobile">grátis</span></button>
+              <button className="btn gold" onClick={() => { setError(''); setModal('register'); }}>Criar conta</button>
             </>
           )}
         </div>
@@ -316,17 +316,17 @@ export default function Home() {
         <header className="hero">
           <div className="elements">🌍 ☀️ ☄️ 🌊 ❤️‍🔥</div>
           <h1>Tudo num só lugar,<br /><span className="grad">pra todo mundo.</span></h1>
-          <p>Cada projeto na sua caixinha: comunidade, mídia, jogos, estudos e negócios. <b>100% grátis</b>: entre para ver e crie sua conta para usar tudo.</p>
+          <p>Um lugar pra guardar projetos, trocar ideia e ajudar quem chega. Olha à vontade — se quiser participar, cria tua conta. Não custa nada.</p>
           <div className="cta">
-            {!me && <button className="btn gold" onClick={() => setModal('register')}>Começar grátis</button>}
-            <button className="btn whats" onClick={share}>📲 Compartilhar no WhatsApp</button>
+            {!me && <button className="btn gold" onClick={() => setModal('register')}>Criar minha conta</button>}
+            <button className="btn whats" onClick={share}>Mandar no WhatsApp</button>
           </div>
           {me && (
             <div className="status">
-              {access.state === 'dono' && <>👑 Você é o <b>dono</b> do HUB. Acesse pelo botão “Painel do dono” no topo.</>}
+              {access.state === 'dono' && <>Você é o <b>dono</b> da casa. As aprovações e permissões ficam no “Painel do dono”, ali no topo.</>}
               {access.state === 'membro' && (permissions?.withinWindow === false
                 ? <>⏰ {permissions.reason}</>
-                : <>🎁 Tudo liberado e <b>100% grátis</b> para você. Aproveite!</>)}
+                : <>Tudo liberado pra você, sem custo. Fica à vontade.</>)}
             </div>
           )}
           {notice && <div className="status">{notice}</div>}
@@ -338,16 +338,16 @@ export default function Home() {
         {welcome && (
           <section className="welcome" aria-label="Boas-vindas ao HUB">
             <button className="welcome-close" aria-label="Fechar" onClick={closeWelcome}>✕</button>
-            <h2>👋 Bem-vindo ao HUB!</h2>
-            <p className="sub">Tudo num só lugar, pra todo mundo — 100% grátis. Em 3 passos:</p>
+            <h2>Oi, bem-vindo ao HUB</h2>
+            <p className="sub">A ideia é simples: juntar tudo num lugar só, pra ninguém se perder. Rapidinho:</p>
             <ol className="welcome-steps">
-              <li><b>Explore as caixinhas</b> — cada projeto mora na sua, sem nada se perder.</li>
-              <li><b>Crie sua conta grátis</b> — deixe ideias, vote, faça amigos e converse.</li>
-              <li><b>Monte sua área</b> — suas redes, seus links e seus projetos na sua página, do seu jeito. E compartilhe pra rede crescer. 📲</li>
+              <li><b>Olha as caixinhas</b> — cada projeto tem o seu canto.</li>
+              <li><b>Cria tua conta</b> — pra deixar ideia, votar, fazer amigo e conversar.</li>
+              <li><b>Monta tua página</b> — tuas redes, teus links e teus projetos, do teu jeito.</li>
             </ol>
             <div className="link-row">
-              {!me && <button className="btn gold" onClick={() => { closeWelcome(); setModal('register'); }}>Criar conta grátis</button>}
-              <button className="btn ghost" onClick={closeWelcome}>Entendi ✓</button>
+              {!me && <button className="btn gold" onClick={() => { closeWelcome(); setModal('register'); }}>Criar minha conta</button>}
+              <button className="btn ghost" onClick={closeWelcome}>Entendi</button>
             </div>
           </section>
         )}
@@ -356,11 +356,11 @@ export default function Home() {
           <div className="section-head">
             <div>
               <h2 id="caixinhas-title">📦 Caixinhas</h2>
-              <p className="sub">Comece por aqui: cada projeto mora na sua caixinha. Toque em um para abrir — tudo <b>100% grátis</b>.</p>
+              <p className="sub">Cada projeto tem seu canto aqui. Toca num pra abrir.</p>
             </div>
             <button className="btn gold section-action" type="button" aria-expanded={showSuggest} aria-controls="sugerir-projeto"
               onClick={() => { if (!me) { setError(''); setModal('register'); } else setShowSuggest((v) => !v); }}>
-              {showSuggest ? 'Fechar formulário' : '✨ Sugerir projeto'}
+              {showSuggest ? 'Fechar' : 'Sugerir um projeto'}
             </button>
           </div>
         <div className="grid">
@@ -372,7 +372,7 @@ export default function Home() {
               <div className="foot"><span className="cat">{box.category}</span>
                 <span className={`badge ${box.badge}`}>{BADGE_LABEL[box.badge] || box.badge}</span></div>
               <button className="btn open" onClick={() => openBox(box)}>
-                {box.badge === 'em-breve' || !box.url ? 'Em breve ✨' : me ? 'Abrir projeto →' : 'Entrar grátis para usar'}
+                {box.badge === 'em-breve' || !box.url ? 'Ainda não abriu' : me ? 'Abrir →' : 'Criar conta pra usar'}
               </button>
               {me?.isAdmin && (
                 <div className="foot" style={{ marginTop: 10 }}>
@@ -387,7 +387,7 @@ export default function Home() {
         {memberProjects.length > 0 && (
           <div className="subsection" id="projetos-comunidade">
             <h3>📦 Projetos da comunidade</h3>
-            <p className="sub">Projetos criados pelos membros, aprovados pelo dono para aparecer aqui. Crie os seus em <b>Meu perfil → Meus projetos</b>.</p>
+            <p className="sub">Projetos de quem participa daqui. Os teus você cria em <b>Meu perfil → Meus projetos</b>.</p>
             <div className="grid" style={{ marginTop: 8 }}>
               {memberProjects.map((proj) => (
                 <article className="box" key={proj.id}>
@@ -407,22 +407,22 @@ export default function Home() {
 
         {showSuggest && (
           <div className="collapsible-form" id="sugerir-projeto">
-          <h3>✨ Sugerir um projeto</h3>
-          <p className="sub">Sabe criar? Sugira seu projeto para virar uma caixinha aqui dentro. Ele entra como <b>aguardando aprovação</b> e o dono aprova.</p>
+          <h3>Sugerir um projeto</h3>
+          <p className="sub">Fez alguma coisa legal? Manda pra cá. O dono dá uma olhada e, se aprovar, vira caixinha na página inicial.</p>
           {me && permissions && !permissions.canSuggest ? (
-            <div className="status" style={{ margin: 0 }}>{permissions.reason || 'O dono desativou as sugestões para a sua conta. Fale com o Marcelo.'}</div>
+            <div className="status" style={{ margin: 0 }}>{permissions.reason || 'As sugestões estão desligadas na sua conta. Fala com o Marcelo.'}</div>
           ) : me ? (
             <form onSubmit={suggestSubmit}>
               <div className="row">
                 <div><label>Nome do projeto</label><input name="title" required maxLength="80" placeholder="Ex.: Meu app de receitas" /></div>
                 <div><label>Categoria</label><input name="category" maxLength="40" placeholder="Ex.: Ferramentas" /></div>
               </div>
-              <label>Descrição curta</label><textarea name="description" rows="2" maxLength="300" placeholder="O que ele faz, em uma frase?" />
+              <label>Descrição curta</label><textarea name="description" rows="2" maxLength="300" placeholder="Conta rapidinho o que ele faz" />
               <label>Link do projeto</label><input name="url" placeholder="https://..." />
               <button className="btn gold" type="submit">Enviar sugestão</button>
             </form>
           ) : (
-            <button className="btn gold" onClick={() => setModal('register')}>Criar conta grátis para sugerir</button>
+            <button className="btn gold" onClick={() => setModal('register')}>Criar conta pra sugerir</button>
           )}
           {!me?.isAdmin && suggestions.length > 0 && (
             <div style={{ marginTop: 18 }}>
@@ -441,13 +441,13 @@ export default function Home() {
 
         {launch && (
           <section className="launch" id="lancamento-do-dia" aria-label="Lançamento do dia">
-            <div className="launch-tag">🏆 Lançamento do dia</div>
-            <p className="launch-intro">O destaque de hoje da comunidade. Veja, vote e ajude a escolher o que cresce.</p>
+            <div className="launch-tag">Destaque de hoje</div>
+            <p className="launch-intro">O que a comunidade mais votou hoje.</p>
             <h2>{launch.title}</h2>
             {launch.description && <p>{launch.description}</p>}
             <div className="launch-meta">
-              <span className="pill pendente">❤️ {launch.votes_today} voto(s) hoje</span>
-              <span className="pill">{launch.kind === 'ideia' ? '💡 ideia' : '🤲 contribuição'} de @{launch.author}</span>
+              <span className="pill pendente">{launch.votes_today} voto(s) hoje</span>
+              <span className="pill">{launch.kind === 'ideia' ? 'ideia' : 'contribuição'} de @{launch.author}</span>
               <a className="btn small gold" href={launch.kind === 'ideia' ? '#ideias' : '#contribua'}>Ver e votar</a>
             </div>
           </section>
@@ -460,9 +460,9 @@ export default function Home() {
           <div className="section-head">
             <div>
               <h2 id="redes-title">🌐 Redes sociais</h2>
-              <p className="sub">Siga, fale com a gente e <b>compartilhe o HUB</b> para a comunidade crescer. Cada membro coloca as próprias redes no perfil.</p>
+              <p className="sub">Se gostou daqui, manda pra alguém. É assim que a comunidade cresce, um convite de cada vez.</p>
             </div>
-            <button className="btn whats section-action" type="button" onClick={share}>📲 Compartilhar</button>
+            <button className="btn whats section-action" type="button" onClick={share}>Compartilhar</button>
           </div>
           {ownerLinks.length > 0 && (
             <div className="link-row">
@@ -472,8 +472,8 @@ export default function Home() {
             </div>
           )}
           <div className="link-row">
-            <button className="btn whats" onClick={share}>📲 Compartilhar no WhatsApp</button>
-            <button className="btn ghost" onClick={() => window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.origin), '_blank')}>👍 Compartilhar no Facebook</button>
+            <button className="btn whats" onClick={share}>Mandar no WhatsApp</button>
+            <button className="btn ghost" onClick={() => window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.origin), '_blank')}>Compartilhar no Facebook</button>
             <button className="btn ghost" onClick={() => window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(SHARE_MESSAGE) + '&url=' + encodeURIComponent(window.location.origin), '_blank')}>𝕏 Compartilhar no X</button>
           </div>
         </section>
@@ -482,8 +482,8 @@ export default function Home() {
           <section className="panel" id="painel-dono" aria-labelledby="painel-dono-title">
             <div className="section-head">
               <div>
-                <h2 id="painel-dono-title">👑 Painel do dono</h2>
-                <p className="sub">Só você vê esta área: acompanhe acessos, permissões e aprovações. Para os membros, tudo continua <b>100% gratuito</b>.</p>
+                <h2 id="painel-dono-title">Painel do dono</h2>
+                <p className="sub">Só você vê esta parte: quem entrou, permissões e o que está esperando aprovação.</p>
               </div>
               <a className="btn gold section-action" href="/painel">Abrir painel completo →</a>
             </div>
@@ -501,15 +501,15 @@ export default function Home() {
               </div>
             )}
 
-            <h2 style={{ marginTop: 30 }}>🕘 Últimos acessos</h2>
+            <h2 style={{ marginTop: 30 }}>Últimos acessos</h2>
             {admin?.logs?.length ? admin.logs.slice(0, 20).map((l) => (
               <div className="item" key={l.id}>
                 <div className="grow"><b>{l.display_name}</b> <span className="pill">@{l.nickname}</span>
-                  <small>{l.event === 'cadastro' ? '✨ criou a conta e entrou' : 'entrou'} · {fmtDateTime(l.created_at)}</small></div>
+                  <small>{l.event === 'cadastro' ? 'criou a conta e entrou' : 'entrou'} · {fmtDateTime(l.created_at)}</small></div>
               </div>
             )) : <p className="sub">Nenhum acesso registrado ainda.</p>}
 
-            <h2 style={{ marginTop: 30 }}>👥 Membros e permissões ({members.length})</h2>
+            <h2 style={{ marginTop: 30 }}>Membros e permissões ({members.length})</h2>
             <p className="sub">Ative/desative recursos e defina janelas de data e horário por usuário. Campos vazios = sem limite. Horário de Belém.</p>
             {members.filter((m) => !m.is_admin).map((m) => (
               <MemberAdmin key={m.id} member={m} onSave={savePermissions} onResetPassword={resetMemberPassword}
@@ -517,7 +517,7 @@ export default function Home() {
             ))}
             {members.filter((m) => !m.is_admin).length === 0 && <p className="sub">Nenhum membro ainda além de você.</p>}
 
-            <h2 style={{ marginTop: 30 }}>✨ Sugestões de projetos</h2>
+            <h2 style={{ marginTop: 30 }}>Sugestões de projetos</h2>
             {suggestions.length ? suggestions.map((sug) => (
               <div className="item" key={sug.id}>
                 <div className="grow"><b>{sug.title}</b> <span className={`pill ${sug.status}`}>{sug.status === 'pendente' ? 'aguardando aprovação' : sug.status}</span>
@@ -531,7 +531,7 @@ export default function Home() {
               </div>
             )) : <p className="sub">Nenhuma sugestão ainda.</p>}
 
-            <h2 style={{ marginTop: 30 }}>🤲 Contribuições da comunidade</h2>
+            <h2 style={{ marginTop: 30 }}>Contribuições da comunidade</h2>
             <p className="sub">Código, vídeo e texto que os membros compartilharam. Aprovada, fica pública na área Contribua, com votação.</p>
             {admin?.contributions?.length ? admin.contributions.map((c) => (
               <div className="item" key={c.id}>
@@ -541,7 +541,7 @@ export default function Home() {
                 </div>
                 {c.status === 'pendente' && (
                   <>
-                    <button className="btn small gold" onClick={async () => { try { await api('/api/contributions', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'approve' }) }); setNotice('Contribuição aprovada e pública! 🤲'); load(); } catch (err) { setError(err.message); } }}>Aprovar</button>
+                    <button className="btn small gold" onClick={async () => { try { await api('/api/contributions', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'approve' }) }); setNotice('Contribuição aprovada. Já está pública.'); load(); } catch (err) { setError(err.message); } }}>Aprovar</button>
                     <button className="btn small ghost" onClick={async () => { try { await api('/api/contributions', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'reject' }) }); load(); } catch (err) { setError(err.message); } }}>Rejeitar</button>
                   </>
                 )}
@@ -549,7 +549,7 @@ export default function Home() {
               </div>
             )) : <p className="sub">Nenhuma contribuição ainda.</p>}
 
-            <h2 style={{ marginTop: 30 }}>🎬 Indicações de cinema</h2>
+            <h2 style={{ marginTop: 30 }}>Indicações de cinema</h2>
             <p className="sub">Filmes e canais legais indicados pelos membros. Aprovada, fica pública na área Diversão — Cinema, com votação. O HUB não hospeda filmes.</p>
             {admin?.cinema?.length ? admin.cinema.map((c) => (
               <div className="item" key={c.id}>
@@ -557,7 +557,7 @@ export default function Home() {
                   <small>{c.description} · {c.author ? `por @${c.author}` : 'indicação do dono'} · {c.url}</small></div>
                 {c.status === 'pendente' && (
                   <>
-                    <button className="btn small gold" onClick={async () => { try { await api('/api/cinema', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'approve' }) }); setNotice('Indicação de cinema aprovada e pública! 🎬'); load(); } catch (err) { setError(err.message); } }}>Aprovar</button>
+                    <button className="btn small gold" onClick={async () => { try { await api('/api/cinema', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'approve' }) }); setNotice('Indicação aprovada. Já está pública.'); load(); } catch (err) { setError(err.message); } }}>Aprovar</button>
                     <button className="btn small ghost" onClick={async () => { try { await api('/api/cinema', { method: 'PATCH', body: JSON.stringify({ id: c.id, action: 'reject' }) }); load(); } catch (err) { setError(err.message); } }}>Rejeitar</button>
                   </>
                 )}
@@ -565,15 +565,15 @@ export default function Home() {
               </div>
             )) : <p className="sub">Nenhuma indicação de cinema ainda.</p>}
 
-            <h2 style={{ marginTop: 30 }}>📦 Projetos dos membros na home</h2>
+            <h2 style={{ marginTop: 30 }}>Projetos dos membros na página inicial</h2>
             <p className="sub">Projeto de membro aparece na página dele sempre. Aqui você aprova (ou não) ele aparecer também na página inicial.</p>
             {admin?.projects?.length ? admin.projects.map((proj) => (
               <div className="item" key={proj.id}>
-                <div className="grow"><b>{proj.icon} {proj.title}</b> <span className={`pill ${proj.home_status === 'aprovado' ? 'aprovada' : 'pendente'}`}>{proj.home_status === 'aprovado' ? 'na home ✓' : 'aguardando aprovação'}</span>
+                <div className="grow"><b>{proj.icon} {proj.title}</b> <span className={`pill ${proj.home_status === 'aprovado' ? 'aprovada' : 'pendente'}`}>{proj.home_status === 'aprovado' ? 'na página inicial' : 'aguardando aprovação'}</span>
                   <small>{proj.description} · por @{proj.author}{proj.url ? ` · ${proj.url}` : ''}</small></div>
                 {proj.home_status === 'pendente' && (
                   <>
-                    <button className="btn small gold" onClick={async () => { try { await api('/api/projects', { method: 'PATCH', body: JSON.stringify({ id: proj.id, action: 'approve-home' }) }); setNotice('Projeto aprovado na home! 📦'); load(); } catch (err) { setError(err.message); } }}>Aprovar na home</button>
+                    <button className="btn small gold" onClick={async () => { try { await api('/api/projects', { method: 'PATCH', body: JSON.stringify({ id: proj.id, action: 'approve-home' }) }); setNotice('Projeto aprovado. Já aparece na página inicial.'); load(); } catch (err) { setError(err.message); } }}>Aprovar na home</button>
                     <button className="btn small ghost" onClick={async () => { try { await api('/api/projects', { method: 'PATCH', body: JSON.stringify({ id: proj.id, action: 'reject-home' }) }); load(); } catch (err) { setError(err.message); } }}>Não aprovar</button>
                   </>
                 )}
@@ -583,7 +583,7 @@ export default function Home() {
               </div>
             )) : <p className="sub">Nenhum projeto de membro aguardando ou na home ainda.</p>}
 
-            <h2 style={{ marginTop: 30 }}>📦 Caixinhas</h2>
+            <h2 style={{ marginTop: 30 }}>Caixinhas</h2>
             <p className="sub">{editing ? `Editando a caixa “${editing.title}”.` : 'Adicione uma caixa nova. A ordem é pelo número: menor aparece primeiro.'}</p>
             <form onSubmit={boxSubmit} key={editing?.id || 'nova'}>
               <div className="row">
@@ -599,8 +599,8 @@ export default function Home() {
                 <div><label>Selo</label><select name="badge" defaultValue={editing?.badge || 'gratis'}>
                   <option value="gratis">Grátis</option><option value="em-breve">Em breve</option></select></div>
                 <div><label>Elemento (cor)</label><select name="element" defaultValue={editing?.element || 'coracao'}>
-                  <option value="terra">🌍 Terra</option><option value="fogo">☀️ Fogo</option><option value="ar">☄️ Ar</option>
-                  <option value="agua">🌊 Água</option><option value="coracao">❤️‍🔥 Coração</option></select></div>
+                  <option value="terra">Terra</option><option value="fogo">Fogo</option><option value="ar">Ar</option>
+                  <option value="agua">Água</option><option value="coracao">Coração</option></select></div>
               </div>
               <label>Ordem</label><input name="sortOrder" type="number" defaultValue={editing?.sort_order ?? 100} />
               <button className="btn gold" type="submit">{editing ? 'Salvar caixa' : 'Adicionar caixa'}</button>
@@ -611,11 +611,11 @@ export default function Home() {
         )}
 
         <footer>
-          <div className="sig">HUB ❤️‍🔥</div>
-          criado por Marcelo da Silva Reis · 🌍 Terra · ☀️ Fogo · ☄️ Ar · 🌊 Água
+          <div className="sig">HUB</div>
+          criado por Marcelo da Silva Reis · Terra · Fogo · Ar · Água · Coração
           <nav className="footer-nav" aria-label="Atalhos do HUB">
             {NAV_ITEMS.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
-            <a href="#redes">🌐 Redes sociais</a>
+            <a href="#redes">Redes sociais</a>
           </nav>
           <div><a className="footer-link" href="/termos">Termos de Uso e Privacidade</a></div>
         </footer>
@@ -628,7 +628,7 @@ export default function Home() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             {modal === 'forgot' ? (
               <>
-                <h2>Esqueci minha senha 🔑</h2>
+                <h2>Esqueci minha senha</h2>
                 <p className="sub">Informe seu <b>apelido ou e-mail</b>. Se sua conta tiver um e-mail
                   cadastrado, enviamos um link para criar uma senha nova (vale 30 minutos, uso único).
                   Sem e-mail cadastrado, fale com o dono do HUB, que ele gera um código para você.</p>
@@ -650,10 +650,10 @@ export default function Home() {
               </>
             ) : (
               <>
-                <h2>{modal === 'register' ? 'Criar conta grátis' : 'Entrar'}</h2>
+                <h2>{modal === 'register' ? 'Criar conta' : 'Entrar'}</h2>
                 <p className="sub">{modal === 'register'
-                  ? 'Apelido e senha. O e-mail é opcional e serve só para recuperar a senha se esquecer — nunca fica público. Tudo 100% grátis.'
-                  : 'Que bom te ver de novo! Entre com seu apelido ou e-mail.'}</p>
+                  ? 'Só apelido e senha. Se quiser, deixa um e-mail pra recuperar a senha depois — ele nunca fica público.'
+                  : 'Que bom te ver de novo. Entra com teu apelido ou e-mail.'}</p>
                 {error && <div className="error">{error}</div>}
                 <form onSubmit={(e) => authSubmit(e, modal)}>
                   {modal === 'register' && <><label>Seu nome</label><input name="displayName" maxLength="60" placeholder="Como quer ser chamado?" /></>}
@@ -674,7 +674,7 @@ export default function Home() {
                     </div>
                   )}
                   <button className="btn gold" style={{ width: '100%', justifyContent: 'center' }} type="submit">
-                    {modal === 'register' ? 'Criar conta grátis' : 'Entrar'}
+                    {modal === 'register' ? 'Criar conta' : 'Entrar'}
                   </button>
                 </form>
                 {modal === 'login' && (
@@ -685,7 +685,7 @@ export default function Home() {
                 <p className="sub" style={{ marginTop: 16 }}>
                   {modal === 'register'
                     ? <>Já tem conta? <button className="switch" onClick={() => { setError(''); setModal('login'); }}>Entrar</button></>
-                    : <>Ainda não tem conta? <button className="switch" onClick={() => { setError(''); setModal('register'); }}>Criar grátis</button></>}
+                    : <>Ainda não tem conta? <button className="switch" onClick={() => { setError(''); setModal('register'); }}>Criar conta</button></>}
                 </p>
               </>
             )}

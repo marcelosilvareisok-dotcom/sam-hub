@@ -96,6 +96,10 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px;font-wei
 .error{background:rgba(255,110,110,.13);border:1px solid rgba(255,110,110,.4);color:#ffb4b4;padding:11px 14px;border-radius:13px;font-size:14px;margin-bottom:14px}
 .ok{background:rgba(123,196,127,.13);border:1px solid rgba(123,196,127,.4);color:#b7e4ba;padding:11px 14px;border-radius:13px;font-size:14px;margin-bottom:14px}
 .switch{background:none;border:none;color:var(--gold);font:600 14px system-ui,sans-serif;cursor:pointer;padding:0}
+.btn.google-btn{display:flex;width:100%;justify-content:center;text-decoration:none;font-weight:600;margin-bottom:10px}
+.modal .sub.google-note{margin:0 0 14px;font-size:13.5px}
+.auth-or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:2px 0 16px}
+.auth-or::before,.auth-or::after{content:'';flex:1;border-top:1px solid var(--line)}
 /* Campo de senha com olhinho mostrar/ocultar */
 .password-field{position:relative}
 .password-field input{padding-right:52px}

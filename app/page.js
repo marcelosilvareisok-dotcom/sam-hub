@@ -120,6 +120,7 @@ export default function Home() {
   const [access, setAccess] = useState({ state: 'visitante' });
   const [permissions, setPermissions] = useState(null);
   const [modal, setModal] = useState(null); // 'login' | 'register' | 'forgot'
+  const [googleEnabled, setGoogleEnabled] = useState(false); // botão só com as chaves ligadas
   const [forgotMsg, setForgotMsg] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -151,7 +152,7 @@ export default function Home() {
     const a = await api('/api/auth').catch(() => ({ user: null, access: { state: 'visitante' }, permissions: null }));
     const r = await api('/api/ranking').catch(() => ({ launch: null }));
     setLaunch(r.launch);
-    setBoxes(b.boxes); setOwnerLinks(b.ownerLinks || []); setOwnerName(b.ownerName || ''); setMemberProjects(b.memberProjects || []); setMe(a.user); setAccess(a.access); setPermissions(a.permissions);
+    setBoxes(b.boxes); setOwnerLinks(b.ownerLinks || []); setOwnerName(b.ownerName || ''); setMemberProjects(b.memberProjects || []); setMe(a.user); setAccess(a.access); setPermissions(a.permissions); setGoogleEnabled(!!a.googleEnabled);
     if (a.user) {
       const s = await api('/api/suggestions').catch(() => ({ suggestions: [] }));
       setSuggestions(s.suggestions);
@@ -163,6 +164,16 @@ export default function Home() {
   }, []);
 
   useEffect(() => { load().catch((e) => setError(e.message)); }, [load]);
+
+  // Volta do "Entrar com Google": avisa como foi e limpa o endereço.
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get('google');
+    if (!param) return;
+    if (param === 'ok') setNotice('Entrou pelo Google. Que bom te ver por aqui.');
+    else if (param === 'em-breve') setNotice('Entrar com Google chega em breve. Por enquanto, entra com apelido e senha.');
+    else setNotice('Não deu pra entrar pelo Google dessa vez. Tenta de novo ou entra com apelido e senha.');
+    window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+  }, []);
 
   // Menu principal: destaca a seção que está na tela, sem tirar o foco de ninguém.
   useEffect(() => {
@@ -663,6 +674,16 @@ export default function Home() {
                   ? 'Só apelido e senha. Se quiser, deixa um e-mail pra recuperar a senha depois — ele nunca fica público.'
                   : 'Que bom te ver de novo. Entra com teu apelido ou e-mail.'}</p>
                 {error && <div className="error">{error}</div>}
+                {googleEnabled ? (
+                  <>
+                    <a className="btn google-btn" href="/api/auth/google">Entrar com Google</a>
+                    <p className="sub google-note">Sem criar outra senha. Ao entrar pelo Google, você aceita os{' '}
+                      <a href="/termos" target="_blank" rel="noreferrer">Termos de Uso e Privacidade</a>.</p>
+                    <div className="auth-or" aria-hidden="true"><span>ou com apelido e senha</span></div>
+                  </>
+                ) : (
+                  <p className="sub google-note">Entrar com Google chega em breve.</p>
+                )}
                 <form onSubmit={(e) => authSubmit(e, modal)}>
                   {modal === 'register' && <><label>Seu nome</label><input name="displayName" maxLength="60" placeholder="Como quer ser chamado?" /></>}
                   <label>{modal === 'register' ? 'Apelido (usuário)' : 'Apelido ou e-mail'}</label>

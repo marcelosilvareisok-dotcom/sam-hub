@@ -66,7 +66,7 @@ export default function MusicBox({ me, onNotice, onError }) {
         let blob;
         try {
           blob = await upload(`musicas/${Date.now()}-${safe}`, file, {
-            access: 'public', handleUploadUrl: '/api/blob-upload', contentType: type,
+            access: 'private', handleUploadUrl: '/api/blob-upload', contentType: type,
             abortSignal: ctrl.signal,
             onUploadProgress: ({ percentage }) => setStatus(`Enviando “${file.name}”… ${Math.round(percentage)}%`),
           });

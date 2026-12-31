@@ -16,7 +16,7 @@ export async function GET() {
       'SELECT id, title, url, file_type, file_size, created_at FROM musics WHERE owner_id = $1 ORDER BY id ASC',
       [me.id],
     );
-    return NextResponse.json({ musics: rows });
+    return NextResponse.json({ musics: rows.map((m) => ({ ...m, url: `/api/musics/audio?id=${m.id}` })) });
   } catch (e) { return fail(e.message, 500); }
 }
 
@@ -38,7 +38,7 @@ export async function POST(request) {
       'INSERT INTO musics (owner_id, title, url, file_type, file_size) VALUES ($1,$2,$3,$4,$5) RETURNING id, title, url, file_type, file_size, created_at',
       [me.id, title, url, fileType, fileSize],
     );
-    return NextResponse.json({ music: rows[0] });
+    return NextResponse.json({ music: { ...rows[0], url: `/api/musics/audio?id=${rows[0].id}` } });
   } catch (e) { return fail(e.message, 500); }
 }
 

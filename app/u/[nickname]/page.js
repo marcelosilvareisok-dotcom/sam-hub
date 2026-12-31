@@ -12,7 +12,13 @@ export const dynamic = 'force-dynamic';
 async function loadPerson(nickname) {
   const nick = decodeURIComponent(String(nickname || '')).trim().toLowerCase();
   if (!/^[a-z0-9_.-]{3,30}$/.test(nick)) return null;
-  const { rows } = await query('SELECT * FROM users WHERE lower(nickname) = $1', [nick]);
+  // Só colunas públicas: e-mail/telefone de recuperação e senha nunca saem daqui.
+  const { rows } = await query(
+    `SELECT id, nickname, display_name, bio, is_admin, page_theme, page_order,
+            link_whatsapp, link_instagram, link_facebook, link_tiktok, link_youtube, link_site,
+            show_networks, show_links, show_projects, show_ideas, show_contributions
+     FROM users WHERE lower(nickname) = $1`, [nick],
+  );
   const user = rows[0];
   if (!user) return null;
   const [custom, projects, ideas, contributions] = await Promise.all([

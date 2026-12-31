@@ -31,13 +31,19 @@ O contato particular do Marcelo fica visível na área **Fala comigo**,
 perto das redes sociais da página inicial e na página dele
 (`/u/marcelo`): WhatsApp (94) 99103-0406, Instagram @kuidapromocoes e
 TikTok @sam.os.quatro.ele. Só entram endereços confirmados — nada de
-link inventado.
+link inventado. Logo abaixo, na página inicial, fica o cantinho discreto
+**Apoie o HUB**: doação voluntária pelo link do Mercado Pago do Marcelo ou
+pela chave Pix de telefone (94) 99103-0406, com botão para copiar. Não é
+cobrança nem paywall — tudo continua grátis e nada fica travado para quem
+não doa.
 
 ## Como funciona para quem visita
 
 - **100% gratuito**: o uso pelo usuário final é gratuito em **todas** as
-  funcionalidades — sem paywall, sem planos pagos, sem cobrança, sem tela de
-  pagamento e sem bloqueio por tempo de teste.
+  funcionalidades — sem paywall, sem planos pagos, sem cobrança e sem
+  bloqueio por tempo de teste. Quem quiser pode apoiar voluntariamente no
+  cantinho **Apoie o HUB** (Mercado Pago ou Pix), sem ganhar acesso ou
+  vantagem sobre quem não doa.
 - **Painel de boas-vindas**: na primeira visita (ou ao criar a conta) aparece
   um cartão curto explicando o HUB em **3 passos**, sem bloquear nada.
   Fechou em **Entendi**, some e não volta (fica salvo no aparelho e na
@@ -254,9 +260,11 @@ no banco).
 | `ADMIN_NICKNAME` | Seu apelido de dono, minúsculas, sem espaços. | `marcelo` |
 | `NEXT_PUBLIC_SITE_URL` | (Opcional) Endereço público do site, para a prévia ao compartilhar. | `https://sam-hub.vercel.app` |
 
-> Não há variável de pagamento: o Hub é 100% gratuito. Se `TRIAL_DAYS` ou
+> Não há variável de pagamento: o Hub é 100% gratuito e o link de doação
+> voluntária do cantinho **Apoie o HUB** fica no código
+> (`app/support-hub.js`). Se `TRIAL_DAYS` ou
 > `NEXT_PUBLIC_MERCADO_PAGO_URL` já existirem na Vercel de uma versão
-> anterior, pode apagar — elas não têm mais efeito nenhum.
+> anterior, pode apagar — elas não têm efeito nenhum.
 
 ## Etapa 4.1 — Ligar a IA gratuita (opcional, 5 minutos)
 
@@ -368,7 +376,9 @@ endereço, algo como `sam-hub.vercel.app`. Esse é o link para compartilhar! �
 
 ## Perguntas rápidas
 
-**Quanto custa?** Nada no plano gratuito (Vercel Hobby + Neon Free).
+**Quanto custa?** Nada no plano gratuito (Vercel Hobby + Neon Free). Para
+quem visita, usar o HUB também não custa nada; o **Apoie o HUB** é só uma
+doação voluntária para quem quiser ajudar.
 **Esqueci a senha?** Em **Entrar → Esqueci minha senha**, com apelido ou
 e-mail: se a conta tiver e-mail e o envio estiver ligado (Etapa 4.2), chega
 um link de uso único válido por 30 minutos. Sem e-mail, o dono gera um
@@ -398,7 +408,8 @@ Estrutura: `app/page.js` (telas + painel + lançamento do dia),
 `app/heart-party.js` (coraçãozinho clicável da marca, fumacinha nas cores
 dos elementos), `app/element-party.js` (símbolos dos elementos clicáveis,
 cada um com a sua animação), `app/owner-contact.js` (área “Fala comigo”
-com o contato do Marcelo),
+com o contato do Marcelo), `app/support-hub.js` (cantinho “Apoie o HUB”,
+doação voluntária por Mercado Pago/Pix, sem paywall),
 `app/hub-assistant.js` (caixa “Pergunte ao HUB”), `app/u/[nickname]/` (página pública de links), `app/social.js` (ideias, ranking, comentários, amigos,
 perfil personalizável, meus projetos e conversa), `app/share-corner.js`
 (cantinho de compartilhar), `app/painel/` (rota isolada do dono),

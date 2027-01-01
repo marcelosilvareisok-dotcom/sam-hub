@@ -645,3 +645,12 @@ h1,h2,h3,.brand b,.hero h1,.box h3,section.panel h2,.modal h2,.welcome h2,
 .btn,button{font-family:inherit;font-weight:600;letter-spacing:.01em}
 input,textarea,select{font-family:inherit}
 .cat,.badge,.pill,.launch .launch-tag{letter-spacing:.06em}
+
+/* Significados e filosofia do HUB (2027-01-01) */
+.significado{scroll-margin-top:150px}
+.significado-link{margin:14px auto 0;text-align:center}
+.significado-link a{color:var(--gold);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.significado-letras{display:flex;gap:10px;justify-content:center;margin:16px 0 6px}
+.significado-letras span{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;border:1px solid rgba(232,196,118,.6);background:#12172a;color:var(--gold);font-size:28px;font-weight:800;letter-spacing:.02em}
+.significado h3{margin:22px 0 6px;font-size:19px}
+.significado p{max-width:68ch;line-height:1.65}

@@ -452,6 +452,7 @@ export default function Home() {
           <ul className="hub-valor" aria-label="O que tem no HUB">
             <li>Caixinhas e projetos</li><li>Aprender</li><li>Cinema</li><li>Músicas</li><li>Ideias e comunidade</li>
           </ul>
+          <p className="significado-link"><a href="#significado">O que quer dizer HUB? E “tudo num só lugar, pra todo mundo”?</a></p>
           <div className="cta">
             <a className="btn gold" href="#caixinhas">Ver o que tem aqui</a>
             {!me && <button className="btn ghost" onClick={() => setModal('register')}>Criar minha conta</button>}
@@ -523,6 +524,18 @@ export default function Home() {
             </div>
           </section>
         )}
+
+
+        <section className="panel significado" id="significado" aria-labelledby="significado-title">
+          <h2 id="significado-title">O que quer dizer HUB</h2>
+          <p className="significado-letras" aria-hidden="true"><span>H</span><span>U</span><span>B</span></p>
+          <p><b>HUB</b> é uma palavra em inglês pra <b>centro, ponto de encontro</b> — o lugar onde tudo se conecta. Não é sigla de outra coisa: é o nome do ponto onde as coisas se encontram. Aqui, esse ponto é meu: <b>HUB Criado por Marcelo da Silva Reis</b>, uma central multimídia com cara própria, sem parecer outro site.</p>
+          <h3>“Tudo num só lugar”</h3>
+          <p>Caixinhas e projetos, aprender, cinema, músicas, ideias e comunidade juntos, num lugar só, pra ninguém se perder procurando em dez cantos. Tu usa uma coisa de cada vez, do teu jeito — e o resto continua aqui, esperando.</p>
+          <h3>“Pra todo mundo”</h3>
+          <p>Qualquer pessoa pode entrar. Olhar não custa nada, participar também não: usa uma caixinha ou usa tudo, deixa tua ideia, cria teu projeto junto. O HUB nasceu da comunidade e cresce com quem chega — primeiro entregar valor, depois o retorno vem.</p>
+          <p className="sub">Essa é a filosofia: simples na entrada, completo por trás. Quem quer só uma coisa, usa só uma coisa. Quem quer tudo, tem tudo num só lugar.</p>
+        </section>
 
         <section className="home-section" id="caixinhas" aria-labelledby="caixinhas-title">
           <div className="section-head">

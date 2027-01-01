@@ -12,6 +12,13 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-significado-hub',
+    titulo: 'O que quer dizer HUB',
+    texto: 'Agora tem uma parte de significados e filosofia no HUB: o que quer dizer HUB e o que quer dizer "tudo num só lugar, pra todo mundo".',
+    link: '/#significado',
+    linkTexto: 'Ver o significado',
+  },
+  {
     id: '2027-01-01-fonte-madura',
     titulo: 'Fonte mais madura',
     texto: 'A letra do HUB ficou mais limpa e madura, pra ler melhor no celular e no computador. Não mudou mais nada: é o mesmo HUB, do mesmo jeito.',

@@ -522,3 +522,5 @@ login/painel), `public/offline.html` (aviso sem internet) e `app/pwa.js`
 - Engrenagem no topo (2027-01-01): ⚙️ "Brincar nas configurações" no começo do menu superior (`app/hub-settings.js` montado em `app/page.js`, fora do layout); painel fixo abaixo do topo com relógio/guia/fundo/atalhos; sem engrenagem flutuante cobrindo texto.
 
 - Engrenagem só símbolo (2027-01-01): correção do Marcelo — nada de "Brincar nas configurações"; no topo fica só ⚙️ (48px), ao clicar gira 360° em ~0,65s (animação de engenharia) e depois abre o painel; com animações reduzidas abre direto.
+
+- Significados e filosofia (2027-01-01): seção `#significado` na página principal, logo depois do Como funciona, explicando HUB (centro/ponto de encontro, central multimídia do Marcelo) e o lema “Tudo num só lugar, pra todo mundo”; link discreto no hero e aviso no pop-up de novidades.

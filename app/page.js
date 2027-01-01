@@ -13,7 +13,7 @@ import WelcomeCelebration from './welcome-celebration';
 import MusicBox from './music-box';
 import Aprender from './aprender';
 import HubSettings from './hub-settings';
-import { BotaoMinimizar, useMinimizado } from './minimizar';
+import { BotaoMinimizar, useMinimizado, irParaSecao } from './minimizar';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
@@ -443,7 +443,7 @@ export default function Home() {
           <div className="main-nav-in">
             <HubSettings />
             {NAV_ITEMS.map(([id, label]) => (
-              <a key={id} href={`#${id}`} className={activeSection === id ? 'active' : ''}
+              <a key={id} href={`#${id}`} onClick={(e) => irParaSecao(e, id)} className={activeSection === id ? 'active' : ''}
                 aria-current={activeSection === id ? 'true' : undefined}>{label}</a>
             ))}
             <a href="/por-dentro">Por dentro do HUB</a>
@@ -458,7 +458,7 @@ export default function Home() {
           <h1>Tudo num só lugar,<br /><span className="grad">pra todo mundo.</span></h1>
           <p>Caixinhas e projetos, aprender, cinema, músicas, ideias e comunidade — pra quem quer usar, criar e trocar ideia. Olha à vontade, sem conta. Pra participar, cria a tua: não custa nada.</p>
           <ul className="hub-valor" aria-label="O que tem no HUB">
-            <li>Caixinhas e projetos</li><li>Aprender</li><li>Cinema</li><li>Músicas</li><li>Ideias e comunidade</li>
+            <li><a href="#caixinhas" onClick={(e) => irParaSecao(e, 'caixinhas')}>Caixinhas e projetos</a></li><li><a href="#aprender" onClick={(e) => irParaSecao(e, 'aprender')}>Aprender</a></li><li><a href="#cinema" onClick={(e) => irParaSecao(e, 'cinema')}>Cinema</a></li><li><a href="#musicas" onClick={(e) => irParaSecao(e, 'musicas')}>Músicas</a></li><li><a href="#ideias" onClick={(e) => irParaSecao(e, 'ideias')}>Ideias e comunidade</a></li>
           </ul>
           <p className="significado-link"><a href="#significado">O que quer dizer HUB? E “tudo num só lugar, pra todo mundo”?</a></p>
           <div className="cta">
@@ -884,7 +884,7 @@ export default function Home() {
           <div className="sig">HUB</div>
           criado por Marcelo da Silva Reis · Terra · Fogo · Ar · Água · Coração
           <nav className="footer-nav" aria-label="Atalhos do HUB">
-            {NAV_ITEMS.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+            {NAV_ITEMS.map(([id, label]) => <a key={id} href={`#${id}`} onClick={(e) => irParaSecao(e, id)}>{label}</a>)}
             <a href="#redes">Redes sociais</a>
             <a href="/por-dentro">Por dentro do HUB</a>
           </nav>

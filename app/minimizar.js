@@ -12,6 +12,16 @@ export function useMinimizado(id, padrao = false) {
       if (salvo !== null) setMinimizado(salvo === '1');
     } catch { /* sem problema */ }
   }, [id]);
+  // Atalho/menu chamando esta seção: abre (maximiza) pra pessoa ver.
+  useEffect(() => {
+    const abrir = (e) => {
+      if (e.detail !== id) return;
+      setMinimizado(false);
+      try { localStorage.setItem(`hub-minimizado:${id}`, '0'); } catch { /* sem problema */ }
+    };
+    window.addEventListener('hub-abrir-secao', abrir);
+    return () => window.removeEventListener('hub-abrir-secao', abrir);
+  }, [id]);
   const alternar = () => setMinimizado((atual) => {
     const novo = !atual;
     try { localStorage.setItem(`hub-minimizado:${id}`, novo ? '1' : '0'); } catch { /* sem problema */ }
@@ -33,4 +43,16 @@ export function BotaoMinimizar({ minimizado, onClick, rotulo }) {
       {minimizado ? '+ Maximizar' : '− Minimizar'}
     </button>
   );
+}
+
+// Vai até uma seção do HUB: abre se estiver minimizada e rola até ela,
+// visível abaixo do topo fixo (scroll-margin no CSS).
+export function irParaSecao(event, secaoId) {
+  if (event) event.preventDefault();
+  const chave = { caixinhas: 'secao-caixinhas', redes: 'secao-redes', musicas: 'secao-musicas', aprender: 'secao-aprender' }[secaoId];
+  if (chave) window.dispatchEvent(new CustomEvent('hub-abrir-secao', { detail: chave }));
+  try { history.replaceState(null, '', `#${secaoId}`); } catch { /* sem problema */ }
+  setTimeout(() => {
+    document.getElementById(secaoId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 60);
 }

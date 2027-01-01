@@ -12,6 +12,13 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-atalhos-que-levam',
+    titulo: 'Atalhos agora levam de verdade',
+    texto: 'Os atalhos embaixo do título — Caixinhas e projetos, Aprender, Cinema, Músicas e Ideias e comunidade — agora são clicáveis e rolam até a seção certa, abrindo ela se estiver minimizada. O menu do topo também.',
+    link: '/#caixinhas',
+    linkTexto: 'Testar os atalhos',
+  },
+  {
     id: '2027-01-01-entrada-hub-coroinha',
     titulo: 'Entrada nova do HUB',
     texto: 'A tela de entrada do aplicativo trocou o S antigo pelo coraçãozão com coroinha e os quatro elementos sincronizados. Pra ver no celular, remove o HUB instalado e instala de novo pelo site.',

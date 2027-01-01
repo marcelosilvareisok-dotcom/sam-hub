@@ -12,6 +12,13 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-sugerir-projeto',
+    titulo: 'Sugerir um projeto agora abre',
+    texto: 'Tocou em Sugerir um projeto e nada acontecia? Agora abre o formulário na hora: descreve tua ideia, cola link ou código se tiver, ou segue o passo a passo pra criar no Muse. Sem IA também dá.',
+    link: '/#caixinhas',
+    linkTexto: 'Sugerir um projeto',
+  },
+  {
     id: '2027-01-01-significado-hub',
     titulo: 'O que quer dizer HUB',
     texto: 'Agora tem uma parte de significados e filosofia no HUB: o que quer dizer HUB e o que quer dizer "tudo num só lugar, pra todo mundo".',

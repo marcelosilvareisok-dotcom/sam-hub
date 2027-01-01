@@ -350,8 +350,16 @@ export default function Home() {
   async function suggestSubmit(e) {
     e.preventDefault(); setError('');
     const f = new FormData(e.target);
+    if (!me) {
+      try { localStorage.setItem('hub-sugestao-rascunho', JSON.stringify({ title: f.get('title'), description: f.get('description'), url: f.get('url'), code: f.get('code'), category: f.get('category') })); } catch { /* sem problema */ }
+      setNotice('Tua ideia ficou guardada neste aparelho. Cria tua conta grátis (ou entra) e toca em Enviar de novo pra ela chegar no Marcelo.');
+      setModal('register');
+      return;
+    }
+    const code = String(f.get('code') || '').trim();
+    const description = [String(f.get('description') || '').trim(), code ? `Código: ${code}` : ''].filter(Boolean).join(' — ').slice(0, 300);
     try {
-      await api('/api/suggestions', { method: 'POST', body: JSON.stringify({ title: f.get('title'), description: f.get('description'), url: f.get('url'), category: f.get('category') }) });
+      await api('/api/suggestions', { method: 'POST', body: JSON.stringify({ title: f.get('title'), description, url: f.get('url'), category: f.get('category') }) });
       e.target.reset(); setShowSuggest(false); setNotice('Sugestão enviada. Se o dono aprovar, ela vira caixinha aqui.');
       await load();
     } catch (err) { setError(err.message); }
@@ -545,12 +553,59 @@ export default function Home() {
             </div>
             <div className="section-actions">
               <button className="btn gold section-action" type="button" aria-expanded={showSuggest} aria-controls="sugerir-projeto"
-                onClick={() => { if (!me) { setError(''); setModal('register'); } else setShowSuggest((v) => !v); }}>
+                onClick={() => { const abrir = !showSuggest; setShowSuggest(abrir); if (abrir) setTimeout(() => document.getElementById('sugerir-projeto')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }}>
                 {showSuggest ? 'Fechar' : 'Sugerir um projeto'}
               </button>
               <BotaoMinimizar minimizado={caixinhasMinimizado} onClick={alternarCaixinhas} rotulo="seção Caixinhas" />
             </div>
           </div>
+        {showSuggest && (
+          <div className="collapsible-form sugerir-projeto" id="sugerir-projeto">
+          <h3>Sugerir um projeto</h3>
+          <p className="sub">Conta como tu quer teu projeto. O Marcelo dá uma olhada e, se aprovar, vira caixinha aqui. Tem três jeitos — escolhe o teu:</p>
+          <ol className="sugerir-passos">
+            <li><b>Sem IA, aqui mesmo:</b> descreve a ideia no formulário abaixo e envia. Não precisa saber programar.</li>
+            <li><b>Já tem link ou código:</b> cola no campo próprio, junto com a descrição.</li>
+            <li><b>Criar com o Muse:</b> toca no botão “Criar no Muse” mais abaixo, entra com o código <b>F5QX8D</b> quando ele pedir, descreve teu projeto pra ele e depois volta aqui e deixa o link.</li>
+          </ol>
+          {me && permissions && !permissions.canSuggest ? (
+            <div className="status" style={{ margin: 0 }}>{permissions.reason || 'As sugestões estão desligadas na sua conta. Fala com o Marcelo.'}</div>
+          ) : (
+            <form onSubmit={suggestSubmit}>
+              {!me && <p className="status" style={{ margin: '0 0 12px' }}>Pra enviar precisa de conta, mas é grátis e rapidinho. Pode escrever agora: se tocar em enviar sem conta, tua ideia fica guardada neste aparelho e a gente te leva pra criar a conta.</p>}
+              <div className="row">
+                <div><label>Nome do projeto</label><input name="title" required maxLength="80" placeholder="Ex.: Meu app de receitas" /></div>
+                <div><label>Categoria</label><input name="category" maxLength="40" placeholder="Ex.: Ferramentas" /></div>
+              </div>
+              <label>Descreve como tu quer</label><textarea name="description" rows="4" maxLength="240" placeholder="O que ele faz, pra quem é, como tu imagina a tela..." />
+              <div className="row">
+                <div><label>Link do projeto (se já tiver)</label><input name="url" placeholder="https://..." /></div>
+                <div><label>Código (se tiver)</label><input name="code" maxLength="60" placeholder="Código de convite ou do projeto" /></div>
+              </div>
+              <div className="link-row">
+                <button className="btn gold" type="submit">{me ? 'Enviar pro Marcelo aprovar' : 'Enviar (criar conta grátis)'}</button>
+                {!me && <button className="btn ghost" type="button" onClick={() => { setError(''); setModal('login'); }}>Já tenho conta, entrar</button>}
+              </div>
+            </form>
+          )}
+          <div className="sugerir-muse">
+            <h4>Criar no Muse, passo a passo</h4>
+            <p className="sub">1. Toca em “Criar no Muse”. 2. Cria tua conta lá e, quando pedir código de indicação, coloca <b>F5QX8D</b>. 3. Conta tua ideia do teu jeito, como numa conversa. 4. Quando teu projeto ficar pronto, volta aqui, toca em “Sugerir um projeto” e cola o link dele no formulário.</p>
+            <a className="btn open" href="https://muse.ai/join" target="_blank" rel="noreferrer">Criar no Muse →</a>
+            <p className="sub" style={{ marginTop: 10 }}>Não tem IA ou não quer usar? Sem problema: só descreve aqui em cima e envia. A ideia chega do mesmo jeito.</p>
+          </div>
+          {!me?.isAdmin && suggestions.length > 0 && (
+            <div style={{ marginTop: 18 }}>
+              {suggestions.map((s) => (
+                <div className="item" key={s.id}>
+                  <div className="grow"><b>{s.title}</b> <span className={`pill ${s.status}`}>{s.status === 'pendente' ? 'aguardando aprovação' : s.status}</span>
+                    <small>{s.description}{s.url ? ` · ${s.url}` : ''}</small></div>
+                </div>
+              ))}
+            </div>
+          )}
+          </div>
+        )}
         <div hidden={caixinhasMinimizado}>
         <div className="grid">
           {[...new Map(boxes.map((b) => [(b.title || '').trim().toLowerCase(), b])).values()]
@@ -592,37 +647,6 @@ export default function Home() {
           </div>
         )}
 
-        {showSuggest && (
-          <div className="collapsible-form" id="sugerir-projeto">
-          <h3>Sugerir um projeto</h3>
-          <p className="sub">Fez alguma coisa legal? Manda pra cá. O dono dá uma olhada e, se aprovar, vira caixinha na página inicial.</p>
-          {me && permissions && !permissions.canSuggest ? (
-            <div className="status" style={{ margin: 0 }}>{permissions.reason || 'As sugestões estão desligadas na sua conta. Fala com o Marcelo.'}</div>
-          ) : me ? (
-            <form onSubmit={suggestSubmit}>
-              <div className="row">
-                <div><label>Nome do projeto</label><input name="title" required maxLength="80" placeholder="Ex.: Meu app de receitas" /></div>
-                <div><label>Categoria</label><input name="category" maxLength="40" placeholder="Ex.: Ferramentas" /></div>
-              </div>
-              <label>Descrição curta</label><textarea name="description" rows="2" maxLength="300" placeholder="Conta rapidinho o que ele faz" />
-              <label>Link do projeto</label><input name="url" placeholder="https://..." />
-              <button className="btn gold" type="submit">Enviar sugestão</button>
-            </form>
-          ) : (
-            <button className="btn gold" onClick={() => setModal('register')}>Criar conta pra sugerir</button>
-          )}
-          {!me?.isAdmin && suggestions.length > 0 && (
-            <div style={{ marginTop: 18 }}>
-              {suggestions.map((s) => (
-                <div className="item" key={s.id}>
-                  <div className="grow"><b>{s.title}</b> <span className={`pill ${s.status}`}>{s.status === 'pendente' ? 'aguardando aprovação' : s.status}</span>
-                    <small>{s.description}{s.url ? ` · ${s.url}` : ''}</small></div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        )}
         </div>
 
         </section>

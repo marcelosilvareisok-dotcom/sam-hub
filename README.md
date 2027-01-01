@@ -524,3 +524,5 @@ login/painel), `public/offline.html` (aviso sem internet) e `app/pwa.js`
 - Engrenagem só símbolo (2027-01-01): correção do Marcelo — nada de "Brincar nas configurações"; no topo fica só ⚙️ (48px), ao clicar gira 360° em ~0,65s (animação de engenharia) e depois abre o painel; com animações reduzidas abre direto.
 
 - Significados e filosofia (2027-01-01): seção `#significado` na página principal, logo depois do Como funciona, explicando HUB (centro/ponto de encontro, central multimídia do Marcelo) e o lema “Tudo num só lugar, pra todo mundo”; link discreto no hero e aviso no pop-up de novidades.
+
+- Sugerir um projeto (2027-01-01): botão nas Caixinhas abre painel visível logo abaixo do cabeçalho da seção e rola até ele (antes, visitante caía no cadastro sem explicação e o formulário abria longe, embaixo da grade). Formulário descreve a ideia, com link e código opcionais (código vai junto na descrição, fluxo `/api/suggestions` de aprovação do dono reaproveitado), passo a passo pra criar no Muse (muse.ai/join + código F5QX8D) e alternativa sem IA; visitante pode escrever e o rascunho fica no aparelho ao ir criar conta.

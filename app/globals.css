@@ -654,3 +654,10 @@ input,textarea,select{font-family:inherit}
 .significado-letras span{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;border:1px solid rgba(232,196,118,.6);background:#12172a;color:var(--gold);font-size:28px;font-weight:800;letter-spacing:.02em}
 .significado h3{margin:22px 0 6px;font-size:19px}
 .significado p{max-width:68ch;line-height:1.65}
+
+/* Sugerir um projeto (2027-01-01): painel logo abaixo do botão, visível */
+.sugerir-projeto{scroll-margin-top:110px;margin:0 0 18px}
+.sugerir-passos{margin:0 0 16px;padding-left:22px;line-height:1.65;color:var(--muted)}
+.sugerir-passos b{color:var(--text)}
+.sugerir-muse{margin-top:18px;padding-top:16px;border-top:1px solid rgba(232,196,118,.25)}
+.sugerir-muse h4{margin:0 0 6px;font-size:18px}

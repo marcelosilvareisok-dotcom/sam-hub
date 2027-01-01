@@ -23,18 +23,18 @@ export const metadata = {
     siteName: 'HUB Criado por Marcelo da Silva Reis',
     locale: 'pt_BR',
     type: 'website',
-    images: [{ url: 'https://hubcriadopormarcelo.vercel.app/opengraph-image', width: 1200, height: 630, alt: 'HUB Criado por Marcelo da Silva Reis — coração em chamas e os quatro elementos' }],
+    images: [{ url: 'https://hubcriadopormarcelo.vercel.app/hub-share-v3.png', width: 1200, height: 630, alt: 'HUB Criado por Marcelo da Silva Reis — coração em chamas e os quatro elementos' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: TITLE,
     description: DESCRIPTION,
-    images: ['https://hubcriadopormarcelo.vercel.app/opengraph-image'],
+    images: ['https://hubcriadopormarcelo.vercel.app/hub-share-v3.png'],
   },
   // PWA: instalar no celular como aplicativo (tela cheia, ícone próprio).
   manifest: '/manifest.webmanifest',
   applicationName: 'HUB Criado por Marcelo da Silva Reis',
-  appleWebApp: { capable: true, title: 'HUB', statusBarStyle: 'black-translucent', startupImage: ['/icons/hub-splash-v2.png'] },
+  appleWebApp: { capable: true, title: 'HUB', statusBarStyle: 'black-translucent', startupImage: ['/icons/hub-splash-v3.png'] },
   icons: {
     icon: [
       { url: '/favicon-v2.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },

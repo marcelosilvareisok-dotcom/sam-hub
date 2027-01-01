@@ -12,6 +12,11 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-arte-hub-link-entrada',
+    titulo: 'Arte nova do HUB no link e na entrada',
+    texto: 'A arte do coração com coroinha e os quatro elementos sincronizados agora aparece quando o link do HUB é compartilhado e na tela de entrada do aplicativo. Quem já instalou pode precisar remover e instalar de novo pra ver a entrada nova.',
+  },
+  {
     id: '2027-01-01-engenharia-qualidade',
     titulo: 'Conta mais protegida',
     texto: 'Revisão de qualidade do HUB: agora tentativa repetida de senha no login trava por uns minutos, pra proteger tua conta. E o Google consegue achar melhor as páginas do HUB.',

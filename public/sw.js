@@ -3,7 +3,7 @@
    no que já carregou mesmo sem internet.
    NÃO guarda dados privados (login, painel, membros, sugestões):
    isso sempre vem da rede e precisa de internet. */
-const VERSION = 'sam-hub-v21';
+const VERSION = 'sam-hub-v22';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const DATA_CACHE = `${VERSION}-data`;
@@ -18,7 +18,8 @@ const PRECACHE = [
   '/icons/hub-icon-512-v2.png',
   '/icons/hub-maskable-512-v2.png',
   '/icons/hub-apple-touch-v2.png',
-  '/icons/hub-splash-v2.png',
+  '/icons/hub-splash-v3.png',
+  '/hub-share-v3.png',
   '/favicon-v2.ico',
 ];
 

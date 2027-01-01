@@ -20,6 +20,9 @@ export default function HubBackground() {
       const saved = localStorage.getItem(KEY);
       if (saved !== null) setBg(saved); // '' = sem fundo
     } catch { /* padrão */ }
+    const onChange = () => { try { const v = localStorage.getItem(KEY); if (v !== null) setBg(v); } catch {} };
+    window.addEventListener('hub-bg-change', onChange);
+    return () => window.removeEventListener('hub-bg-change', onChange);
   }, []);
 
   function choose(value) {
@@ -58,39 +61,6 @@ export default function HubBackground() {
           backgroundSize: 'cover', backgroundPosition: 'center top',
         }} />
       )}
-      <div style={{ position: 'fixed', right: 12, bottom: 34, zIndex: 58 }}>
-        {open && (
-          <div style={{
-            width: 'min(260px, calc(100vw - 24px))', marginBottom: 8, padding: 14,
-            borderRadius: 16, background: 'rgba(13,16,23,0.96)', color: '#f4f1ea',
-            border: '1px solid rgba(232,196,118,0.45)', boxShadow: '0 12px 40px rgba(0,0,0,0.5)',
-            fontSize: 14,
-          }}>
-            <b>🖼️ Plano de fundo</b>
-            <p style={{ margin: '6px 0 2px', opacity: 0.85 }}>Personaliza do teu jeito. Fica só no teu aparelho.</p>
-            <button type="button" onClick={() => choose(DEFAULT_BG)}
-              style={{ ...btn, border: 'none', background: '#e8c476', color: '#14100a' }}>
-              🎆 Capa Feliz 2027 do Marcelo
-            </button>
-            <button type="button" onClick={() => fileRef.current?.click()}
-              style={{ ...btn, background: 'transparent', color: '#e8c476', border: '1px solid rgba(232,196,118,0.6)' }}>
-              📷 Escolher minha foto
-            </button>
-            <button type="button" onClick={() => choose('')}
-              style={{ ...btn, background: 'transparent', color: '#f4f1ea', border: '1px solid rgba(255,255,255,0.25)' }}>
-              Sem plano de fundo
-            </button>
-            <input ref={fileRef} type="file" accept="image/*" onChange={onFile} style={{ display: 'none' }} />
-          </div>
-        )}
-        <button type="button" aria-label="Personalizar plano de fundo" title="Plano de fundo"
-          onClick={() => setOpen((v) => !v)}
-          style={{
-            width: 44, height: 44, borderRadius: 999, cursor: 'pointer', fontSize: 20,
-            border: '1px solid rgba(232,196,118,0.6)', background: 'rgba(13,16,23,0.92)',
-            color: '#f4f1ea', boxShadow: '0 8px 28px rgba(0,0,0,0.45)', marginLeft: 'auto', display: 'block',
-          }}>🖼️</button>
-      </div>
     </>
   );
 }

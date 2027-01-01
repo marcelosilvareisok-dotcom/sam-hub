@@ -449,3 +449,13 @@ input,select,textarea{font-size:16px} /* evita zoom automático no celular */
 .owner-hero p{color:var(--muted);max-width:620px;margin:0 auto;line-height:1.6}
 .owner-hero-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 @media(max-width:760px){.owner-hero{padding:20px 12px 4px}.owner-hero-links{flex-direction:column}.owner-hero-links .btn{width:100%;justify-content:center}}
+
+/* Centro superior mais bonito */
+.hero{position:relative}
+.hero::before{content:'';position:absolute;inset:-10px 8% auto;height:280px;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(255,179,71,.22),rgba(255,77,126,.10) 45%,transparent 72%);filter:blur(6px)}
+.hero .elements{display:inline-block;padding:10px 22px;border-radius:999px;
+  background:rgba(11,14,23,.55);border:1px solid rgba(232,196,118,.45);
+  box-shadow:0 10px 34px rgba(0,0,0,.35);backdrop-filter:blur(4px)}
+.hero h1{text-shadow:0 4px 30px rgba(0,0,0,.55)}
+.hero p{text-shadow:0 2px 14px rgba(0,0,0,.6)}

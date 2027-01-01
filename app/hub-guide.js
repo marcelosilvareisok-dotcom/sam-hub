@@ -24,6 +24,7 @@ export default function HubGuide() {
 
   useEffect(() => {
     try {
+      if (localStorage.getItem('hub-guide-enabled') === '0') { setClosed(true); return; }
       if (sessionStorage.getItem('hub-guide-closed') === '1') { setClosed(true); return; }
       const done = JSON.parse(localStorage.getItem('hub-guide-done') || '[]');
       const next = STEPS.findIndex((_, i) => !done.includes(i));

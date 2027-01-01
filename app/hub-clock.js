@@ -10,6 +10,7 @@ export default function HubClock() {
   const [start, setStart] = useState(null);
 
   useEffect(() => {
+    try { if (localStorage.getItem('hub-clock-enabled') === '0') return; } catch {}
     let s = Number(sessionStorage.getItem('hub-clock-start'));
     if (!s) {
       s = Date.now();

@@ -12,6 +12,11 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-como-funciona-whatsapp-topo',
+    titulo: 'Como funciona e compartilhar no topo',
+    texto: 'O "?" lá em cima agora leva direto pra explicação de como funciona, e o botão verde do topo ganhou o símbolo do WhatsApp pra compartilhar o HUB.',
+  },
+  {
     id: '2027-01-01-grupo-comunidade',
     titulo: 'Grupo da comunidade no WhatsApp',
     texto: 'Criei o grupo do HUB no WhatsApp: entra pra tirar dúvida, deixar ideia e participar junto. O botão fica na parte de Redes sociais, aqui no HUB.',

@@ -603,3 +603,8 @@ section.panel,.home-section{background:#101527}
 .grupo-comunidade-btn{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:14px 22px;font-size:17px;font-weight:700;text-decoration:none;border-radius:999px;max-width:100%;box-sizing:border-box}
 .whats-icone{flex:0 0 auto}
 @media (max-width:640px){.grupo-comunidade-btn{width:100%;justify-content:center}}
+
+/* "?" Como funciona visível + compartilhar WhatsApp no topo (2027-01-01) */
+.welcome{scroll-margin-top:150px}
+.topbar-share{display:inline-flex;align-items:center;gap:7px;min-width:44px;min-height:44px;justify-content:center}
+@media(max-width:520px){.topbar-share{display:inline-flex;padding:8px 10px}}

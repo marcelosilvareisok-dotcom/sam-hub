@@ -286,7 +286,15 @@ export default function Home() {
     api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'celebration-seen' }) }).catch(() => {});
   }
 
-  function openWelcome() { setWelcome(true); dismissHowHint(); }
+  function openWelcome() {
+    setWelcome(true); dismissHowHint();
+    // O painel fica abaixo do hero: rola até ele pra pessoa ver onde abriu,
+    // mesmo tocando no "?" no meio da página.
+    requestAnimationFrame(() => {
+      const el = document.getElementById('como-funciona');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
   function closeWelcome() {
     setWelcome(false);
     dismissHowHint();
@@ -408,7 +416,7 @@ export default function Home() {
             </span>
           )}
           <button className="btn ghost" onClick={openWelcome} aria-label="Como funciona"><span className="hide-mobile">Como funciona</span><span aria-hidden="true">?</span></button>
-          <button className="btn whats topbar-share" onClick={share}><span className="hide-mobile">Compartilhar</span></button>
+          <button className="btn whats topbar-share" onClick={share} aria-label="Compartilhar o HUB no WhatsApp" title="Compartilhar o HUB no WhatsApp"><svg className="whats-icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg><span className="hide-mobile">Compartilhar</span></button>
           {me ? (
             <>
               {me.isAdmin && <a className="btn gold" href="/painel"><span className="hide-mobile">Painel do dono</span><span className="only-mobile">Painel</span></a>}
@@ -498,9 +506,9 @@ export default function Home() {
         <HubAssistant />
 
         {welcome && (
-          <section className="welcome" aria-label="Boas-vindas ao HUB">
+          <section className="welcome" id="como-funciona" aria-label="Como funciona o HUB">
             <button className="welcome-close" aria-label="Fechar" onClick={closeWelcome}>✕</button>
-            <h2>Oi, bem-vindo ao HUB</h2>
+            <h2>Como funciona — oi, bem-vindo ao HUB</h2>
             <p className="sub">A ideia é simples: juntar tudo num lugar só, pra ninguém se perder. Rapidinho:</p>
             <ol className="welcome-steps">
               <li><b>Olha à vontade, sem conta</b> — caixinhas, aprender, cinema e o que a comunidade deixou.</li>

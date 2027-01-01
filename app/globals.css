@@ -618,3 +618,10 @@ section.panel,.home-section{background:#101527}
 .hub-gear-btn:hover{background:rgba(232,196,118,.24)}
 .hub-gear-btn:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.hub-gear-btn:active{transform:none}}
+
+/* Engrenagem só símbolo + giro de engenharia (2027-01-01) */
+.hub-gear-btn{width:48px;height:48px;min-width:48px;min-height:48px;padding:0;justify-content:center;border-radius:999px}
+.hub-gear-icon{display:inline-block;font-size:24px;line-height:1}
+.hub-gear-icon.spinning{animation:hub-gear-spin .65s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hub-gear-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.hub-gear-icon.spinning{animation:none}}

@@ -12,6 +12,11 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-engrenagem-girando',
+    titulo: 'Engrenagem girando',
+    texto: 'Lá em cima ficou só o símbolo da engrenagem: toca nela, ela gira e abre as configurações do HUB pra ajustar do teu jeito.',
+  },
+  {
     id: '2027-01-01-engrenagem-topo',
     titulo: 'Engrenagem lá em cima',
     texto: 'A engrenagem subiu pra parte superior, no começo do menu: toca em "Brincar nas configurações" pra ajustar relógio, guia, fundo e atalhos do teu jeito. Não é coisa séria.',

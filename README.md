@@ -520,3 +520,5 @@ login/painel), `public/offline.html` (aviso sem internet) e `app/pwa.js`
 - 2027-01-01: "?" Como funciona no topo rola até o painel `#como-funciona` (visível onde a pessoa está); botão verde do topo com ícone do WhatsApp compartilhando o HUB (texto do conjunto + link), visível também no celular.
 
 - Engrenagem no topo (2027-01-01): ⚙️ "Brincar nas configurações" no começo do menu superior (`app/hub-settings.js` montado em `app/page.js`, fora do layout); painel fixo abaixo do topo com relógio/guia/fundo/atalhos; sem engrenagem flutuante cobrindo texto.
+
+- Engrenagem só símbolo (2027-01-01): correção do Marcelo — nada de "Brincar nas configurações"; no topo fica só ⚙️ (48px), ao clicar gira 360° em ~0,65s (animação de engenharia) e depois abre o painel; com animações reduzidas abre direto.

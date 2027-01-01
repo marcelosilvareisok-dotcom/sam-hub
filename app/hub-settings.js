@@ -2,11 +2,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { FELIZ_2027_BG } from './feliz-2027-bg';
 
-// ⚙️ Central de funções do HUB: fica na parte superior, no começo do
-// menu, com convite pra brincar nas configurações — não é coisa séria.
-// Não flutua sobre o conteúdo nem cobre compartilhar.
+// ⚙️ Central de funções do HUB: só o símbolo da engrenagem na parte
+// superior, no começo do menu. Ao clicar, a engrenagem gira (animação
+// de engenharia) e depois abre o painel. Não flutua nem cobre compartilhar.
 export default function HubSettings() {
   const [open, setOpen] = useState(false);
+  const [spinning, setSpinning] = useState(false);
   const [clock, setClock] = useState(true);
   const [guide, setGuide] = useState(true);
   const fileRef = useRef(null);
@@ -46,12 +47,20 @@ export default function HubSettings() {
   const row = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: '1px solid rgba(255,255,255,.12)' };
   const btn = { width: '100%', padding: '10px 0', borderRadius: 12, cursor: 'pointer', fontSize: 14, fontWeight: 700, marginTop: 8 };
 
+  function onGearClick() {
+    if (open) { setOpen(false); return; }
+    let reduced = false;
+    try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
+    if (reduced) { setOpen(true); return; }
+    setSpinning(true);
+    window.setTimeout(() => { setSpinning(false); setOpen(true); }, 650);
+  }
   return (
     <div style={{ flex: 'none', display: 'flex', alignItems: 'center' }}>
-      <button type="button" className="hub-gear-btn" aria-label="Configurações do HUB — brincar e ajustar do teu jeito" title="⚙️ Configurações — brinca e ajusta do teu jeito"
+      <button type="button" className="hub-gear-btn" aria-label="Configurações do HUB" title="Configurações do HUB"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}>
-        <span aria-hidden="true">⚙️</span><span>Brincar nas configurações</span>
+        onClick={onGearClick}>
+        <span aria-hidden="true" className={spinning ? 'hub-gear-icon spinning' : 'hub-gear-icon'}>⚙️</span>
       </button>
       {open && (
         <div role="dialog" aria-label="Configurações do HUB" style={{
@@ -61,7 +70,7 @@ export default function HubSettings() {
           background: 'rgba(13,16,23,.97)', color: '#f4f1ea',
           border: '1px solid rgba(232,196,118,.5)', boxShadow: '0 16px 48px rgba(0,0,0,.55)', fontSize: 14 }}>
           <b style={{ fontSize: 16 }}>⚙️ Configurações do HUB</b>
-          <p style={{ margin: '6px 0 4px', opacity: .85 }}>Brinca aqui: ativa, desativa e ajusta do teu jeito. Não é coisa séria — fica só no teu aparelho.</p>
+          <p style={{ margin: '6px 0 4px', opacity: .85 }}>Ativa, desativa e ajusta do teu jeito. Fica só no teu aparelho.</p>
 
           <div style={row}><span>🕐 Relógio no cantinho</span>
             <button type="button" className="btn small gold" onClick={() => toggle('hub-clock-enabled', !clock, setClock)}>

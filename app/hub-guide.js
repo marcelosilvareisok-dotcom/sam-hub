@@ -14,6 +14,7 @@ const STEPS = [
   { text: 'Adiciona uma música tua na caixinha Minhas Músicas e ouve aqui 🎵', href: '#musicas', cta: 'Adicionar' },
   { text: 'Fala com o assistente de voz no botão 🎙️ do cantinho, ele te explica tudo', href: null, cta: 'Entendi' },
   { text: 'Chama um amigo pra conhecer: compartilha o HUB, é grátis pra todo mundo 🤝', href: null, cta: 'Entendi' },
+  { text: 'Quer criar teu projeto? O Marcelo indica o Muse pra criar, igual ele fez o HUB ✨', href: 'https://muse.ai/join', cta: 'Conhecer' },
   { text: 'Cria tua conta grátis pra participar de tudo, sem pagar nada ✨', href: '#topo', cta: 'Criar conta' },
 ];
 

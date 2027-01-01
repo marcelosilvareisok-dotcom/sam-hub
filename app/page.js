@@ -478,6 +478,14 @@ export default function Home() {
             </button>
           </div>
         <div className="grid">
+          <article className="box" style={{ '--accent': 'var(--gold)' }}>
+            <div className="icon">✨</div>
+            <h3>Cria o teu com o Muse</h3>
+            <p>Indicação do Marcelo: o HUB nasceu criando com o Muse. Quer criar tua caixinha, teu projeto, tua ideia? Entra pela indicação dele, com o código <b>F5QX8D</b>.</p>
+            <div className="foot"><span className="cat">Indicação do dono</span>
+              <span className="badge gratis">Pra criar</span></div>
+            <a className="btn open" href="https://muse.ai/join" target="_blank" rel="noreferrer">Usar o Muse pra criar →</a>
+          </article>
           {boxes.map((box, i) => (
             <article className="box" key={box.id} style={{ '--accent': ELEMENT_COLOR[box.element] || 'var(--gold)', animationDelay: `${i * 70}ms` }}>
               <div className="icon">{box.icon}</div>

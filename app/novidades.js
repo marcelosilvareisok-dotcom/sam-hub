@@ -12,6 +12,11 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-vidro-fosco-opcional',
+    titulo: 'Vidro fosco no HUB, se tu quiser',
+    texto: 'O topo e os painéis ganharam aparência de vidro fosco, leve e com a cara do HUB. É opcional: pra desligar ou ligar de novo, toca na engrenagem ⚙️ no topo e mexe em Vidro fosco.',
+  },
+  {
     id: '2027-01-01-arte-hub-link-entrada',
     titulo: 'Arte nova do HUB no link e na entrada',
     texto: 'A arte do coração com coroinha e os quatro elementos sincronizados agora aparece quando o link do HUB é compartilhado e na tela de entrada do aplicativo. Quem já instalou pode precisar remover e instalar de novo pra ver a entrada nova.',

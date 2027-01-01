@@ -10,12 +10,16 @@ export default function HubSettings() {
   const [spinning, setSpinning] = useState(false);
   const [clock, setClock] = useState(true);
   const [guide, setGuide] = useState(true);
+  const [vidro, setVidro] = useState(true);
   const fileRef = useRef(null);
 
   useEffect(() => {
     try {
       setClock(localStorage.getItem('hub-clock-enabled') !== '0');
       setGuide(localStorage.getItem('hub-guide-enabled') !== '0');
+      const v = localStorage.getItem('hub-vidro-fosco') !== '0';
+      setVidro(v);
+      document.documentElement.classList.toggle('hub-vidro', v);
     } catch {}
   }, []);
 
@@ -23,6 +27,12 @@ export default function HubSettings() {
     setter(value);
     try { localStorage.setItem(key, value ? '1' : '0'); } catch {}
     window.location.reload();
+  }
+  function toggleVidro() {
+    const v = !vidro;
+    setVidro(v);
+    try { localStorage.setItem('hub-vidro-fosco', v ? '1' : '0'); } catch {}
+    document.documentElement.classList.toggle('hub-vidro', v);
   }
   function setBg(value) {
     try { localStorage.setItem('hub-background', value); } catch {}
@@ -63,7 +73,7 @@ export default function HubSettings() {
         <span aria-hidden="true" className={spinning ? 'hub-gear-icon spinning' : 'hub-gear-icon'}>⚙️</span>
       </button>
       {open && (
-        <div role="dialog" aria-label="Configurações do HUB" style={{
+        <div role="dialog" aria-label="Configurações do HUB" className="hub-settings-panel" style={{
           position: 'fixed', left: 12, top: 136, zIndex: 85,
           width: 'min(320px, calc(100vw - 24px))', maxHeight: 'calc(100dvh - 230px)', overflowY: 'auto',
           padding: 16, borderRadius: 18,
@@ -78,6 +88,11 @@ export default function HubSettings() {
           <div style={row}><span>✨ Guia “Que tal agora?”</span>
             <button type="button" className="btn small gold" onClick={() => toggle('hub-guide-enabled', !guide, setGuide)}>
               {guide ? 'Desligar' : 'Ligar'}</button></div>
+
+          <div style={row}><span>🪟 Vidro fosco</span>
+            <button type="button" className="btn small gold" aria-pressed={vidro} onClick={toggleVidro}>
+              {vidro ? 'Desligar' : 'Ligar'}</button></div>
+          <p style={{ margin: '0 0 4px', opacity: .8 }}>Aparência de vidro no topo e nos painéis. Opcional, fica só no teu aparelho.</p>
 
           <div style={{ ...row, flexDirection: 'column', alignItems: 'stretch' }}>
             <span>🖼️ Plano de fundo</span>

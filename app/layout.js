@@ -49,7 +49,7 @@ export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#
 export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR">
-      <body>{children}<Pwa /><HubClock /><VoiceAssistant /><HubGuide /><HubBackground /><HubNovidades /></body>
+      <body><script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('hub-vidro-fosco')!=='0')document.documentElement.classList.add('hub-vidro')}catch(e){document.documentElement.classList.add('hub-vidro')}" }} />{children}<Pwa /><HubClock /><VoiceAssistant /><HubGuide /><HubBackground /><HubNovidades /></body>
     </html>
   );
 }

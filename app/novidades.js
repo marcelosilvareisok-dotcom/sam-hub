@@ -12,6 +12,11 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-fonte-madura',
+    titulo: 'Fonte mais madura',
+    texto: 'A letra do HUB ficou mais limpa e madura, pra ler melhor no celular e no computador. Não mudou mais nada: é o mesmo HUB, do mesmo jeito.',
+  },
+  {
     id: '2027-01-01-engrenagem-girando',
     titulo: 'Engrenagem girando',
     texto: 'Lá em cima ficou só o símbolo da engrenagem: toca nela, ela gira e abre as configurações do HUB pra ajustar do teu jeito.',

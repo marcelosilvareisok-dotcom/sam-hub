@@ -510,3 +510,5 @@ login/painel), `public/offline.html` (aviso sem internet) e `app/pwa.js`
 `sw.js` para os celulares pegarem a versão nova.
 
 - **Janelas mais claras (2027-01-01)**: bloco final em `app/globals.css` — alvo de toque de pelo menos 44–54px, botão com estado visível ao passar/tocar/focar (`:hover`/`:active`/`:focus-visible`), caixinha com destaque ao focar dentro dela, títulos e textos de seção mais legíveis; sem animação nova (respeita animações reduzidas) e sem vazamento lateral.
+
+- **Nome completo (2027-01-01)**: o nome comprido escolhido pelo Marcelo, "HUB Criado por Marcelo da Silva Reis", aparece com presença na janela principal (hero em `app/page.js`, estilo `.hub-nome` em `app/globals.css`), no topo junto à marca e no título da aba/prévia de compartilhamento (`app/layout.js`). O nome curto continua sendo HUB.

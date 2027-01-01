@@ -12,6 +12,11 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-nome-completo',
+    titulo: 'HUB Criado por Marcelo da Silva Reis',
+    texto: 'O HUB ganhou o nome completo na janela principal: HUB em destaque, com o nome de quem criou junto. É o mesmo HUB de sempre, só com mais presença.',
+  },
+  {
     id: '2027-01-01-janelas-claras',
     titulo: 'Janelas mais claras',
     texto: 'Ajustei as janelas pra tu ver melhor o que clica e o que cada uma faz: botão maior no celular, com cara de botão, e ele mostra quando tu toca ou passa por cima.',

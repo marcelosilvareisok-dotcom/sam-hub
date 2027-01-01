@@ -400,7 +400,7 @@ export default function Home() {
       <div className="topbar" id="topo">
         <div className="topbar-in">
           <div className="brand"><HeartParty />
-            <div><b>HUB</b><small>criado por Marcelo da Silva Reis</small></div>
+            <div><b>HUB</b><small>Criado por Marcelo da Silva Reis</small></div>
           </div>
           {howHint && (
             <span className="how-hint">comece por aqui
@@ -436,6 +436,7 @@ export default function Home() {
       <main className="wrap">
         <header className="hero">
           <ElementParty />
+          <p className="hub-nome"><strong>HUB</strong><span>Criado por Marcelo da Silva Reis</span></p>
           <h1>Tudo num só lugar,<br /><span className="grad">pra todo mundo.</span></h1>
           <p>Um lugar pra guardar projetos, trocar ideia e ajudar quem chega. Olha à vontade — se quiser participar, cria tua conta. Não custa nada.</p>
           <div className="cta">

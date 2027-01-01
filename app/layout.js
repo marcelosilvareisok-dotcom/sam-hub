@@ -8,7 +8,7 @@ import HubSettings from './hub-settings';
 import HubNovidades from './novidades';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://hubcriadopormarcelo.vercel.app';
-const TITLE = 'HUB — criado por Marcelo da Silva Reis';
+const TITLE = 'HUB Criado por Marcelo da Silva Reis';
 const DESCRIPTION = 'Um lugar pra juntar projetos, ideias e gente boa num canto só. Olha à vontade; pra participar, cria tua conta. Não custa nada.';
 
 export const metadata = {
@@ -20,10 +20,10 @@ export const metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: SITE_URL,
-    siteName: 'HUB',
+    siteName: 'HUB Criado por Marcelo da Silva Reis',
     locale: 'pt_BR',
     type: 'website',
-    images: [{ url: 'https://hubcriadopormarcelo.vercel.app/opengraph-image', width: 1200, height: 630, alt: 'HUB — coração em chamas e os quatro elementos' }],
+    images: [{ url: 'https://hubcriadopormarcelo.vercel.app/opengraph-image', width: 1200, height: 630, alt: 'HUB Criado por Marcelo da Silva Reis — coração em chamas e os quatro elementos' }],
   },
   twitter: {
     card: 'summary_large_image',
@@ -33,7 +33,7 @@ export const metadata = {
   },
   // PWA: instalar no celular como aplicativo (tela cheia, ícone próprio).
   manifest: '/manifest.webmanifest',
-  applicationName: 'HUB',
+  applicationName: 'HUB Criado por Marcelo da Silva Reis',
   appleWebApp: { capable: true, title: 'HUB', statusBarStyle: 'black-translucent' },
   icons: {
     icon: [

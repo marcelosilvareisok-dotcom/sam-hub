@@ -571,3 +571,13 @@ input,textarea,select{min-height:52px;font-size:16px}
   .btn,.box,.element-btn{transition:none}
   .btn:active,.element-btn:active{transform:none}
 }
+
+/* Nome completo na janela principal: HUB Criado por Marcelo da Silva Reis */
+.brand small{text-transform:none;letter-spacing:.02em;font-size:12px;white-space:nowrap}
+.hero .hub-nome{margin:22px auto 14px;display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%}
+.hero .hub-nome strong{font-family:Georgia,'Times New Roman',serif;font-size:clamp(44px,10vw,76px);line-height:1;letter-spacing:.06em;color:var(--text,#fff)}
+.hero .hub-nome span{font-size:clamp(15px,3.6vw,21px);font-weight:600;letter-spacing:.04em;color:var(--gold);text-wrap:balance}
+@media(max-width:560px){
+  .brand small{display:none}
+  .hero .hub-nome{margin-top:16px}
+}

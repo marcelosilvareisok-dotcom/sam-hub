@@ -12,6 +12,13 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-tocai',
+    titulo: 'Chegou o Tocaí 🎵',
+    texto: 'Meu reprodutor de músicas, na caixinha Negócio próprio: adiciona as músicas do teu aparelho e toca onde quiser, com favoritas, aleatório e repetir. Fica tudo no teu aparelho, sem conta e grátis — e dá pra instalar como aplicativo.',
+    link: '/tocai',
+    linkTexto: 'Abrir o Tocaí',
+  },
+  {
     id: '2027-01-01-vidro-fosco-opcional',
     titulo: 'Vidro fosco no HUB, se tu quiser',
     texto: 'O topo e os painéis ganharam aparência de vidro fosco, leve e com a cara do HUB. É opcional: pra desligar ou ligar de novo, toca na engrenagem ⚙️ no topo e mexe em Vidro fosco.',

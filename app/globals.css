@@ -714,3 +714,37 @@ html.hub-vidro .hub-gear-btn{background:rgba(255,255,255,.1);border:1px solid rg
 @media(max-width:640px){html.hub-vidro .topbar,html.hub-vidro .hub-novidades,html.hub-vidro .share-corner,html.hub-vidro .install-card,html.hub-vidro .offline-bar,html.hub-vidro .modal,html.hub-vidro .hub-settings-panel{-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}}
 @media(prefers-reduced-motion:reduce){html.hub-vidro .topbar,html.hub-vidro .hub-novidades,html.hub-vidro .share-corner,html.hub-vidro .install-card,html.hub-vidro .modal,html.hub-vidro .hub-settings-panel{transition:none;animation:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.hub-vidro .topbar{background:rgba(11,14,23,.92)}html.hub-vidro .hub-novidades,html.hub-vidro .share-corner,html.hub-vidro .install-card,html.hub-vidro .offline-bar,html.hub-vidro .modal{background:#12172a}html.hub-vidro .hub-settings-panel{background:rgba(13,16,23,.97)!important}}
+
+/* Tocaí (2027-01-01): reprodutor de músicas locais do Marcelo em /tocai,
+   cara própria, biblioteca no aparelho. */
+.tocai{max-width:760px;margin:0 auto;padding:20px 16px 190px;overflow-x:clip}
+.tocai-topo{text-align:center;margin:10px 0 18px}
+.tocai-logo{font-size:44px;font-weight:800;margin:0;letter-spacing:-.02em}
+.tocai-sub{color:var(--muted);margin:6px 0 2px;font-size:17px}
+.tocai-criador{color:#e8c476;margin:0;font-size:14px}
+.tocai-acoes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tocai-acoes .btn{min-height:54px}
+.tocai-dica,.tocai-aviso{text-align:center;color:var(--muted);line-height:1.6}
+.tocai-filtros{display:flex;gap:10px;align-items:center;margin:16px 0}
+.tocai-filtros input{flex:1;min-width:0;min-height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:#12172a;color:inherit;padding:0 18px;font-size:16px}
+.tocai-chip{min-height:48px;min-width:48px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:#12172a;color:inherit;padding:0 16px;font-size:16px;cursor:pointer}
+.tocai-chip.ativo{background:#e8c476;color:#1a1405;border-color:#e8c476;font-weight:700}
+.tocai-vazio{text-align:center;border:1px dashed rgba(232,196,118,.45);border-radius:22px;padding:28px 20px;line-height:1.65}
+.tocai-vazio-icone{font-size:56px;margin:0}
+.tocai-vazio-texto{text-align:center;color:var(--muted)}
+.tocai-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tocai-item{display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:#12172a;padding:8px}
+.tocai-item.tocando{border-color:#e8c476}
+.tocai-item-tocar{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;text-align:left;cursor:pointer;min-height:56px;padding:4px}
+.tocai-capa{flex:none;width:52px;height:52px;display:grid;place-items:center;font-size:28px;border-radius:14px;background:linear-gradient(145deg,#2a2140,#17301f)}
+.tocai-item-titulo{min-width:0;overflow-wrap:anywhere;font-size:17px;font-weight:600}
+.tocai-item-titulo small{display:block;color:#e8c476;font-weight:600;margin-top:2px}
+.tocai-icone-btn{flex:none;width:48px;height:48px;border-radius:999px;border:0;background:none;font-size:20px;cursor:pointer}
+.tocai-player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(720px,calc(100% - 20px));z-index:95;border:1px solid rgba(232,196,118,.45);border-radius:24px;background:rgba(13,17,30,.96);padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.tocai-agora{margin:0 0 8px;text-align:center;font-weight:700;overflow-wrap:anywhere}
+.tocai-progresso{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+.tocai-progresso input{flex:1;min-width:0;min-height:44px;accent-color:#e8c476}
+.tocai-controles{display:flex;align-items:center;justify-content:center;gap:10px}
+.tocai-controle{width:54px;height:54px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:#12172a;color:inherit;font-size:22px;cursor:pointer}
+.tocai-play{width:68px;height:68px;border-radius:999px;border:0;background:#e8c476;font-size:30px;cursor:pointer}
+.tocai-rodape{text-align:center;color:var(--muted);line-height:1.7}

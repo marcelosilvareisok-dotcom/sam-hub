@@ -12,6 +12,11 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-icone-hub-coroinha',
+    titulo: 'Ícone novo do HUB',
+    texto: 'O ícone de entrada trocou o S pelo coraçãozão com coroinha e os quatro elementos sincronizados: um pouco de fogo, de folha, de vento e de água. Quem já instalou o HUB no celular pode precisar remover e instalar de novo pra ver o ícone novo.',
+  },
+  {
     id: '2027-01-01-grupo-no-fala-comigo',
     titulo: 'Grupo do HUB no Fala comigo',
     texto: 'O grupo da comunidade no WhatsApp ficou fácil de achar: agora ele também está bem ali no Fala comigo, com botão verde grande pra entrar.',

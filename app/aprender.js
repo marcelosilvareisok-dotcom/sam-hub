@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { BotaoMinimizar, useMinimizado } from './minimizar';
 
 // 📚 Aprender — lugar pra pessoa aprender mais aqui dentro do HUB.
 // Só indicação de lugar gratuito e oficial: o HUB não hospeda curso
@@ -59,6 +60,7 @@ const CATEGORIAS = ['Tudo', ...new Set(CURSOS.map((c) => c.cat))];
 
 export default function Aprender() {
   const [cat, setCat] = useState('Tudo');
+  const [minimizado, alternar] = useMinimizado('secao-aprender');
   const lista = cat === 'Tudo' ? CURSOS : CURSOS.filter((c) => c.cat === cat);
 
   return (
@@ -72,8 +74,10 @@ export default function Aprender() {
             o curso abre na plataforma de quem fez, aqui fica só a indicação.
           </p>
         </div>
+        <BotaoMinimizar minimizado={minimizado} onClick={alternar} rotulo="seção Aprender" />
       </div>
 
+      <div hidden={minimizado}>
       <div className="link-row" role="group" aria-label="Filtrar por assunto">
         {CATEGORIAS.map((c) => (
           <button
@@ -115,6 +119,7 @@ export default function Aprender() {
         Conhece um curso gratuito bom que falta aqui? Deixa a dica em{' '}
         <a href="#ideias">Ideias</a> que a gente avalia e coloca na lista.
       </p>
+      </div>
     </section>
   );
 }

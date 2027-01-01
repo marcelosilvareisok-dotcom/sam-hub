@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { BotaoMinimizar, useMinimizado } from './minimizar';
 
 // Caixinha “Minhas Músicas”: espaço do usuário logado. Ele envia as
 // músicas do celular (Vercel Blob, armazenamento gratuito do projeto) e
@@ -11,6 +12,7 @@ export default function MusicBox({ me, onNotice, onError }) {
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState('');
   const audioRef = useRef(null);
+  const [minimizado, alternar] = useMinimizado('secao-musicas');
   const fileRef = useRef(null);
 
   const load = useCallback(async () => {
@@ -112,16 +114,20 @@ export default function MusicBox({ me, onNotice, onError }) {
           <h2 id="musicas-title">🎵 Minhas Músicas</h2>
           <p className="sub">Teu espaço de música aqui no HUB: envia as músicas do teu celular e ouve no reprodutor, sem sair daqui.</p>
         </div>
-        {me && (
-          <>
-            <input ref={fileRef} type="file" accept="audio/*" multiple hidden onChange={sendFiles} />
-            <button className="btn gold section-action" type="button" disabled={sending}
-              onClick={() => fileRef.current?.click()}>
-              {sending ? 'Enviando…' : '＋ Adicionar música'}
-            </button>
-          </>
-        )}
+        <div className="section-actions">
+          {me && (
+            <>
+              <input ref={fileRef} type="file" accept="audio/*" multiple hidden onChange={sendFiles} />
+              <button className="btn gold section-action" type="button" disabled={sending}
+                onClick={() => fileRef.current?.click()}>
+                {sending ? 'Enviando…' : '＋ Adicionar música'}
+              </button>
+            </>
+          )}
+          <BotaoMinimizar minimizado={minimizado} onClick={alternar} rotulo="seção Minhas Músicas" />
+        </div>
       </div>
+      <div hidden={minimizado}>
 
       {status && <p className="sub" role="status">{status}</p>}
       {!me && <p className="sub">Entra na tua conta pra enviar e ouvir tuas músicas aqui.</p>}
@@ -152,6 +158,7 @@ export default function MusicBox({ me, onNotice, onError }) {
           </ul>
         </div>
       )}
+      </div>
     </section>
   );
 }

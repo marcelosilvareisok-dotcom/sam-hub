@@ -12,6 +12,7 @@ import MuseInvite from './muse-invite';
 import WelcomeCelebration from './welcome-celebration';
 import MusicBox from './music-box';
 import Aprender from './aprender';
+import { BotaoMinimizar, useMinimizado } from './minimizar';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
@@ -118,6 +119,44 @@ function MemberAdmin({ member, onSave, onRemove, onResetPassword }) {
   );
 }
 
+
+// Uma caixinha da home. Quem ainda não abriu já começa minimizada pra
+// não ocupar espaço; a pessoa maximiza quando quiser (e a escolha fica
+// guardada no aparelho). Serve pra qualquer caixinha.
+function Caixinha({ box, i, me, onOpen, onEdit, onRemove }) {
+  const naoAbriu = box.badge === 'em-breve' || !box.url;
+  const [minimizado, alternar] = useMinimizado(`caixinha-${box.id}`, naoAbriu);
+  return (
+    <article className={`box${minimizado ? ' minimizada' : ''}`}
+      style={{ '--accent': ELEMENT_COLOR[box.element] || 'var(--gold)', animationDelay: `${i * 70}ms` }}>
+      <div className="box-top">
+        <div className="icon">{box.icon}</div>
+        <BotaoMinimizar minimizado={minimizado} onClick={alternar} rotulo={`caixinha ${box.title}`} />
+      </div>
+      <h3>{box.title}</h3>
+      {minimizado ? (
+        <div className="foot"><span className="cat">{naoAbriu ? 'Ainda não abriu' : box.category}</span>
+          <span className={`badge ${box.badge}`}>{BADGE_LABEL[box.badge] || box.badge}</span></div>
+      ) : (
+        <>
+          <p>{box.description}</p>
+          <div className="foot"><span className="cat">{box.category}</span>
+            <span className={`badge ${box.badge}`}>{BADGE_LABEL[box.badge] || box.badge}</span></div>
+          <button className="btn open" onClick={onOpen}>
+            {naoAbriu ? 'Ainda não abriu' : me ? 'Abrir →' : 'Criar conta pra usar'}
+          </button>
+          {me?.isAdmin && (
+            <div className="foot" style={{ marginTop: 10 }}>
+              <button className="btn small ghost" onClick={onEdit}>Editar</button>
+              <button className="btn small ghost" onClick={onRemove}>Remover</button>
+            </div>
+          )}
+        </>
+      )}
+    </article>
+  );
+}
+
 export default function Home() {
   const [boxes, setBoxes] = useState([]);
   const [ownerLinks, setOwnerLinks] = useState([]);
@@ -144,6 +183,8 @@ export default function Home() {
   const [howHint, setHowHint] = useState(false); // indicador "comece por aqui" (1ª visita)
   const [showSuggest, setShowSuggest] = useState(false); // formulário recolhido
   const [activeSection, setActiveSection] = useState('caixinhas');
+  const [caixinhasMinimizado, alternarCaixinhas] = useMinimizado('secao-caixinhas');
+  const [redesMinimizado, alternarRedes] = useMinimizado('secao-redes');
 
   const load = useCallback(async () => {
     // Offline: mostra as caixinhas já vistas (guardadas no celular).
@@ -474,11 +515,15 @@ export default function Home() {
               <h2 id="caixinhas-title">📦 Caixinhas</h2>
               <p className="sub">Cada projeto tem seu canto aqui. Toca num pra abrir.</p>
             </div>
-            <button className="btn gold section-action" type="button" aria-expanded={showSuggest} aria-controls="sugerir-projeto"
-              onClick={() => { if (!me) { setError(''); setModal('register'); } else setShowSuggest((v) => !v); }}>
-              {showSuggest ? 'Fechar' : 'Sugerir um projeto'}
-            </button>
+            <div className="section-actions">
+              <button className="btn gold section-action" type="button" aria-expanded={showSuggest} aria-controls="sugerir-projeto"
+                onClick={() => { if (!me) { setError(''); setModal('register'); } else setShowSuggest((v) => !v); }}>
+                {showSuggest ? 'Fechar' : 'Sugerir um projeto'}
+              </button>
+              <BotaoMinimizar minimizado={caixinhasMinimizado} onClick={alternarCaixinhas} rotulo="seção Caixinhas" />
+            </div>
           </div>
+        <div hidden={caixinhasMinimizado}>
         <div className="grid">
           <article className="box" style={{ '--accent': 'var(--gold)' }}>
             <div className="icon">✨</div>
@@ -489,22 +534,10 @@ export default function Home() {
             <a className="btn open" href="https://muse.ai/join" target="_blank" rel="noreferrer">Usar o Muse pra criar →</a>
           </article>
           {boxes.map((box, i) => (
-            <article className="box" key={box.id} style={{ '--accent': ELEMENT_COLOR[box.element] || 'var(--gold)', animationDelay: `${i * 70}ms` }}>
-              <div className="icon">{box.icon}</div>
-              <h3>{box.title}</h3>
-              <p>{box.description}</p>
-              <div className="foot"><span className="cat">{box.category}</span>
-                <span className={`badge ${box.badge}`}>{BADGE_LABEL[box.badge] || box.badge}</span></div>
-              <button className="btn open" onClick={() => openBox(box)}>
-                {box.badge === 'em-breve' || !box.url ? 'Ainda não abriu' : me ? 'Abrir →' : 'Criar conta pra usar'}
-              </button>
-              {me?.isAdmin && (
-                <div className="foot" style={{ marginTop: 10 }}>
-                  <button className="btn small ghost" onClick={() => setEditing(box)}>Editar</button>
-                  <button className="btn small ghost" onClick={async () => { if (confirm(`Remover a caixa “${box.title}”?`)) { await api('/api/boxes', { method: 'DELETE', body: JSON.stringify({ id: box.id }) }); load(); } }}>Remover</button>
-                </div>
-              )}
-            </article>
+            <Caixinha key={box.id} box={box} i={i} me={me}
+              onOpen={() => openBox(box)}
+              onEdit={() => setEditing(box)}
+              onRemove={async () => { if (confirm(`Remover a caixa “${box.title}”?`)) { await api('/api/boxes', { method: 'DELETE', body: JSON.stringify({ id: box.id }) }); load(); } }} />
           ))}
         </div>
 
@@ -560,6 +593,7 @@ export default function Home() {
           )}
         </div>
         )}
+        </div>
 
         </section>
 
@@ -590,8 +624,12 @@ export default function Home() {
               <h2 id="redes-title">🌐 Redes sociais</h2>
               <p className="sub">Se gostou daqui, manda pra alguém. É assim que a comunidade cresce, um convite de cada vez.</p>
             </div>
-            <button className="btn whats section-action" type="button" onClick={share}>Compartilhar</button>
+            <div className="section-actions">
+              <button className="btn whats section-action" type="button" onClick={share}>Compartilhar</button>
+              <BotaoMinimizar minimizado={redesMinimizado} onClick={alternarRedes} rotulo="seção Redes sociais" />
+            </div>
           </div>
+          <div hidden={redesMinimizado}>
           {ownerLinks.length > 0 && (
             <div className="link-row">
               {ownerLinks.map((l) => (
@@ -607,6 +645,7 @@ export default function Home() {
           <OwnerContact />
           <SupportHub />
           <MuseInvite />
+          </div>
         </section>
 
         {me?.isAdmin && (

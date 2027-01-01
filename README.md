@@ -162,6 +162,11 @@ os dois. Convite simples, sem promessa exagerada.
     Governo, Sebrae, Fundação Bradesco, Curso em Vídeo, Microsoft Learn,
     Duolingo e TED), com filtro por assunto. O HUB só indica; o curso abre
     na plataforma de quem fez. Tem caixinha própria na home (`/#aprender`).
+  - **Minimizar/maximizar**: caixinha que ainda não abriu já começa
+    minimizada pra não ocupar espaço, e a pessoa maximiza quando quiser.
+    O mesmo botão serve nas outras caixinhas e nas seções Caixinhas,
+    Minhas Músicas, Aprender e Redes sociais. A escolha fica guardada
+    no aparelho da pessoa (`app/minimizar.js`).
   - 🤲 **Contribua**: membro compartilha **código, vídeo ou texto** explicando
     (título + explicação, e opcionalmente link ou arquivo pequeno — mesmos
     limites da conversa). Entra *aguardando aprovação*; aprovada pelo dono,

@@ -459,3 +459,13 @@ input,select,textarea{font-size:16px} /* evita zoom automático no celular */
   box-shadow:0 10px 34px rgba(0,0,0,.35);backdrop-filter:blur(4px)}
 .hero h1{text-shadow:0 4px 30px rgba(0,0,0,.55)}
 .hero p{text-shadow:0 2px 14px rgba(0,0,0,.6)}
+
+/* Minimizar/maximizar: caixinha, seção e painel */
+[hidden]{display:none!important}
+.box-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.btn.minimizar-btn{flex:none;min-height:38px;padding:5px 11px;font-size:12.5px;white-space:nowrap}
+.box.minimizada{padding:16px 18px}
+.box.minimizada .icon{width:40px;height:40px;font-size:22px;margin-bottom:8px}
+.box.minimizada h3{font-size:18px;margin-bottom:10px}
+.section-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;flex:none}
+@media(max-width:640px){.section-actions{width:100%}.section-actions .section-action{flex:1}}

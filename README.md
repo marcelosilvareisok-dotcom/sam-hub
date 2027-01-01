@@ -157,6 +157,11 @@ os dois. Convite simples, sem promessa exagerada.
     aprovada pelo dono no painel, fica pública **com votação** e o nome de
     quem indicou. Aviso na seção: **o HUB não hospeda filmes** — assiste-se
     na plataforma oficial do link. Tem caixinha própria na home.
+  - 📚 **Aprender**: canto pra aprender mais de graça — curso, aula e dica
+    de lugar conhecido e gratuito (Khan Academy, Escola Virtual do
+    Governo, Sebrae, Fundação Bradesco, Curso em Vídeo, Microsoft Learn,
+    Duolingo e TED), com filtro por assunto. O HUB só indica; o curso abre
+    na plataforma de quem fez. Tem caixinha própria na home (`/#aprender`).
   - 🤲 **Contribua**: membro compartilha **código, vídeo ou texto** explicando
     (título + explicação, e opcionalmente link ou arquivo pequeno — mesmos
     limites da conversa). Entra *aguardando aprovação*; aprovada pelo dono,
@@ -465,6 +470,7 @@ dos elementos), `app/element-party.js` (símbolos dos elementos clicáveis,
 cada um com a sua animação), `app/owner-contact.js` (área “Fala comigo”
 com o contato do Marcelo), `app/support-hub.js` (cantinho “Apoie o HUB”,
 doação voluntária por Mercado Pago/Pix, sem paywall),
+`app/aprender.js` (seção Aprender: indicações gratuitas com filtro por assunto),
 `app/muse-invite.js` (indicação do Marcelo ao Muse: link + código
 `F5QX8D` com botão copiar), `app/welcome-celebration.js` (comemoração
 de boas-vindas de conta nova: coração pulsando + confete/fumacinha),

@@ -12,6 +12,7 @@ const STEPS = [
   { text: 'Conhece a área Diversão — Cinema e indica um filme pra comunidade 🎬', href: '#cinema', cta: 'Conhecer' },
   { text: 'Manda uma ideia tua: se o Marcelo aprovar, ela vira caixinha no HUB 💡', href: '#ideias', cta: 'Mandar ideia' },
   { text: 'Adiciona uma música tua na caixinha Minhas Músicas e ouve aqui 🎵', href: '#musicas', cta: 'Adicionar' },
+  { text: 'Aprende algo novo de graça na caixinha Aprender 📚', href: '#aprender', cta: 'Aprender' },
   { text: 'Fala com o assistente de voz no botão 🎙️ do cantinho, ele te explica tudo', href: null, cta: 'Entendi' },
   { text: 'Chama um amigo pra conhecer: compartilha o HUB, é grátis pra todo mundo 🤝', href: null, cta: 'Entendi' },
   { text: 'Quer criar teu projeto? O Marcelo indica o Muse pra criar, igual ele fez o HUB ✨', href: 'https://muse.ai/join', cta: 'Conhecer' },

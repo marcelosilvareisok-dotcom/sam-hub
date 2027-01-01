@@ -11,6 +11,7 @@ import SupportHub from './support-hub';
 import MuseInvite from './muse-invite';
 import WelcomeCelebration from './welcome-celebration';
 import MusicBox from './music-box';
+import Aprender from './aprender';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   ['ideias', 'Ideias'],
   ['cinema', 'Cinema'],
   ['musicas', 'Músicas'],
+  ['aprender', 'Aprender'],
   ['contribua', 'Contribua'],
   ['amigos', 'Amigos'],
   ['minha-pagina', 'Minha página'],
@@ -579,6 +581,8 @@ export default function Home() {
           onOpenRegister={() => { setError(''); setModal('register'); }} reloadHub={load} />
 
         <MusicBox me={me} onNotice={setNotice} onError={setError} />
+
+        <Aprender />
 
         <section className="panel redes-destaque" id="redes" aria-labelledby="redes-title">
           <div className="section-head">

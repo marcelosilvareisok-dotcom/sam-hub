@@ -508,3 +508,5 @@ PWA/offline: `public/manifest.webmanifest` + `public/icons/` (ícones),
 login/painel), `public/offline.html` (aviso sem internet) e `app/pwa.js`
 (botão instalar + aviso offline). Ao mudar o offline, suba a `VERSION` no
 `sw.js` para os celulares pegarem a versão nova.
+
+- **Janelas mais claras (2027-01-01)**: bloco final em `app/globals.css` — alvo de toque de pelo menos 44–54px, botão com estado visível ao passar/tocar/focar (`:hover`/`:active`/`:focus-visible`), caixinha com destaque ao focar dentro dela, títulos e textos de seção mais legíveis; sem animação nova (respeita animações reduzidas) e sem vazamento lateral.

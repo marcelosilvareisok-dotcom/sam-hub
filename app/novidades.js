@@ -12,6 +12,13 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-janelas-claras',
+    titulo: 'Janelas mais claras',
+    texto: 'Ajustei as janelas pra tu ver melhor o que clica e o que cada uma faz: botão maior no celular, com cara de botão, e ele mostra quando tu toca ou passa por cima.',
+    link: '/#caixinhas',
+    linkTexto: 'Ver as caixinhas',
+  },
+  {
     id: '2027-01-01-popup-novidades',
     titulo: 'Agora o HUB avisa as novidades',
     texto: 'Este aviso aqui: quando entrar melhoria nova, eu te conto por aqui, uma vez só. E embaixo ficam as propostas do próprio HUB, do que ele quer melhorar depois.',

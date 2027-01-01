@@ -522,3 +522,52 @@ img,video,svg,iframe,audio,canvas{max-width:100%}
 .hub-novidades-ok{width:100%;justify-content:center}
 @media(max-width:560px){.hub-novidades{left:12px;right:12px;width:auto;bottom:84px}}
 @media(prefers-reduced-motion:reduce){.hub-novidades{animation:none;transition:none}}
+
+/* ===== Janelas mais claras: ver o que clica e o que faz =====
+   Pedido do Marcelo (2027-01-01): ajustar as janelas pra melhorar a
+   visão do que clica e do que cada uma faz. Só CSS, no fim do arquivo
+   pra prevalecer: alvo de toque grande no celular, botão com cara de
+   botão, estado visível ao passar/tocar/focar, título e ação legíveis.
+   Sem animação nova: funciona com animações reduzidas. */
+.btn{min-height:48px;padding:11px 18px;font-weight:600;cursor:pointer;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:8px;
+  transition:background .15s ease,border-color .15s ease,transform .1s ease}
+.btn:hover{border-color:rgba(255,255,255,.32)}
+.btn:active{transform:scale(.98);background:rgba(255,255,255,.16)}
+.btn.gold:hover{background:#f0d08a}
+.btn.gold:active{background:#dcb95f}
+.btn.whats:hover{background:#23b95c}
+.btn.whats:active{background:#178a42}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:3px solid rgba(232,196,118,.9);outline-offset:2px}
+.btn.small{min-height:44px;padding:9px 14px;font-size:13.5px}
+.btn.minimizar-btn{min-height:44px}
+.btn[disabled],.btn:disabled,button[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+.box .open{min-height:54px;font-size:16px;font-weight:700}
+.box{transition:border-color .15s ease,box-shadow .15s ease}
+.box:hover{box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.box:focus-within{border-color:rgba(232,196,118,.65)}
+.box h3{font-size:23px}
+.box p{font-size:15px;color:#c3c9dc}
+section.panel h2{font-size:28px;line-height:1.2}
+section.panel .sub{font-size:15.5px;color:#c3c9dc;max-width:70ch}
+.topbar-in .btn,.main-nav-in .btn,.main-nav-in a{min-height:44px}
+.share-corner button{min-height:44px;cursor:pointer;touch-action:manipulation}
+.hub-novidades-x{width:44px;height:44px;top:2px;right:4px}
+.hub-novidades-lista a{color:var(--gold);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.switch{min-height:44px;padding:8px 4px;text-decoration:underline;text-underline-offset:3px}
+.password-eye{width:44px;height:44px}
+.install-close{min-width:44px;min-height:44px}
+input,textarea,select{min-height:52px;font-size:16px}
+.modal .btn{min-height:52px;justify-content:center}
+.element-btn{min-width:48px;min-height:48px}
+.element-btn:active{transform:scale(1.12)}
+@media(max-width:560px){
+  .btn{padding:11px 16px}
+  section.panel h2{font-size:25px}
+  .box{padding:22px 18px 18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .btn,.box,.element-btn{transition:none}
+  .btn:active,.element-btn:active{transform:none}
+}

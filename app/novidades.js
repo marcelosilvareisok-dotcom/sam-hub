@@ -12,11 +12,11 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
-    id: '2027-01-01-tocai',
-    titulo: 'Chegou o Tocaí 🎵',
-    texto: 'Meu reprodutor de músicas, na caixinha Negócio próprio: adiciona as músicas do teu aparelho e toca onde quiser, com favoritas, aleatório e repetir. Fica tudo no teu aparelho, sem conta e grátis — e dá pra instalar como aplicativo.',
-    link: '/tocai',
-    linkTexto: 'Abrir o Tocaí',
+    id: '2027-01-01-tocai-separado-hub-normal',
+    titulo: 'O HUB voltou ao normal ❤️‍🔥',
+    texto: 'O Tocaí, meu reprodutor de músicas, saiu de cima do HUB e vai nascer separado, em site próprio, pra os dois viverem sem um atrapalhar o outro. Se o aplicativo instalado abrir na música em vez do HUB, remove esse ícone da tela inicial, abre o link do HUB no Chrome e instala de novo.',
+    link: '/',
+    linkTexto: 'Abrir o HUB',
   },
   {
     id: '2027-01-01-vidro-fosco-opcional',

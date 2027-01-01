@@ -679,3 +679,16 @@ input,textarea,select{font-family:inherit}
 .sam-game-acoes{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .sam-game-acoes .btn{flex:1 1 160px;min-height:54px}
 @media (prefers-reduced-motion: reduce){.sam-game-barra span{transition:none}}
+
+/* SAM — Sua Área de Mídia no HUB (2027-01-01): indicações por clima,
+   grade que cabe no celular sem vazamento lateral. */
+.sam-midia-climas{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.sam-midia-climas .btn{flex:1 1 130px;min-height:52px}
+.sam-midia-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:14px;margin:14px 0}
+.sam-midia-card{min-width:0;max-width:100%;border:1px solid rgba(232,196,118,.35);border-radius:18px;padding:18px;background:#12172a}
+.sam-midia-poster{font-size:52px;line-height:1.1;margin-bottom:8px}
+.sam-midia-card h2{margin:0 0 6px;font-size:21px}
+.sam-midia-card p{line-height:1.6}
+.sam-midia-onde{color:var(--muted)}
+.sam-midia-card .btn{display:inline-flex;align-items:center;min-height:52px;margin-top:6px}
+.sam-midia-nota{margin-top:18px}

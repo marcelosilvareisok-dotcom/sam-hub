@@ -12,6 +12,13 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-sam-midia-no-hub',
+    titulo: 'SAM — Sua Área de Mídia agora mora no HUB',
+    texto: 'A última caixinha que morava no Muse veio pra cá: toca nela e escolhe teu clima, que o HUB te indica onde assistir do jeito certo, grátis.',
+    link: '/sam-midia',
+    linkTexto: 'Ver as indicações',
+  },
+  {
     id: '2027-01-01-jogos-sam-no-hub',
     titulo: 'Jogos SAM agora mora no HUB',
     texto: 'O jogo do Sam e os quatro elementos saiu do Muse e veio morar aqui: toca na caixinha Jogos SAM e joga direto, sem passar por outro lugar.',

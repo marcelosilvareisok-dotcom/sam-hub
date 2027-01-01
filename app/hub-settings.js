@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { FELIZ_2027_BG } from './feliz-2027-bg';
 
-// ⚙️🛠️ Central de funções do HUB: um lugar só, visível, pra ativar,
-// desativar e ajustar tudo que já existe — sem cobrir compartilhar
-// nem atrapalhar nada. Fica no cantinho superior, fora do caminho.
+// ⚙️ Central de funções do HUB: fica na parte superior, no começo do
+// menu, com convite pra brincar nas configurações — não é coisa séria.
+// Não flutua sobre o conteúdo nem cobre compartilhar.
 export default function HubSettings() {
   const [open, setOpen] = useState(false);
   const [clock, setClock] = useState(true);
@@ -47,19 +47,21 @@ export default function HubSettings() {
   const btn = { width: '100%', padding: '10px 0', borderRadius: 12, cursor: 'pointer', fontSize: 14, fontWeight: 700, marginTop: 8 };
 
   return (
-    <div style={{ position: 'fixed', left: 12, top: 118, zIndex: 62 }}>
-      <button type="button" aria-label="Funções do HUB" title="⚙️ Funções do HUB"
-        onClick={() => setOpen(!open)}
-        style={{ width: 46, height: 46, borderRadius: '50%', cursor: 'pointer', fontSize: 20,
-          border: '1px solid rgba(232,196,118,.65)', background: 'rgba(11,14,23,.92)',
-          boxShadow: '0 8px 24px rgba(0,0,0,.45)' }}>⚙️</button>
+    <div style={{ flex: 'none', display: 'flex', alignItems: 'center' }}>
+      <button type="button" className="hub-gear-btn" aria-label="Configurações do HUB — brincar e ajustar do teu jeito" title="⚙️ Configurações — brinca e ajusta do teu jeito"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}>
+        <span aria-hidden="true">⚙️</span><span>Brincar nas configurações</span>
+      </button>
       {open && (
-        <div role="dialog" aria-label="Funções do HUB" style={{
-          width: 'min(300px, calc(100vw - 24px))', marginTop: 8, padding: 16, borderRadius: 18,
+        <div role="dialog" aria-label="Configurações do HUB" style={{
+          position: 'fixed', left: 12, top: 136, zIndex: 85,
+          width: 'min(320px, calc(100vw - 24px))', maxHeight: 'calc(100dvh - 230px)', overflowY: 'auto',
+          padding: 16, borderRadius: 18,
           background: 'rgba(13,16,23,.97)', color: '#f4f1ea',
           border: '1px solid rgba(232,196,118,.5)', boxShadow: '0 16px 48px rgba(0,0,0,.55)', fontSize: 14 }}>
-          <b style={{ fontSize: 16 }}>⚙️🛠️ Funções do HUB</b>
-          <p style={{ margin: '6px 0 4px', opacity: .85 }}>Ativa, desativa e ajusta do teu jeito. Fica só no teu aparelho.</p>
+          <b style={{ fontSize: 16 }}>⚙️ Configurações do HUB</b>
+          <p style={{ margin: '6px 0 4px', opacity: .85 }}>Brinca aqui: ativa, desativa e ajusta do teu jeito. Não é coisa séria — fica só no teu aparelho.</p>
 
           <div style={row}><span>🕐 Relógio no cantinho</span>
             <button type="button" className="btn small gold" onClick={() => toggle('hub-clock-enabled', !clock, setClock)}>

@@ -12,6 +12,7 @@ import MuseInvite from './muse-invite';
 import WelcomeCelebration from './welcome-celebration';
 import MusicBox from './music-box';
 import Aprender from './aprender';
+import HubSettings from './hub-settings';
 import { BotaoMinimizar, useMinimizado } from './minimizar';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
@@ -432,6 +433,7 @@ export default function Home() {
         </div>
         <nav className="main-nav" aria-label="Navegação principal do HUB">
           <div className="main-nav-in">
+            <HubSettings />
             {NAV_ITEMS.map(([id, label]) => (
               <a key={id} href={`#${id}`} className={activeSection === id ? 'active' : ''}
                 aria-current={activeSection === id ? 'true' : undefined}>{label}</a>

@@ -518,3 +518,5 @@ login/painel), `public/offline.html` (aviso sem internet) e `app/pwa.js`
 - Grupo da comunidade no WhatsApp (2027-01-01): botão na seção Redes sociais (`#redes`) pro grupo "HUB Criado por Marcelo da Silva Reis" — tudo num só lugar, pra todo mundo; quem quiser entra pra tirar dúvida e participar. Aviso no pop-up de novidades uma vez por aparelho.
 
 - 2027-01-01: "?" Como funciona no topo rola até o painel `#como-funciona` (visível onde a pessoa está); botão verde do topo com ícone do WhatsApp compartilhando o HUB (texto do conjunto + link), visível também no celular.
+
+- Engrenagem no topo (2027-01-01): ⚙️ "Brincar nas configurações" no começo do menu superior (`app/hub-settings.js` montado em `app/page.js`, fora do layout); painel fixo abaixo do topo com relógio/guia/fundo/atalhos; sem engrenagem flutuante cobrindo texto.

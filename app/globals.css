@@ -608,3 +608,13 @@ section.panel,.home-section{background:#101527}
 .welcome{scroll-margin-top:150px}
 .topbar-share{display:inline-flex;align-items:center;gap:7px;min-width:44px;min-height:44px;justify-content:center}
 @media(max-width:520px){.topbar-share{display:inline-flex;padding:8px 10px}}
+
+
+/* Engrenagem no topo (2027-01-01): convite pra brincar nas configurações */
+.hub-gear-btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;
+  border-radius:999px;border:1px solid rgba(232,196,118,.75);background:rgba(232,196,118,.14);
+  color:var(--gold);font-size:13.5px;font-weight:800;white-space:nowrap;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.hub-gear-btn:hover{background:rgba(232,196,118,.24)}
+.hub-gear-btn:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.hub-gear-btn:active{transform:none}}

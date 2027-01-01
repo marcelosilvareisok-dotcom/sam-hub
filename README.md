@@ -167,6 +167,14 @@ os dois. Convite simples, sem promessa exagerada.
     O mesmo botão serve nas outras caixinhas e nas seções Caixinhas,
     Minhas Músicas, Aprender e Redes sociais. A escolha fica guardada
     no aparelho da pessoa (`app/minimizar.js`).
+  - **Pop-up de novidades e propostas**: aviso leve e fechável na tela
+    (X ou "Entendi"), acima da barra de compartilhar, que conta as
+    melhorias que entraram e mostra as propostas do próprio HUB (o que
+    ele quer melhorar depois). Aparece uma vez por novidade em cada
+    aparelho e não repete depois de fechado. Pra atualizar, mexer só nas
+    listas `NOVIDADES` e `PROPOSTAS` em `app/novidades.js`: novidade nova
+    entra no topo com id novo; proposta feita sai de `PROPOSTAS` e vira
+    novidade.
   - 🤲 **Contribua**: membro compartilha **código, vídeo ou texto** explicando
     (título + explicação, e opcionalmente link ou arquivo pequeno — mesmos
     limites da conversa). Entra *aguardando aprovação*; aprovada pelo dono,
@@ -476,6 +484,8 @@ cada um com a sua animação), `app/owner-contact.js` (área “Fala comigo”
 com o contato do Marcelo), `app/support-hub.js` (cantinho “Apoie o HUB”,
 doação voluntária por Mercado Pago/Pix, sem paywall),
 `app/aprender.js` (seção Aprender: indicações gratuitas com filtro por assunto),
+`app/novidades.js` (pop-up de novidades e propostas do HUB; listas
+`NOVIDADES`/`PROPOSTAS` fáceis de atualizar a cada melhoria),
 `app/muse-invite.js` (indicação do Marcelo ao Muse: link + código
 `F5QX8D` com botão copiar), `app/welcome-celebration.js` (comemoração
 de boas-vindas de conta nova: coração pulsando + confete/fumacinha),

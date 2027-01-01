@@ -5,6 +5,7 @@ import VoiceAssistant from './voice-assistant';
 import HubGuide from './hub-guide';
 import HubBackground from './hub-background';
 import HubSettings from './hub-settings';
+import HubNovidades from './novidades';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://hubcriadopormarcelo.vercel.app';
 const TITLE = 'HUB — criado por Marcelo da Silva Reis';
@@ -47,7 +48,7 @@ export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#
 export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR">
-      <body>{children}<Pwa /><HubClock /><VoiceAssistant /><HubGuide /><HubBackground /><HubSettings /></body>
+      <body>{children}<Pwa /><HubClock /><VoiceAssistant /><HubGuide /><HubBackground /><HubSettings /><HubNovidades /></body>
     </html>
   );
 }

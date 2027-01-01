@@ -1,0 +1,97 @@
+'use client';
+import { useEffect, useState } from 'react';
+
+// Pop-up de novidades e propostas do HUB.
+// O HUB aprende consigo: cada melhoria que entra vira uma novidade aqui,
+// e as próximas melhorias candidatas ficam como propostas dele.
+// Pra atualizar nas próximas melhorias, é só mexer nas duas listas abaixo:
+// novidade nova entra no topo de NOVIDADES com um id novo (data + nome),
+// e a proposta que foi feita sai de PROPOSTAS e vira novidade.
+// O pop-up aparece uma vez por novidade em cada aparelho (guardado no
+// próprio aparelho) e não volta a incomodar depois que a pessoa fecha.
+
+export const NOVIDADES = [
+  {
+    id: '2027-01-01-popup-novidades',
+    titulo: 'Agora o HUB avisa as novidades',
+    texto: 'Este aviso aqui: quando entrar melhoria nova, eu te conto por aqui, uma vez só. E embaixo ficam as propostas do próprio HUB, do que ele quer melhorar depois.',
+  },
+  {
+    id: '2027-01-01-seguranca',
+    titulo: 'Segurança reforçada',
+    texto: 'O HUB ganhou proteções novas por trás: outro site não consegue embutir o HUB escondido pra enganar clique, e câmera, localização e pagamento ficam desligados.',
+  },
+  {
+    id: '2027-01-01-aprender',
+    titulo: 'Caixinha Aprender',
+    texto: 'Um canto pra aprender de graça: curso, aula e dica de lugar conhecido, com filtro por assunto. O HUB só indica; o curso abre na plataforma de quem fez.',
+    link: '/#aprender',
+    linkTexto: 'Ver o Aprender',
+  },
+  {
+    id: '2027-01-01-minimizar',
+    titulo: 'Minimizar e maximizar',
+    texto: 'Caixinha que ainda não abriu já começa minimizada, pra não ocupar espaço. Tu maximiza quando quiser, e a escolha fica guardada no teu aparelho.',
+    link: '/#caixinhas',
+    linkTexto: 'Ver as caixinhas',
+  },
+];
+
+export const PROPOSTAS = [
+  'Travar tentativa repetida de senha no login, pra proteger a conta de quem usa.',
+  'Entrar com Google, assim que a chave estiver liberada.',
+  'Recuperação de senha por e-mail funcionando pra todo mundo.',
+];
+
+const CHAVE = 'hub-novidades-vistas';
+
+export default function HubNovidades() {
+  const [aberto, setAberto] = useState(false);
+  const [novas, setNovas] = useState([]);
+
+  useEffect(() => {
+    try {
+      const vistas = JSON.parse(localStorage.getItem(CHAVE) || '[]');
+      const naoVistas = NOVIDADES.filter((n) => !vistas.includes(n.id));
+      if (naoVistas.length > 0) {
+        setNovas(naoVistas);
+        // Espera um pouquinho pra não pular na cara de quem acabou de chegar.
+        const t = setTimeout(() => setAberto(true), 1200);
+        return () => clearTimeout(t);
+      }
+    } catch { /* sem problema: sem aviso desta vez */ }
+  }, []);
+
+  function fechar() {
+    try {
+      const vistas = JSON.parse(localStorage.getItem(CHAVE) || '[]');
+      const todas = [...new Set([...vistas, ...NOVIDADES.map((n) => n.id)])];
+      localStorage.setItem(CHAVE, JSON.stringify(todas));
+    } catch { /* sem problema */ }
+    setAberto(false);
+  }
+
+  if (!aberto || novas.length === 0) return null;
+
+  return (
+    <div className="hub-novidades" role="dialog" aria-label="Novidades e propostas do HUB">
+      <button type="button" className="hub-novidades-x" aria-label="Fechar aviso" onClick={fechar}>×</button>
+      <p className="hub-novidades-titulo">Novidades do HUB</p>
+      <ul className="hub-novidades-lista">
+        {novas.map((n) => (
+          <li key={n.id}>
+            <strong>{n.titulo}</strong>
+            <span>{n.texto}</span>
+            {n.link ? <a href={n.link} onClick={fechar}>{n.linkTexto}</a> : null}
+          </li>
+        ))}
+      </ul>
+      <p className="hub-novidades-titulo">Propostas do HUB</p>
+      <p className="hub-novidades-nota">O que o HUB quer melhorar depois, aprendendo com o uso:</p>
+      <ul className="hub-novidades-propostas">
+        {PROPOSTAS.map((p) => <li key={p}>{p}</li>)}
+      </ul>
+      <button type="button" className="btn small hub-novidades-ok" onClick={fechar}>Entendi</button>
+    </div>
+  );
+}

@@ -33,14 +33,14 @@ export const metadata = {
   // PWA: instalar no celular como aplicativo (tela cheia, ícone próprio).
   manifest: '/manifest.webmanifest',
   applicationName: 'HUB Criado por Marcelo da Silva Reis',
-  appleWebApp: { capable: true, title: 'HUB', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'HUB', statusBarStyle: 'black-translucent', startupImage: ['/icons/hub-splash-v2.png'] },
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
-      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { url: '/favicon-v2.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/icons/hub-icon-192-v2.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/hub-icon-512-v2.png', sizes: '512x512', type: 'image/png' },
     ],
-    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    apple: [{ url: '/icons/hub-apple-touch-v2.png', sizes: '180x180', type: 'image/png' }],
   },
 };
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#0b0e17' };

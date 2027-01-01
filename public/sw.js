@@ -3,7 +3,7 @@
    no que já carregou mesmo sem internet.
    NÃO guarda dados privados (login, painel, membros, sugestões):
    isso sempre vem da rede e precisa de internet. */
-const VERSION = 'sam-hub-v20';
+const VERSION = 'sam-hub-v21';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const DATA_CACHE = `${VERSION}-data`;
@@ -14,10 +14,12 @@ const PRECACHE = [
   '/por-dentro',
   '/offline.html',
   '/manifest.webmanifest',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png',
-  '/icons/apple-touch-icon.png',
+  '/icons/hub-icon-192-v2.png',
+  '/icons/hub-icon-512-v2.png',
+  '/icons/hub-maskable-512-v2.png',
+  '/icons/hub-apple-touch-v2.png',
+  '/icons/hub-splash-v2.png',
+  '/favicon-v2.ico',
 ];
 
 self.addEventListener('install', (event) => {

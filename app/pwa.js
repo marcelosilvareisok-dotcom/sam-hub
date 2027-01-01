@@ -75,7 +75,7 @@ export default function Pwa() {
 
       {!installed && !dismissed && (
         <div className="install-card">
-          <img src="/icons/icon-192.png" alt="" width="46" height="46" />
+          <img src="/icons/hub-icon-192-v2.png" alt="" width="46" height="46" />
           <div className="grow">
             <b>Instalar o HUB no celular</b>
             <small>Fica na tela inicial, igual aplicativo, e abre o que já foi visto mesmo sem internet.</small>

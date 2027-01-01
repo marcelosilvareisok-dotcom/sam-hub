@@ -12,6 +12,11 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-entrada-hub-coroinha',
+    titulo: 'Entrada nova do HUB',
+    texto: 'A tela de entrada do aplicativo trocou o S antigo pelo coraçãozão com coroinha e os quatro elementos sincronizados. Pra ver no celular, remove o HUB instalado e instala de novo pelo site.',
+  },
+  {
     id: '2027-01-01-icone-hub-coroinha',
     titulo: 'Ícone novo do HUB',
     texto: 'O ícone de entrada trocou o S pelo coraçãozão com coroinha e os quatro elementos sincronizados: um pouco de fogo, de folha, de vento e de água. Quem já instalou o HUB no celular pode precisar remover e instalar de novo pra ver o ícone novo.',

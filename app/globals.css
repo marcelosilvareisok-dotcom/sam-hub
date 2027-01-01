@@ -661,3 +661,21 @@ input,textarea,select{font-family:inherit}
 .sugerir-passos b{color:var(--text)}
 .sugerir-muse{margin-top:18px;padding-top:16px;border-top:1px solid rgba(232,196,118,.25)}
 .sugerir-muse h4{margin:0 0 6px;font-size:18px}
+
+
+/* Jogos SAM no HUB (2027-01-01): jogo leve pro celular, sem vazamento lateral. */
+.sam-game-escolhas{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.sam-game-el{min-height:52px;padding:10px 16px;border-radius:999px;border:2px solid;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;flex:1 1 120px}
+.sam-game-el.ativo{background:rgba(255,209,102,.18)}
+.sam-game-arena{display:flex;align-items:center;gap:14px;margin:18px 0;flex-wrap:wrap}
+.sam-game-lutador{flex:1 1 140px;min-width:0;text-align:center}
+.sam-game-sprite{font-size:64px;line-height:1.1}
+.sam-game-vs{font-size:28px;font-weight:800}
+.sam-game-barra{height:14px;border-radius:999px;background:rgba(127,127,127,.25);overflow:hidden;margin:8px 0}
+.sam-game-barra span{display:block;height:100%;border-radius:999px;transition:width .25s ease}
+.sam-game-energia{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sam-game-energia .sam-game-barra{flex:1 1 160px}
+.sam-game-msg{min-height:3em;font-size:1.05rem}
+.sam-game-acoes{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.sam-game-acoes .btn{flex:1 1 160px;min-height:54px}
+@media (prefers-reduced-motion: reduce){.sam-game-barra span{transition:none}}

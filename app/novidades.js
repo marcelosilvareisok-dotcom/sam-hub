@@ -12,6 +12,13 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-jogos-sam-no-hub',
+    titulo: 'Jogos SAM agora mora no HUB',
+    texto: 'O jogo do Sam e os quatro elementos saiu do Muse e veio morar aqui: toca na caixinha Jogos SAM e joga direto, sem passar por outro lugar.',
+    link: '/jogos-sam',
+    linkTexto: 'Jogar agora',
+  },
+  {
     id: '2027-01-01-sugerir-projeto',
     titulo: 'Sugerir um projeto agora abre',
     texto: 'Tocou em Sugerir um projeto e nada acontecia? Agora abre o formulário na hora: descreve tua ideia, cola link ou código se tiver, ou segue o passo a passo pra criar no Muse. Sem IA também dá.',

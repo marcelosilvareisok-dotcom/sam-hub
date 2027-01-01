@@ -649,6 +649,14 @@ export default function Home() {
             <button className="btn ghost" onClick={() => window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.origin), '_blank')}>Compartilhar no Facebook</button>
             <button className="btn ghost" onClick={() => window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(SHARE_MESSAGE) + '&url=' + encodeURIComponent(window.location.origin), '_blank')}>𝕏 Compartilhar no X</button>
           </div>
+          <div className="grupo-comunidade">
+            <h3>Comunidade no WhatsApp</h3>
+            <p className="sub">Criei o grupo <b>HUB Criado por Marcelo da Silva Reis</b> — tudo num só lugar, pra todo mundo. Entra pra tirar dúvida, deixar ideia e participar junto com a gente. Quem quiser, entra; é grátis.</p>
+            <a className="btn whats grupo-comunidade-btn" href="https://chat.whatsapp.com/Jnc4zBJyFv89K05zZUHfYh?s=cl&p=a&iam=2" target="_blank" rel="noreferrer" aria-label="Entrar no grupo da comunidade do HUB no WhatsApp">
+              <svg className="whats-icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
+              Entrar no grupo da comunidade
+            </a>
+          </div>
           <OwnerContact />
           <SupportHub />
           <MuseInvite />

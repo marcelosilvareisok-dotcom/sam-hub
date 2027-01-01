@@ -514,3 +514,5 @@ login/painel), `public/offline.html` (aviso sem internet) e `app/pwa.js`
 - **Nome completo (2027-01-01)**: o nome comprido escolhido pelo Marcelo, "HUB Criado por Marcelo da Silva Reis", aparece com presença na janela principal (hero em `app/page.js`, estilo `.hub-nome` em `app/globals.css`), no topo junto à marca e no título da aba/prévia de compartilhamento (`app/layout.js`). O nome curto continua sendo HUB.
 
 - Chegada limpa (2027-01-01, análise de visitante novo aprovada pelo Marcelo): visitante novo vê só as boas-vindas (novidades/guia/instalar só pra quem já veio), compartilhar sempre por cima e tocável, fundo limpo por padrão (capa/foto na engrenagem), caixinhas sem duplicar por título e 'em breve'/indicação Muse depois das reais. Valor do HUB é o conjunto (caixinhas, aprender, cinema, músicas, ideias e comunidade), não uma coisa só.
+
+- Grupo da comunidade no WhatsApp (2027-01-01): botão na seção Redes sociais (`#redes`) pro grupo "HUB Criado por Marcelo da Silva Reis" — tudo num só lugar, pra todo mundo; quem quiser entra pra tirar dúvida e participar. Aviso no pop-up de novidades uma vez por aparelho.

@@ -595,3 +595,11 @@ section.panel,.home-section{background:#101527}
 .hub-valor{list-style:none;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0;margin:18px auto 4px;max-width:720px}
 .hub-valor li{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;background:#12172a;color:var(--text)}
 @media(max-width:560px){.hub-novidades{bottom:92px}.install-card{bottom:92px}}
+
+/* Grupo da comunidade no WhatsApp (2027-01-01) */
+.grupo-comunidade{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.grupo-comunidade h3{font-family:Georgia,'Times New Roman',serif;font-size:22px;margin:0 0 6px}
+.grupo-comunidade .sub{margin-bottom:14px;max-width:62ch}
+.grupo-comunidade-btn{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:14px 22px;font-size:17px;font-weight:700;text-decoration:none;border-radius:999px;max-width:100%;box-sizing:border-box}
+.whats-icone{flex:0 0 auto}
+@media (max-width:640px){.grupo-comunidade-btn{width:100%;justify-content:center}}

@@ -12,6 +12,13 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-grupo-comunidade',
+    titulo: 'Grupo da comunidade no WhatsApp',
+    texto: 'Criei o grupo do HUB no WhatsApp: entra pra tirar dúvida, deixar ideia e participar junto. O botão fica na parte de Redes sociais, aqui no HUB.',
+    link: '/#redes',
+    linkTexto: 'Entrar no grupo',
+  },
+  {
     id: '2027-01-01-chegada-limpa',
     titulo: 'Chegada mais limpa',
     texto: 'Quem chega agora vê um aviso só, o compartilhar fica sempre tocável e o fundo vem limpo pra ler melhor. O valor do HUB é o conjunto: caixinhas, aprender, cinema, músicas, ideias e comunidade.',

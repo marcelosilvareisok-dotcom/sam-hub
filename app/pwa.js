@@ -22,7 +22,7 @@ export default function Pwa() {
       || window.navigator.standalone === true;
     setInstalled(standalone);
     try {
-      setDismissed(localStorage.getItem('sam-hub-instalar-dispensado') === '1');
+      setDismissed(localStorage.getItem('sam-hub-instalar-dispensado') === '1' || localStorage.getItem('hub-boas-vindas') !== 'visto');
     } catch { setDismissed(false); }
 
     const onBeforeInstall = (e) => {

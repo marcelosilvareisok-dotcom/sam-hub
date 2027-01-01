@@ -25,6 +25,7 @@ export default function HubGuide() {
 
   useEffect(() => {
     try {
+      if (localStorage.getItem('hub-boas-vindas') !== 'visto') { setClosed(true); return; } // chegada limpa
       if (localStorage.getItem('hub-guide-enabled') === '0') { setClosed(true); return; }
       if (sessionStorage.getItem('hub-guide-closed') === '1') { setClosed(true); return; }
       const done = JSON.parse(localStorage.getItem('hub-guide-done') || '[]');
@@ -53,7 +54,7 @@ export default function HubGuide() {
 
   return (
     <div style={{
-      position: 'fixed', left: 14, bottom: 82, zIndex: 59,
+      position: 'fixed', left: 14, bottom: 150, zIndex: 56,
       width: 'min(300px, calc(100vw - 28px))', padding: '12px 14px',
       borderRadius: 16, background: 'rgba(13,16,23,0.95)', color: '#f4f1ea',
       border: '1px solid rgba(232,196,118,0.45)', boxShadow: '0 12px 40px rgba(0,0,0,0.5)',

@@ -16,7 +16,7 @@ import { BotaoMinimizar, useMinimizado } from './minimizar';
 
 const ELEMENT_COLOR = { terra: 'var(--terra)', fogo: 'var(--fogo)', ar: 'var(--ar)', agua: 'var(--agua)', coracao: 'var(--coracao)' };
 const BADGE_LABEL = { gratis: 'Grátis', teste: 'Grátis', 'em-breve': 'Em breve' };
-const SHARE_MESSAGE = 'Oi! Te mando o HUB, um lugar que estou montando pra juntar projetos, ideias e gente boa num canto só. Dá uma olhada, é grátis: ';
+const SHARE_MESSAGE = 'Oi! Te mando o HUB Criado por Marcelo da Silva Reis: caixinhas e projetos, aprender, cinema, músicas, ideias e comunidade num lugar só. Dá uma olhada sem conta, é grátis: ';
 const NAV_ITEMS = [
   ['caixinhas', 'Caixinhas'],
   ['ideias', 'Ideias'],
@@ -143,7 +143,7 @@ function Caixinha({ box, i, me, onOpen, onEdit, onRemove }) {
           <div className="foot"><span className="cat">{box.category}</span>
             <span className={`badge ${box.badge}`}>{BADGE_LABEL[box.badge] || box.badge}</span></div>
           <button className="btn open" onClick={onOpen}>
-            {naoAbriu ? 'Ainda não abriu' : me ? 'Abrir →' : 'Criar conta pra usar'}
+            {naoAbriu ? 'Ainda não abriu' : 'Abrir →'}
           </button>
           {me?.isAdmin && (
             <div className="foot" style={{ marginTop: 10 }}>
@@ -256,7 +256,7 @@ export default function Home() {
       seen = localStorage.getItem('hub-boas-vindas') === 'visto';
       hintSeen = localStorage.getItem('hub-dica-como-funciona') === 'visto';
     } catch { /* sem problema */ }
-    if (!seen && !me?.welcomeSeen) { setWelcome(true); if (!hintSeen) setHowHint(true); }
+    if (!seen && !me?.welcomeSeen) { setWelcome(true); } // um aviso só na chegada: sem dica empilhada
   }, [me?.id, me?.welcomeSeen]);
   // Indicador discreto apontando pro "❓ Como funciona" na primeira visita:
   // some ao abrir a explicação, ao fechar as boas-vindas ou no ✕ dele.
@@ -438,9 +438,13 @@ export default function Home() {
           <ElementParty />
           <p className="hub-nome"><strong>HUB</strong><span>Criado por Marcelo da Silva Reis</span></p>
           <h1>Tudo num só lugar,<br /><span className="grad">pra todo mundo.</span></h1>
-          <p>Um lugar pra guardar projetos, trocar ideia e ajudar quem chega. Olha à vontade — se quiser participar, cria tua conta. Não custa nada.</p>
+          <p>Caixinhas e projetos, aprender, cinema, músicas, ideias e comunidade — pra quem quer usar, criar e trocar ideia. Olha à vontade, sem conta. Pra participar, cria a tua: não custa nada.</p>
+          <ul className="hub-valor" aria-label="O que tem no HUB">
+            <li>Caixinhas e projetos</li><li>Aprender</li><li>Cinema</li><li>Músicas</li><li>Ideias e comunidade</li>
+          </ul>
           <div className="cta">
-            {!me && <button className="btn gold" onClick={() => setModal('register')}>Criar minha conta</button>}
+            <a className="btn gold" href="#caixinhas">Ver o que tem aqui</a>
+            {!me && <button className="btn ghost" onClick={() => setModal('register')}>Criar minha conta</button>}
             <button className="btn whats" onClick={share}>Mandar no WhatsApp</button>
           </div>
           <figure className="celebrate-example">
@@ -499,13 +503,13 @@ export default function Home() {
             <h2>Oi, bem-vindo ao HUB</h2>
             <p className="sub">A ideia é simples: juntar tudo num lugar só, pra ninguém se perder. Rapidinho:</p>
             <ol className="welcome-steps">
-              <li><b>Olha as caixinhas</b> — cada projeto tem o seu canto.</li>
-              <li><b>Cria tua conta</b> — pra deixar ideia, votar, fazer amigo e conversar.</li>
-              <li><b>Monta tua página</b> — tuas redes, teus links e teus projetos, do teu jeito.</li>
+              <li><b>Olha à vontade, sem conta</b> — caixinhas, aprender, cinema e o que a comunidade deixou.</li>
+              <li><b>Usa uma coisa de cada vez</b> — só o que tu preferir; o resto continua aqui.</li>
+              <li><b>Cria tua conta quando quiser participar</b> — ideia, voto, amigo, música e tua página. Grátis.</li>
             </ol>
             <div className="link-row">
-              {!me && <button className="btn gold" onClick={() => { closeWelcome(); setModal('register'); }}>Criar minha conta</button>}
-              <button className="btn ghost" onClick={closeWelcome}>Entendi</button>
+              <a className="btn gold" href="#caixinhas" onClick={closeWelcome}>Ver o que tem aqui</a>
+              {!me && <button className="btn ghost" onClick={() => { closeWelcome(); setModal('register'); }}>Criar minha conta</button>}
             </div>
           </section>
         )}
@@ -526,6 +530,14 @@ export default function Home() {
           </div>
         <div hidden={caixinhasMinimizado}>
         <div className="grid">
+          {[...new Map(boxes.map((b) => [(b.title || '').trim().toLowerCase(), b])).values()]
+            .sort((a, b) => ((a.badge === 'em-breve' || !a.url) ? 1 : 0) - ((b.badge === 'em-breve' || !b.url) ? 1 : 0))
+            .map((box, i) => (
+            <Caixinha key={box.id} box={box} i={i} me={me}
+              onOpen={() => openBox(box)}
+              onEdit={() => setEditing(box)}
+              onRemove={async () => { if (confirm(`Remover a caixa “${box.title}”?`)) { await api('/api/boxes', { method: 'DELETE', body: JSON.stringify({ id: box.id }) }); load(); } }} />
+          ))}
           <article className="box" style={{ '--accent': 'var(--gold)' }}>
             <div className="icon">✨</div>
             <h3>Cria o teu com o Muse</h3>
@@ -534,12 +546,6 @@ export default function Home() {
               <span className="badge gratis">Pra criar</span></div>
             <a className="btn open" href="https://muse.ai/join" target="_blank" rel="noreferrer">Usar o Muse pra criar →</a>
           </article>
-          {boxes.map((box, i) => (
-            <Caixinha key={box.id} box={box} i={i} me={me}
-              onOpen={() => openBox(box)}
-              onEdit={() => setEditing(box)}
-              onRemove={async () => { if (confirm(`Remover a caixa “${box.title}”?`)) { await api('/api/boxes', { method: 'DELETE', body: JSON.stringify({ id: box.id }) }); load(); } }} />
-          ))}
         </div>
 
         {memberProjects.length > 0 && (

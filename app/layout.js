@@ -9,7 +9,7 @@ import HubNovidades from './novidades';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://hubcriadopormarcelo.vercel.app';
 const TITLE = 'HUB Criado por Marcelo da Silva Reis';
-const DESCRIPTION = 'Um lugar pra juntar projetos, ideias e gente boa num canto só. Olha à vontade; pra participar, cria tua conta. Não custa nada.';
+const DESCRIPTION = 'Caixinhas e projetos, aprender, cinema, músicas, ideias e comunidade num lugar só. Olha à vontade sem conta; pra participar, cria a tua. Não custa nada.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),

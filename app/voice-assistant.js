@@ -92,7 +92,7 @@ export default function VoiceAssistant() {
   }
 
   return (
-    <div style={{ position: 'fixed', left: 14, bottom: 14, zIndex: 61, fontFamily: 'inherit' }}>
+    <div style={{ position: 'fixed', left: 12, bottom: 84, zIndex: 56, fontFamily: 'inherit' }}>
       {open && (
         <div style={{
           width: 'min(320px, calc(100vw - 28px))', marginBottom: 10, padding: 16,

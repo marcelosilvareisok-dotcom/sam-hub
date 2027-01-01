@@ -5,7 +5,7 @@ import { useState } from 'react';
 // Fica no cantinho da tela, sem poluir — pra rede crescer de forma orgânica.
 export default function ShareCorner({ text }) {
   const [copied, setCopied] = useState(false);
-  const message = text || 'Oi! Te mando o HUB, um lugar que estou montando pra juntar projetos, ideias e gente boa num canto só. Dá uma olhada, é grátis: ';
+  const message = text || 'Oi! Te mando o HUB Criado por Marcelo da Silva Reis: caixinhas e projetos, aprender, cinema, músicas, ideias e comunidade num lugar só. Dá uma olhada sem conta, é grátis: ';
   function url() { return window.location.href.split('#')[0]; }
   function open(href) { window.open(href, '_blank', 'noopener'); }
   async function copy() {

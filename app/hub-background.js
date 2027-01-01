@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 // escolher uma foto própria ou tirar o fundo. A escolha fica só
 // no aparelho dela; o padrão de todo mundo é a capa do Marcelo.
 import { FELIZ_2027_BG } from './feliz-2027-bg';
-const DEFAULT_BG = FELIZ_2027_BG;
+const DEFAULT_BG = ''; // fundo limpo por padrão; capa/foto na engrenagem
 const KEY = 'hub-background';
 
 export default function HubBackground() {

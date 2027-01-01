@@ -12,6 +12,13 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-chegada-limpa',
+    titulo: 'Chegada mais limpa',
+    texto: 'Quem chega agora vê um aviso só, o compartilhar fica sempre tocável e o fundo vem limpo pra ler melhor. O valor do HUB é o conjunto: caixinhas, aprender, cinema, músicas, ideias e comunidade.',
+    link: '/#caixinhas',
+    linkTexto: 'Ver o que tem aqui',
+  },
+  {
     id: '2027-01-01-nome-completo',
     titulo: 'HUB Criado por Marcelo da Silva Reis',
     texto: 'O HUB ganhou o nome completo na janela principal: HUB em destaque, com o nome de quem criou junto. É o mesmo HUB de sempre, só com mais presença.',
@@ -63,12 +70,14 @@ export default function HubNovidades() {
 
   useEffect(() => {
     try {
+      // Visitante novo vê só as boas-vindas; novidade é pra quem já veio.
+      if (localStorage.getItem('hub-boas-vindas') !== 'visto') return;
       const vistas = JSON.parse(localStorage.getItem(CHAVE) || '[]');
-      const naoVistas = NOVIDADES.filter((n) => !vistas.includes(n.id));
+      const naoVistas = NOVIDADES.filter((n) => !vistas.includes(n.id)).slice(0, 2);
       if (naoVistas.length > 0) {
         setNovas(naoVistas);
         // Espera um pouquinho pra não pular na cara de quem acabou de chegar.
-        const t = setTimeout(() => setAberto(true), 1200);
+        const t = setTimeout(() => setAberto(true), 2500);
         return () => clearTimeout(t);
       }
     } catch { /* sem problema: sem aviso desta vez */ }

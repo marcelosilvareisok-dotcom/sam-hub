@@ -12,6 +12,11 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-engenharia-qualidade',
+    titulo: 'Conta mais protegida',
+    texto: 'Revisão de qualidade do HUB: agora tentativa repetida de senha no login trava por uns minutos, pra proteger tua conta. E o Google consegue achar melhor as páginas do HUB.',
+  },
+  {
     id: '2027-01-01-atalhos-que-levam',
     titulo: 'Atalhos agora levam de verdade',
     texto: 'Os atalhos embaixo do título — Caixinhas e projetos, Aprender, Cinema, Músicas e Ideias e comunidade — agora são clicáveis e rolam até a seção certa, abrindo ela se estiver minimizada. O menu do topo também.',
@@ -136,7 +141,6 @@ export const NOVIDADES = [
 ];
 
 export const PROPOSTAS = [
-  'Travar tentativa repetida de senha no login, pra proteger a conta de quem usa.',
   'Entrar com Google, assim que a chave estiver liberada.',
   'Recuperação de senha por e-mail funcionando pra todo mundo.',
 ];

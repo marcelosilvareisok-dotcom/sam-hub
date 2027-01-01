@@ -12,7 +12,7 @@ export async function GET() {
       can_suggest,can_access_boxes,can_social,access_start,access_end,allowed_hours_start,allowed_hours_end
       FROM users ORDER BY created_at ASC`);
     return NextResponse.json({ members: rows.map((r) => ({ ...r, permissions: permissionState(r), neverEntered: !r.last_login_at })) });
-  } catch (e) { return NextResponse.json({ error: e.message }, { status: 500 }); }
+  } catch (e) { return NextResponse.json({ error: 'Deu um problema aqui do nosso lado. Tente de novo.' }, { status: 500 }); }
 }
 
 export async function DELETE(request) {
@@ -23,5 +23,5 @@ export async function DELETE(request) {
     if (!d.id || d.id === me.id) return NextResponse.json({ error: 'Falta dizer qual membro (não pode ser você).' }, { status: 400 });
     await query('DELETE FROM users WHERE id = $1', [d.id]);
     return NextResponse.json({ ok: true });
-  } catch (e) { return NextResponse.json({ error: e.message }, { status: 500 }); }
+  } catch (e) { return NextResponse.json({ error: 'Deu um problema aqui do nosso lado. Tente de novo.' }, { status: 500 }); }
 }

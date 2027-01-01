@@ -42,7 +42,7 @@ export async function GET(request) {
     let rank = 0;
     const contributions = rows.map((r) => shape({ ...r, rank: r.status === 'aprovada' ? ++rank : null }));
     return NextResponse.json({ period, contributions });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // Membro logado (permissão social) contribui: título + explicação e,
@@ -69,7 +69,7 @@ export async function POST(request) {
         file.fileName, file.fileType, file.fileSize, file.fileData, file.fileUrl],
     );
     return NextResponse.json({ ok: true, id: rows[0].id, status: 'pendente' });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // PATCH { id, action: 'vote' } — vota / tira o voto (só em aprovada).
@@ -102,7 +102,7 @@ export async function PATCH(request) {
       return NextResponse.json({ ok: true, status });
     }
     return fail('Não entendi esse pedido.');
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // Apagar: o dono, ou quem contribuiu.
@@ -120,5 +120,5 @@ export async function DELETE(request) {
     }
     await query('DELETE FROM contributions WHERE id = $1', [c.id]);
     return NextResponse.json({ ok: true });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

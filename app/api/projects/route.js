@@ -39,7 +39,7 @@ export async function GET(request) {
        WHERE p.author_id = $1 ORDER BY p.created_at DESC`, [authorId],
     );
     return NextResponse.json({ projects: rows.map(pub) });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 export async function POST(request) {
@@ -56,7 +56,7 @@ export async function POST(request) {
       [s.me.id, p.icon, p.title, p.description, p.url],
     );
     return NextResponse.json({ project: pub({ ...rows[0], author: s.me.nickname }) });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // Editar o próprio / pedir para aparecer na home / dono aprova ou rejeita a home.
@@ -95,7 +95,7 @@ export async function PATCH(request) {
       [p.icon, p.title, p.description, p.url, project.id],
     );
     return NextResponse.json({ project: pub(upd.rows[0]) });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 export async function DELETE(request) {
@@ -108,5 +108,5 @@ export async function DELETE(request) {
     if (rows[0].author_id !== s.me.id && !s.me.isAdmin) return fail('Só o autor ou o dono apaga este projeto.', 403);
     await query('DELETE FROM user_projects WHERE id = $1', [rows[0].id]);
     return NextResponse.json({ ok: true });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

@@ -30,7 +30,7 @@ export async function GET(request) {
       period,
       ideas: rows.map((r, idx) => ({ ...r, my_vote: !!r.my_vote, rank: idx + 1 })),
     });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // Membro logado (com permissão social) deixa uma ideia.
@@ -47,7 +47,7 @@ export async function POST(request) {
       [s.me.id, title, description],
     );
     return NextResponse.json({ ok: true, id: rows[0].id });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // PATCH { id, action: 'vote' } — vota / tira o voto (um voto por pessoa).
@@ -84,7 +84,7 @@ export async function PATCH(request) {
       return NextResponse.json({ ok: true, boxId: box.rows[0].id });
     }
     return fail('Não entendi esse pedido.');
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // Apagar ideia: o dono, ou quem escreveu a ideia.
@@ -102,5 +102,5 @@ export async function DELETE(request) {
     }
     await query('DELETE FROM ideas WHERE id = $1', [idea.id]);
     return NextResponse.json({ ok: true });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

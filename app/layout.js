@@ -14,6 +14,7 @@ export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
+  alternates: { canonical: '/' },
   // Prévia amigável ao compartilhar o link (WhatsApp e redes sociais).
   openGraph: {
     title: TITLE,

@@ -44,7 +44,7 @@ export async function GET() {
       pendingSent: list.filter((m) => m.relation === 'pedido-enviado'),
       unreadTotal: unread.rows.reduce((a, r) => a + r.n, 0),
     });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // POST { action: 'request'|'accept'|'decline'|'remove', userId }
@@ -94,5 +94,5 @@ export async function POST(request) {
       return NextResponse.json({ ok: true, relation: 'nenhuma' });
     }
     return fail('Não entendi esse pedido.');
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

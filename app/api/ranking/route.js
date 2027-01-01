@@ -36,5 +36,5 @@ export async function GET() {
        LIMIT 1`,
     );
     return NextResponse.json({ launch: rows[0] || null });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

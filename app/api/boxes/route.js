@@ -49,7 +49,7 @@ export async function GET() {
       }
     }
     return NextResponse.json({ boxes: rows, ownerLinks, ownerName, memberProjects });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 export async function POST(request) {
@@ -63,7 +63,7 @@ export async function POST(request) {
       [b.icon, b.title, b.description, b.category, b.url, b.badge, b.element, b.sortOrder],
     );
     return NextResponse.json({ box: rows[0] });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 export async function PATCH(request) {
@@ -79,7 +79,7 @@ export async function PATCH(request) {
     );
     if (!rows[0]) return fail('Não achei essa caixa.', 404);
     return NextResponse.json({ box: rows[0] });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 export async function DELETE(request) {
@@ -90,5 +90,5 @@ export async function DELETE(request) {
     if (!d.id) return fail('Falta dizer qual caixa.');
     await query('DELETE FROM boxes WHERE id = $1', [d.id]);
     return NextResponse.json({ ok: true });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

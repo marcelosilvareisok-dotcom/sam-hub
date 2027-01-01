@@ -27,7 +27,7 @@ export async function POST(request) {
       [s.me.id, title, clean.url],
     );
     return NextResponse.json({ ok: true, link: rows[0] });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 export async function DELETE(request) {
@@ -42,5 +42,5 @@ export async function DELETE(request) {
     );
     if (!del.rows[0]) return fail('Não achei esse link na tua página.', 404);
     return NextResponse.json({ ok: true });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

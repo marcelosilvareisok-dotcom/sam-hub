@@ -18,7 +18,7 @@ export async function GET(request) {
       [ideaId],
     );
     return NextResponse.json({ comments: rows });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // Comentar: membro logado com permissão social. Curto: até 280 caracteres.
@@ -42,7 +42,7 @@ export async function POST(request) {
       ok: true,
       comment: { ...rows[0], author: s.row.nickname, author_name: s.row.display_name },
     });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // Apagar comentário: o dono, ou quem comentou.
@@ -60,5 +60,5 @@ export async function DELETE(request) {
     }
     await query('DELETE FROM idea_comments WHERE id = $1', [c.id]);
     return NextResponse.json({ ok: true });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

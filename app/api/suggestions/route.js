@@ -14,7 +14,7 @@ export async function GET() {
       : `SELECT s.*, u.nickname AS author FROM suggestions s JOIN users u ON u.id = s.author_id WHERE s.author_id = $1 ORDER BY s.created_at DESC`;
     const { rows } = await query(sql, me.isAdmin ? [] : [me.id]);
     return NextResponse.json({ suggestions: rows });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 export async function POST(request) {
@@ -35,7 +35,7 @@ export async function POST(request) {
       [me.id, title, String(d.description || '').trim().slice(0, 300), url, String(d.category || 'Geral').trim().slice(0, 40) || 'Geral'],
     );
     return NextResponse.json({ suggestion: rows[0] });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 export async function PATCH(request) {
@@ -54,5 +54,5 @@ export async function PATCH(request) {
       );
     }
     return NextResponse.json({ suggestion: s });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

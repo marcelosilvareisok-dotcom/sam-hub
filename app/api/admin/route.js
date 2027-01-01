@@ -64,7 +64,7 @@ export async function GET() {
       newMembers: newMembers.rows,
       logs: logs.rows,
     });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 function parseDate(v) {
@@ -114,5 +114,5 @@ export async function PATCH(request) {
     );
     if (!rows[0]) return fail('Não achei esse membro.', 404);
     return NextResponse.json({ member: { ...rows[0], permissions: permissionState(rows[0]), neverEntered: !rows[0].last_login_at } });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

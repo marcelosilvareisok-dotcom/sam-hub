@@ -45,7 +45,7 @@ export async function GET(request) {
       [s.me.id, otherId],
     );
     return NextResponse.json({ messages: rows.map((m) => shape(m, s.me.id)) });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // POST multipart: receiverId, body (texto), e opcionalmente
@@ -77,5 +77,5 @@ export async function POST(request) {
       [s.me.id, receiverId, body, fileName, fileType, fileSize, fileData, fileUrl],
     );
     return NextResponse.json({ ok: true, message: shape(rows[0], s.me.id) });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

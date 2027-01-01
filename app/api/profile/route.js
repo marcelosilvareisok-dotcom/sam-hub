@@ -59,7 +59,7 @@ export async function GET(request) {
         projects: projects.rows, contributions: contributions.rows,
       },
     });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // Editar a própria bio e as próprias redes (links opcionais, só http/https).
@@ -132,5 +132,5 @@ export async function PATCH(request) {
       }
     }
     return NextResponse.json({ ok: true, bio: rows[0].bio || '', email: rows[0].email || '', phone: rows[0].phone || '', links: linksFromRow(rows[0]), pageTheme: cleanPageTheme(rows[0].page_theme), sections: sectionsFromRow(rows[0]), welcomeSeen: !!rows[0].welcome_seen });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

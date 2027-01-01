@@ -34,7 +34,7 @@ export async function GET() {
       [me?.id || 0],
     );
     return NextResponse.json({ picks: rows.map(shape) });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // Membro logado (permissão social) indica filme/canal legal: título, descrição
@@ -57,7 +57,7 @@ export async function POST(request) {
       [s.me.id, title, description, link.url, status],
     );
     return NextResponse.json({ ok: true, id: rows[0].id, status });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // PATCH { id, action: 'vote' } — vota / tira o voto (só em aprovada).
@@ -90,7 +90,7 @@ export async function PATCH(request) {
       return NextResponse.json({ ok: true, status });
     }
     return fail('Não entendi esse pedido.');
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // Apagar: o dono, ou quem indicou.
@@ -108,5 +108,5 @@ export async function DELETE(request) {
     }
     await query('DELETE FROM cinema_picks WHERE id = $1', [c.id]);
     return NextResponse.json({ ok: true });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

@@ -26,5 +26,5 @@ export async function GET(request) {
         'Cache-Control': 'private, no-store',
       },
     });
-  } catch (e) { return NextResponse.json({ error: e.message }, { status: 500 }); }
+  } catch (e) { return NextResponse.json({ error: 'Deu um problema aqui do nosso lado. Tente de novo.' }, { status: 500 }); }
 }

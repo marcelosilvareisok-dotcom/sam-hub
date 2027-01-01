@@ -23,7 +23,7 @@ export async function GET() {
       remaining = Math.max(0, limit - (rows[0]?.uses || 0));
     }
     return NextResponse.json({ available: !!provider, limit, remaining });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 // POST { kind: 'ideia'|'contribuicao', title, description }
@@ -77,5 +77,5 @@ export async function POST(request) {
       remaining: Math.max(0, limit - uses),
       limit,
     });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

@@ -170,5 +170,5 @@ export async function POST(request) {
       limit,
       remaining: Math.max(0, limit - uses),
     });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

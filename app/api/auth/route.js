@@ -5,6 +5,7 @@ import { createSession, destroySession, currentUser, isAdminNickname, accessStat
 import { TERMS_VERSION } from '@/lib/terms';
 import { cleanEmail } from '@/lib/recovery';
 import { googleEnabled } from '@/lib/google';
+import { createHash } from 'crypto';
 
 export const dynamic = 'force-dynamic';
 const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
@@ -30,9 +31,32 @@ async function logAccess(userId, event) {
   await query('UPDATE users SET last_login_at = now(), login_count = login_count + 1 WHERE id = $1', [userId]);
 }
 
+
+// Engenharia de qualidade: trava tentativa repetida de senha.
+// Depois de 8 erros em 15 minutos pro mesmo apelido/e-mail (ou mesmo
+// aparelho/rede), o login espera — protege a conta sem travar quem
+// só errou a senha uma ou duas vezes. Acerto limpa o contador.
+async function loginGuard(request, identifier) {
+  const ip = String(request.headers.get('x-forwarded-for') || '').split(',')[0].trim();
+  const ipHash = ip ? createHash('sha256').update(ip).digest('hex') : '';
+  await query(`CREATE TABLE IF NOT EXISTS login_attempts (
+    id SERIAL PRIMARY KEY, identifier TEXT NOT NULL, ip_hash TEXT NOT NULL DEFAULT '',
+    ok BOOLEAN NOT NULL DEFAULT FALSE, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  const { rows } = await query(
+    `SELECT count(*)::int AS n FROM login_attempts
+     WHERE ok = FALSE AND created_at > now() - interval '15 minutes'
+       AND (identifier = $1 OR ($2 <> '' AND ip_hash = $2))`, [identifier, ipHash]);
+  return { ipHash, blocked: rows[0].n >= 8 };
+}
+async function loginAttempt(identifier, ipHash, ok) {
+  if (ok) { await query('DELETE FROM login_attempts WHERE identifier = $1', [identifier]); return; }
+  await query('INSERT INTO login_attempts (identifier, ip_hash, ok) VALUES ($1,$2,FALSE)', [identifier, ipHash]);
+  await query(`DELETE FROM login_attempts WHERE created_at < now() - interval '1 day'`);
+}
+
 export async function GET() {
   try { return NextResponse.json(await mePayload()); }
-  catch (e) { return fail(e.message, 500); }
+  catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 export async function POST(request) {
@@ -83,8 +107,14 @@ export async function POST(request) {
       const { rows } = identifier.includes('@')
         ? await query('SELECT * FROM users WHERE lower(email) = $1', [identifier])
         : await query('SELECT * FROM users WHERE nickname = $1', [identifier]);
+      const guard = await loginGuard(request, identifier);
+      if (guard.blocked) return fail('Muitas tentativas de senha seguidas. Espera uns 15 minutos e tenta de novo, ou usa o Esqueci minha senha.', 429);
       const user = rows[0];
-      if (!user || !(await bcrypt.compare(password, user.password_hash))) return fail('Apelido, e-mail ou senha não conferem. Confere e tenta de novo.', 401);
+      if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+        await loginAttempt(identifier, guard.ipHash, false);
+        return fail('Apelido, e-mail ou senha não conferem. Confere e tenta de novo.', 401);
+      }
+      await loginAttempt(identifier, guard.ipHash, true);
       let logged = user;
       if (!user.is_admin && isAdminNickname(user.nickname)) {
         const upd = await query('UPDATE users SET is_admin = TRUE WHERE id = $1 RETURNING *', [user.id]);

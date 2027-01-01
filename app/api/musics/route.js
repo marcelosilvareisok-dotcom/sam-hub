@@ -17,7 +17,7 @@ export async function GET() {
       [me.id],
     );
     return NextResponse.json({ musics: rows.map((m) => ({ ...m, url: `/api/musics/audio?id=${m.id}` })) });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 export async function POST(request) {
@@ -39,7 +39,7 @@ export async function POST(request) {
       [me.id, title, url, fileType, fileSize],
     );
     return NextResponse.json({ music: { ...rows[0], url: `/api/musics/audio?id=${rows[0].id}` } });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }
 
 export async function DELETE(request) {
@@ -50,5 +50,5 @@ export async function DELETE(request) {
     if (!d.id) return fail('Falta dizer qual música.');
     await query('DELETE FROM musics WHERE id = $1 AND owner_id = $2', [d.id, me.id]);
     return NextResponse.json({ ok: true });
-  } catch (e) { return fail(e.message, 500); }
+  } catch (e) { return fail('Deu um problema aqui do nosso lado. Tente de novo.', 500); }
 }

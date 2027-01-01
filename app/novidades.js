@@ -12,6 +12,13 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-grupo-no-fala-comigo',
+    titulo: 'Grupo do HUB no Fala comigo',
+    texto: 'O grupo da comunidade no WhatsApp ficou fácil de achar: agora ele também está bem ali no Fala comigo, com botão verde grande pra entrar.',
+    link: '/#redes',
+    linkTexto: 'Entrar no grupo',
+  },
+  {
     id: '2027-01-01-sam-midia-no-hub',
     titulo: 'SAM — Sua Área de Mídia agora mora no HUB',
     texto: 'A última caixinha que morava no Muse veio pra cá: toca nela e escolhe teu clima, que o HUB te indica onde assistir do jeito certo, grátis.',

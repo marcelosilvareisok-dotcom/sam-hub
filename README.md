@@ -550,3 +550,4 @@ login/painel), `public/offline.html` (aviso sem internet) e `app/pwa.js`
 O Tocaí foi removido de cima do HUB a pedido do Marcelo: backup em `~/workspace/tocai-backup/`, pra nascer separado em site próprio. `/tocai` redireciona pro HUB, caixinha Negócio próprio voltou a em breve, manifest do Tocaí removido, service worker v23.
 
 - Tocaí ligado (2027-01-01): caixinha Negócio próprio aponta só o link https://tocai-mocha.vercel.app (site separado na Vercel, repo tocai; biblioteca do celular, favoritos, toques, contrato). Nunca morar em cima do HUB.
+- Marcelo Design Profissional (2027-01-01): contato profissional do Marcelo no bloco Fala comigo (`app/owner-contact.js`, variantes home e página do dono) — "Pedir tua arte/trabalho web profissional" abrindo o WhatsApp dele https://wa.me/5594991030406. Aviso no pop-up de novidades.

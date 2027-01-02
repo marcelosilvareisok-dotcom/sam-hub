@@ -12,6 +12,13 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-marcelo-design-profissional',
+    titulo: 'Marcelo Design Profissional 🎨',
+    texto: 'Quer uma arte ou um trabalho web profissional? Meu contato de design entrou no Fala comigo: toca lá e pede direto no meu WhatsApp.',
+    link: '/#redes',
+    linkTexto: 'Ver no Fala comigo',
+  },
+  {
     id: '2027-01-01-tocai-no-ar-separado',
     titulo: 'Tocaí no ar, separado 🎵',
     texto: 'Meu reprodutor de músicas nasceu em site próprio, sem atrapalhar o HUB: escolhe a biblioteca do celular uma vez, favoritos, toques e contrato, tudo grátis. Tá na caixinha Negócio próprio.',

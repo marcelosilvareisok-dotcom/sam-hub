@@ -6,6 +6,7 @@ export const OWNER_CONTACTS = [
   { key: 'whatsapp', label: '💬 WhatsApp do Marcelo', detail: 'abre a conversa; toca no telefone pra ligar', url: 'https://wa.me/5594991030406' },
   { key: 'instagram', label: 'Instagram', detail: '@kuidapromocoes', url: 'https://instagram.com/kuidapromocoes' },
   { key: 'tiktok', label: 'TikTok', detail: '@sam.os.quatro.ele', url: 'https://tiktok.com/@sam.os.quatro.ele' },
+  { key: 'design', label: '🎨 Marcelo Design Profissional', detail: 'Pedir tua arte/trabalho web profissional', url: 'https://wa.me/5594991030406' },
 ];
 
 // variant: 'home' (botões da página inicial) ou 'page' (página do dono).

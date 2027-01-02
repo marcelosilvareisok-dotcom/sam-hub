@@ -12,6 +12,13 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-01-tocai-no-ar-separado',
+    titulo: 'Tocaí no ar, separado 🎵',
+    texto: 'Meu reprodutor de músicas nasceu em site próprio, sem atrapalhar o HUB: escolhe a biblioteca do celular uma vez, favoritos, toques e contrato, tudo grátis. Tá na caixinha Negócio próprio.',
+    link: 'https://tocai-mocha.vercel.app',
+    linkTexto: 'Abrir o Tocaí',
+  },
+  {
     id: '2027-01-01-tocai-separado-hub-normal',
     titulo: 'O HUB voltou ao normal ❤️‍🔥',
     texto: 'O Tocaí, meu reprodutor de músicas, saiu de cima do HUB e vai nascer separado, em site próprio, pra os dois viverem sem um atrapalhar o outro. Se o aplicativo instalado abrir na música em vez do HUB, remove esse ícone da tela inicial, abre o link do HUB no Chrome e instala de novo.',

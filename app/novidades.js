@@ -12,6 +12,13 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-02-painel-engrenagem-legivel',
+    titulo: 'Configurações mais fáceis de ler ⚙️',
+    texto: 'Na auditoria de hoje o painel da engrenagem estava transparente demais e passava da tela. Agora ele fica bem legível, cabe na tela e nada fica por cima dele.',
+    link: '/',
+    linkTexto: 'Ver o HUB',
+  },
+  {
     id: '2027-01-01-marcelo-design-profissional',
     titulo: 'Marcelo Design Profissional 🎨',
     texto: 'Quer uma arte ou um trabalho web profissional? Meu contato de design entrou no Fala comigo: toca lá e pede direto no meu WhatsApp.',

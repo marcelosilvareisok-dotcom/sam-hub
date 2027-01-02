@@ -715,3 +715,11 @@ html.hub-vidro .hub-gear-btn{background:rgba(255,255,255,.1);border:1px solid rg
 @media(prefers-reduced-motion:reduce){html.hub-vidro .topbar,html.hub-vidro .hub-novidades,html.hub-vidro .share-corner,html.hub-vidro .install-card,html.hub-vidro .modal,html.hub-vidro .hub-settings-panel{transition:none;animation:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html.hub-vidro .topbar{background:rgba(11,14,23,.92)}html.hub-vidro .hub-novidades,html.hub-vidro .share-corner,html.hub-vidro .install-card,html.hub-vidro .offline-bar,html.hub-vidro .modal{background:#12172a}html.hub-vidro .hub-settings-panel{background:rgba(13,16,23,.97)!important}}
 
+
+/* Auditoria 2027-01-02: painel da engrenagem legível e dentro da tela.
+   Com o vidro fosco ele ficava transparente demais (texto de trás
+   misturava), passava da parte de baixo e o microfone flutuante
+   ficava por cima. Fundo mais fechado, altura cabendo na tela com
+   rolagem interna e painel acima dos botões flutuantes. */
+.hub-settings-panel{z-index:95!important;max-height:calc(100dvh - 150px)!important}
+html.hub-vidro .hub-settings-panel{background:rgba(13,16,23,.93)!important}

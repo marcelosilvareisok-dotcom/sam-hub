@@ -28,12 +28,12 @@ export default function HubClock() {
   const pausa = mins >= 30;
 
   return (
-    <div
+    <div className="hub-clock"
       role="status"
       aria-label={`Hora agora: ${hora}. Você está aqui há ${mins} minutos.${pausa ? ' Que tal uma pausa?' : ''}`}
       title={pausa ? 'Que tal uma pausa? ❤️‍🔥' : `Aqui há ${mins} min`}
       style={{
-        position: 'fixed', right: 8, bottom: 8, zIndex: 55,
+        position: 'fixed', right: 12, bottom: 78, zIndex: 55,
         padding: '2px 8px', borderRadius: 999,
         background: 'rgba(11,14,23,0.72)', color: '#fff3d6',
         fontSize: 12, fontVariantNumeric: 'tabular-nums', lineHeight: 1.4,

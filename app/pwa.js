@@ -9,6 +9,7 @@ export default function Pwa() {
   const [dismissed, setDismissed] = useState(true); // até ler a preferência salva
   const [showHelp, setShowHelp] = useState(false);
   const [online, setOnline] = useState(true);
+  const [livre, setLivre] = useState(false); // um aviso por vez
   const deferred = useRef(null);
 
   useEffect(() => {
@@ -46,6 +47,13 @@ export default function Pwa() {
     };
   }, []);
 
+  useEffect(() => {
+    const checar = () => setLivre(!document.querySelector('.hub-novidades'));
+    checar();
+    const t = setInterval(checar, 1000);
+    return () => clearInterval(t);
+  }, []);
+
   async function install() {
     const e = deferred.current || installEvent;
     if (!e) { setShowHelp(true); return; }
@@ -73,7 +81,7 @@ export default function Pwa() {
         </div>
       )}
 
-      {!installed && !dismissed && (
+      {!installed && !dismissed && livre && (
         <div className="install-card">
           <img src="/icons/hub-icon-192-v2.png" alt="" width="46" height="46" />
           <div className="grow">

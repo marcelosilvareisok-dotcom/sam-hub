@@ -12,6 +12,11 @@ import { useEffect, useState } from 'react';
 
 export const NOVIDADES = [
   {
+    id: '2027-01-02-auditoria-adiantada',
+    titulo: 'Cantinhos arrumados 🧹',
+    texto: 'O reloginho saiu de trás da barra de compartilhar, o microfone não encosta mais nas configurações e agora aparece um aviso por vez, sem empilhar.',
+  },
+  {
     id: '2027-01-02-painel-engrenagem-legivel',
     titulo: 'Configurações mais fáceis de ler ⚙️',
     texto: 'Na auditoria de hoje o painel da engrenagem estava transparente demais e passava da tela. Agora ele fica bem legível, cabe na tela e nada fica por cima dele.',

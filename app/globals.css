@@ -723,3 +723,10 @@ html.hub-vidro .hub-gear-btn{background:rgba(255,255,255,.1);border:1px solid rg
    rolagem interna e painel acima dos botões flutuantes. */
 .hub-settings-panel{z-index:95!important;max-height:calc(100dvh - 150px)!important}
 html.hub-vidro .hub-settings-panel{background:rgba(13,16,23,.93)!important}
+
+/* Auditoria adiantada 2027-01-02: relógio acima da barra de compartilhar,
+   flutuantes somem com configurações abertas, um aviso por vez. */
+.hub-clock{bottom:78px!important}
+@media(max-width:560px){.hub-clock{bottom:118px!important}}
+body.hub-settings-open .hub-voice,body.hub-settings-open .hub-guide,body.hub-settings-open .hub-clock{display:none!important}
+.hub-settings-panel{max-height:calc(100dvh - 170px)!important}

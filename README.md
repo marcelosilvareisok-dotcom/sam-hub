@@ -553,3 +553,6 @@ O Tocaí foi removido de cima do HUB a pedido do Marcelo: backup em `~/workspace
 - Marcelo Design Profissional (2027-01-01): contato profissional do Marcelo no bloco Fala comigo (`app/owner-contact.js`, variantes home e página do dono) — "Pedir tua arte/trabalho web profissional" abrindo o WhatsApp dele https://wa.me/5594991030406. Aviso no pop-up de novidades.
 
 - Auditoria diária (2027-01-02): painel da engrenagem (`.hub-settings-panel`) legível e dentro da tela — fundo do vidro fosco mais fechado (.93), `max-height:calc(100dvh - 150px)` com rolagem interna e z-index 95 acima dos botões flutuantes (microfone/compartilhar), bloco final em `app/globals.css`; aviso no pop-up. Achados restantes pra próximas auditorias: barra de compartilhar cobrindo o relógio do canto, caixinha minimizada mantendo altura vazia, pop-ups empilhando na chegada.
+
+
+Auditoria adiantada (2027-01-02): relógio acima da barra de compartilhar, flutuantes (microfone/guia/relógio) escondidos com o painel de configurações aberto e avisos um por vez (novidades → instalar → guia).

@@ -14,6 +14,11 @@ export default function HubSettings() {
   const fileRef = useRef(null);
 
   useEffect(() => {
+    document.body.classList.toggle('hub-settings-open', open);
+    return () => document.body.classList.remove('hub-settings-open');
+  }, [open]);
+
+  useEffect(() => {
     try {
       setClock(localStorage.getItem('hub-clock-enabled') !== '0');
       setGuide(localStorage.getItem('hub-guide-enabled') !== '0');

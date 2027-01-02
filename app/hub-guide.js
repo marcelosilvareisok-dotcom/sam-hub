@@ -22,6 +22,7 @@ const STEPS = [
 export default function HubGuide() {
   const [step, setStep] = useState(null);
   const [closed, setClosed] = useState(false);
+  const [livre, setLivre] = useState(false); // um aviso por vez
 
   useEffect(() => {
     try {
@@ -34,7 +35,15 @@ export default function HubGuide() {
     } catch { setStep(0); }
   }, []);
 
-  if (closed || step === null) return null;
+  useEffect(() => {
+    if (closed || step === null) return;
+    const checar = () => setLivre(!document.querySelector('.hub-novidades, .install-card'));
+    checar();
+    const t = setInterval(checar, 1000);
+    return () => clearInterval(t);
+  }, [closed, step]);
+
+  if (closed || step === null || !livre) return null;
   const s = STEPS[step];
 
   function advance() {
@@ -53,7 +62,7 @@ export default function HubGuide() {
   }
 
   return (
-    <div style={{
+    <div className="hub-guide" style={{
       position: 'fixed', left: 14, bottom: 150, zIndex: 56,
       width: 'min(300px, calc(100vw - 28px))', padding: '12px 14px',
       borderRadius: 16, background: 'rgba(13,16,23,0.95)', color: '#f4f1ea',
